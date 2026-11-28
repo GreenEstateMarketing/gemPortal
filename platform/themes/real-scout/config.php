@@ -365,9 +365,12 @@ return [
                 $theme->asset()->container('footer')->add('homechoosen-js', '/js/homechoosen.js');
 
             }
-            if (! $isLeanPublicPage) {
-                $theme->asset()->container('footer')->add('tabs-div-prop', 'https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js', null, array('integrity' => 'sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS', 'crossorigin' => 'anonymous'));
-            }
+            // 'tabs-div-prop' (Bootstrap 3.3.6 JS from maxcdn) removed: every page
+            // that loaded it has jQuery 3.4.1 (libraries/jquery.min.js) active at
+            // that point, and Bootstrap 3 aborts on load under jQuery 3 ("requires
+            // jQuery ... lower than version 3") before registering anything - it
+            // only ever cost a request and a console error. Bootstrap 4.3.1
+            // ('bootstrap-js', header) is what actually drives modals/tabs/dropdowns.
             if (function_exists('shortcode')) {
                 $theme->composer([
                     'index',
