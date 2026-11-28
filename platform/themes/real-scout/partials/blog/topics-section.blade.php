@@ -34,7 +34,7 @@
                     : null;
                 $tileImageUrl = $randomPost
                     ? RvMedia::getImageUrl($randomPost->image, 'medium')
-                    : Theme::asset()->url($tile['image']);
+                    : theme_image_url($tile['image']);
             @endphp
             <a href="{{ $topicCategory ? route('public.blog', ['category_id' => $topicCategory->id]) : route('public.blog') }}"
                class="blog-listing-topics__tile">

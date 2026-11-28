@@ -22,7 +22,7 @@
 .properties-hero {
     position: relative;
     font-family: var(--header-font-body);
-    background-image: url('../../images/home-page-new/properties-hero-bg.jpg');
+    background-image: url('../../images/home-page-new/properties-hero-bg.webp');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

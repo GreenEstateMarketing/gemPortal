@@ -27,7 +27,7 @@
 @endphp
 
 <section class="agent-detail">
-    <div class="agent-detail__hero" style="background-image: url('{{ Theme::asset()->url('images/agent-detail-bg.png') }}')">
+    <div class="agent-detail__hero" style="background-image: url('{{ theme_image_url('images/agent-detail-bg.png') }}')">
         <div class="agent-detail__hero-overlay"></div>
         <div class="agent-detail__hero-inner">
             <span class="agent-detail__eyebrow">{{ __('Our Agents') }}</span>

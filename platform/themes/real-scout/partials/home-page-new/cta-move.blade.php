@@ -21,7 +21,7 @@
         : null;
     $contactUrl = $contactSlug ? url($contactSlug->key) : '#';
 @endphp
-<section class="cta-move" style="background-image: url('{{ Theme::asset()->url('images/home-page-new/cta-move-bg.jpg') }}')">
+<section class="cta-move" style="background-image: url('{{ theme_image_url('images/home-page-new/cta-move-bg.jpg') }}')">
     <div class="cta-move__overlay"></div>
     <div class="container cta-move__inner">
         <span class="cta-move__eyebrow">{{ __('Ready To Make Your Move?') }}</span>

@@ -19,7 +19,7 @@
             <span class="how-works-hero__accent"></span>
         </div>
         <div class="how-works-hero__media">
-            <img src="{{ Theme::asset()->url('images/how-it-works/buyer_hero_luxury_house.png') }}" alt="{{ __('Modern luxury home') }}" class="how-works-hero__image" />
+            <img src="{{ theme_image_url('images/how-it-works/buyer_hero_luxury_house.png') }}" alt="{{ __('Modern luxury home') }}" class="how-works-hero__image" />
         </div>
     </div>
 </section>

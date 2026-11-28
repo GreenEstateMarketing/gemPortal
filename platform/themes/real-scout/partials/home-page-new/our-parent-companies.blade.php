@@ -12,13 +12,13 @@
 
         <div class="parent-companies__logos">
             <a href="https://updl.org" target="_blank" rel="noopener" class="parent-companies__logo">
-                <img src="{{ Theme::asset()->url('images/home-page-new/parent-updl.jpg') }}" alt="UPDL - Urban Planning & Design (PVT) Ltd.">
+                <img loading="lazy" decoding="async" src="{{ Theme::asset()->url('images/home-page-new/parent-updl.jpg') }}" alt="UPDL - Urban Planning & Design (PVT) Ltd.">
             </a>
 
             <span class="parent-companies__divider"></span>
 
             <span class="parent-companies__logo parent-companies__logo--static">
-                <img src="{{ Theme::asset()->url('images/home-page-new/parent-alhaq.jpg') }}" alt="AL-HAQ Builders & Developers">
+                <img loading="lazy" decoding="async" src="{{ Theme::asset()->url('images/home-page-new/parent-alhaq.jpg') }}" alt="AL-HAQ Builders & Developers">
             </span>
         </div>
     </div>

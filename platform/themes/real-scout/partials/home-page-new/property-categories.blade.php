@@ -88,6 +88,12 @@
                                 Str::lower(pathinfo($file, PATHINFO_EXTENSION)),
                                 ['jpg', 'jpeg', 'png', 'webp', 'avif'],
                             ))
+                            // A photo and its compressed .webp copy (same
+                            // name) count as one image - use the .webp.
+                            ->groupBy(fn ($file) => pathinfo($file, PATHINFO_FILENAME))
+                            ->map(fn ($versions) => $versions->first(
+                                fn ($file) => Str::lower(pathinfo($file, PATHINFO_EXTENSION)) === 'webp',
+                            ) ?? $versions->first())
                             ->values();
 
                         if ($categoryImageFiles->isNotEmpty()) {
@@ -106,7 +112,7 @@
                         $categoryImageUrl = $categoryLocalImageExists
                             ? Theme::asset()->url($categoryLocalImagePath)
                             : (getCategoryImageUrlFromPixabay($category->name) ??
-                                Theme::asset()->url('images/home-page-new/categories/_placeholder.jpg'));
+                                theme_image_url('images/home-page-new/categories/_placeholder.jpg'));
                     }
 
                     $categoryDescription = $category->description
@@ -114,7 +120,7 @@
                         : __(':name listings tailored to your needs.', ['name' => $category->name]);
                 @endphp
                 <div class="property-categories__card">
-                    <img src="{{ $categoryImageUrl }}" alt="{{ $category->name }}"
+                    <img loading="lazy" decoding="async" src="{{ $categoryImageUrl }}" alt="{{ $category->name }}"
                         class="property-categories__card-image">
 
                     <div class="property-categories__card-body">

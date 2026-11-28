@@ -1,5 +1,5 @@
 <section class="agent-directory">
-    <div class="agent-directory__hero" style="background-image: url('{{ Theme::asset()->url('images/agents-hero-bg.png') }}')">
+    <div class="agent-directory__hero" style="background-image: url('{{ theme_image_url('images/agents-hero-bg.png') }}')">
         <div class="agent-directory__hero-overlay"></div>
         <div class="agent-directory__hero-inner">
             <span class="agent-directory__eyebrow">{{ __('GEMlisting Agent Directory') }}</span>

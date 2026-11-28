@@ -72,7 +72,7 @@
                 @php $isEven = $index % 2 === 1; @endphp
                 <div class="how-works-steps__row @if ($isEven) how-works-steps__row--reverse @endif">
                     <div class="how-works-steps__image-panel">
-                        <img src="{{ Theme::asset()->url('images/how-it-works/' . $step['image']) }}" alt="{{ $step['alt'] }}" />
+                        <img loading="lazy" decoding="async" src="{{ theme_image_url('images/how-it-works/' . $step['image']) }}" alt="{{ $step['alt'] }}" />
                     </div>
 
                     <span class="how-works-steps__badge @if ($isEven) how-works-steps__badge--stub @endif">

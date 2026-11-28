@@ -4114,7 +4114,7 @@ select.select_Wanted1{
 }
 .img-agents
 {
-    background: url(../images/search-bg.jpg) center no-repeat;
+    background: url(../images/search-bg.webp) center no-repeat;
 
     width: 100%;
     padding-top: 300px;

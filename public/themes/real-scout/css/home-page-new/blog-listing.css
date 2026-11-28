@@ -53,7 +53,7 @@
     min-height: 420px;
     display: flex;
     align-items: center;
-    background: url('../../images/blog-hero-bg.png') center/cover no-repeat;
+    background: url('../../images/blog-hero-bg.webp') center/cover no-repeat;
 }
 
 .blog-listing-hero__overlay {

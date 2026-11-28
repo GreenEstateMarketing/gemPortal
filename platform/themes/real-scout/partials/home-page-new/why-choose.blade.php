@@ -59,7 +59,7 @@
         </div>
 
         <div class="why-choose__media">
-            <img src="{{ Theme::asset()->url('images/home-page-new/why-choose-living-room.png') }}"
+            <img loading="lazy" decoding="async" src="{{ theme_image_url('images/home-page-new/why-choose-living-room.png') }}"
                 alt="{{ __('Modern living room') }}" class="why-choose__image">
 
             <div class="why-choose__badge">

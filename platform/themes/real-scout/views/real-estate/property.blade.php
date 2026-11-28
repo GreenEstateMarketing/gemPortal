@@ -397,7 +397,7 @@
                 </div>
 
                 <div class="property-detail__dream-cta"
-                    style="background-image: url('{{ Theme::asset()->url('images/property-detail-dream-home-bg.png') }}')">
+                    style="background-image: url('{{ theme_image_url('images/property-detail-dream-home-bg.png') }}')">
                     <div class="property-detail__dream-cta-overlay"></div>
                     <div class="property-detail__dream-cta-inner">
                         <h3>{{ __('Your Dream Home') }} <span>{{ __('Awaits!') }}</span></h3>

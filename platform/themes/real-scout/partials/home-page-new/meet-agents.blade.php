@@ -102,7 +102,7 @@
                     @endphp
                     <div class="meet-agents__card">
                         <a href="{{ route('public.agent', $agent->username) }}" class="meet-agents__card-photo-link">
-                            <img src="{{ $agent->photo }}"
+                            <img loading="lazy" decoding="async" src="{{ $agent->photo }}"
                                 alt="{{ $agent->name }}" class="meet-agents__card-photo">
                         </a>
 

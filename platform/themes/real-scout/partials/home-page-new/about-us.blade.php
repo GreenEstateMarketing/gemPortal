@@ -24,7 +24,7 @@
     $aboutUsUrl = $aboutUsSlug ? url($aboutUsSlug->key) : '#';
 @endphp
 
-<section class="about-us" style="background-image: url('{{ Theme::asset()->url('images/home-page-new/about-us-bg.png') }}')">
+<section class="about-us" style="background-image: url('{{ theme_image_url('images/home-page-new/about-us-bg.png') }}')">
     <div class="about-us__overlay"></div>
     <div class="container about-us__inner">
         <span class="about-us__eyebrow">{{ __('About GEMlisting') }}</span>

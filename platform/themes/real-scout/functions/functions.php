@@ -924,3 +924,23 @@ function getParentCategory($id)
         return 0;
 }
 
+if (! function_exists('theme_image_url')) {
+    /**
+     * URL for a theme image that prefers its compressed .webp copy.
+     *
+     * Pass the original path ('images/agents-hero-bg.png'): if a .webp file
+     * with the same name sits next to it, that URL is returned, otherwise
+     * the original. Originals are kept, so a missing .webp can never break
+     * an image - it just falls back.
+     */
+    function theme_image_url(string $path): string
+    {
+        $webp = preg_replace('/\.(png|jpe?g)$/i', '.webp', $path);
+
+        if ($webp !== $path && file_exists(public_path('themes/real-scout/' . $webp))) {
+            return \Theme::asset()->url($webp);
+        }
+
+        return \Theme::asset()->url($path);
+    }
+}
