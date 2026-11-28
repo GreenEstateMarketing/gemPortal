@@ -20,3 +20,13 @@ Artisan::command('inspire', function () {
 })->describe('Display an inspiring quote');
 
 Schedule::command('geoip:update-db')->monthly();
+
+// Queue worker for hosting without supervisor (cPanel): the server cron runs
+// `schedule:run` every minute, which starts a short-lived worker that drains
+// the queue (emails, image jobs) and exits before the next minute's run.
+// withoutOverlapping() keeps two workers from running at once if a batch
+// takes longer than expected. A no-op while QUEUE_CONNECTION=sync.
+Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')
+    ->everyMinute()
+    ->withoutOverlapping(5)
+    ->runInBackground();

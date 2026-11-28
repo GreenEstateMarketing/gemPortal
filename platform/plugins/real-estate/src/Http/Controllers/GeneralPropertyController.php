@@ -26,6 +26,7 @@ use Botble\RealEstate\Http\Resources\PackageResource;
 use Botble\RealEstate\Http\Resources\TransactionResource;
 use Botble\RealEstate\Models\Account;
 use Botble\RealEstate\Models\Currency;
+use Botble\RealEstate\Mail\MemberVerificationMail;
 use Botble\RealEstate\Models\Member;
 use Botble\RealEstate\Models\Package;
 use Botble\RealEstate\Models\Property;
@@ -288,16 +289,7 @@ class GeneralPropertyController extends Controller
         //     ->sendUsingTemplate('memberregistered', $member->email, [], false, 'plugins', 'Account Created');
         $link = url('/member/verify/' . $token);
 
-        Mail::send(
-            'plugins/real-estate::account.emails.verify-email',
-            [
-                'link' => $link,
-            ],
-            function ($message) use ($member) {
-                $message->to($member->email)
-                    ->subject('Verify Your Email');
-            }
-        );
+        Mail::to($member->email)->send(new MemberVerificationMail($link));
 
         return redirect()->intended('member-login')
             ->with('success_msg', 'Registration successful. Please check your email to verify your account.');
