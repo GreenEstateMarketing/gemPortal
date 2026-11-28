@@ -46,6 +46,37 @@ return [
         'beforeRenderTheme' => function (Theme $theme) {
             $version = filemtime(public_path('js/app.js'));
 
+            // Public pages checked (2026-11-28) to not use the libraries gated
+            // behind $isLeanPublicPage below - jQuery UI, tokenfield,
+            // validationEngine, the text rotator, the root Vue bundle
+            // (/js/app.js) and Bootstrap 3 JS. None of them are called by these
+            // pages' templates or by the shared scripts loaded on them
+            // (scripts.js's tokenfield/validationEngine calls are commented out,
+            // the search autocomplete is devbridge's plugin, not jQuery UI's), the
+            // Vue bundle renders no component on them (except /agents - its
+            // <agent-search> directory is a Vue component, so the bundle stays
+            // there; see $needsVueBundle),
+            // and Bootstrap 3.3.6 aborts on load under jQuery 3 ("requires
+            // jQuery ... lower than version 3") before defining anything.
+            // Skipping them only here, not site-wide, keeps every other page
+            // (dashboards, wizard, property/project detail, CMS pages) exactly
+            // as before. Swiper/Isotope/Choices stay on every page: scripts.js
+            // calls them unguarded, so removing them would throw and stop it.
+            $currentRouteName = Route::current() ? Route::current()->getName() : null;
+            $isLeanPublicPage = in_array($currentRouteName, [
+                'public.index', 'public.properties', 'public.projects',
+                'public.agent.list', 'public.agent', 'public.blog',
+                'public.how-it-works-buyer', 'public.how-it-works-seller',
+            ], true);
+            $needsVueBundle = ! $isLeanPublicPage || $currentRouteName === 'public.agent.list';
+            // Of those, the pages with no Google Map and no geolocation lookup
+            // (home has the search-location modal map; /properties and
+            // /projects request the visitor's precise location via Maps).
+            $isPageWithoutMap = in_array($currentRouteName, [
+                'public.agent.list', 'public.agent', 'public.blog',
+                'public.how-it-works-buyer', 'public.how-it-works-seller',
+            ], true);
+
             // You may use this event to set up your assets.
             $theme->asset()->usePath()->add('bootstrap-css', 'libraries/bootstrap/bootstrap.min.v4.css');
             $theme->asset()->usePath()->add('fontawesome-css', 'libraries/fontawesome/css/fontawesome.min.css');
@@ -59,9 +90,11 @@ return [
             $theme->asset()->usePath()->add('swiper-css', 'css/swiper.min.css');
             $theme->asset()->usePath()->add('bootstrap-css', 'css/bootstrap.min.css');
             $theme->asset()->usePath()->add('bootstrap-css', 'css/bootstrap.min.css');
-            $theme->asset()->add('query-ui-css', 'https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css');
-            $theme->asset()->add('bootstrap-typeahead-css', 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tokenfield/0.12.0/css/tokenfield-typeahead.css');
-            $theme->asset()->add('bootstrap-tokenfield-css', 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tokenfield/0.12.0/css/bootstrap-tokenfield.min.css');
+            if (! $isLeanPublicPage) {
+                $theme->asset()->add('query-ui-css', 'https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.css');
+                $theme->asset()->add('bootstrap-typeahead-css', 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tokenfield/0.12.0/css/tokenfield-typeahead.css');
+                $theme->asset()->add('bootstrap-tokenfield-css', 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tokenfield/0.12.0/css/bootstrap-tokenfield.min.css');
+            }
             $theme->asset()->usePath()->add('style-css', 'css/style.css', [], [], $version);
 
             if (
@@ -206,7 +239,9 @@ return [
             // removed it thinking it was an unrelated/duplicate bundle,
             // which broke /projects (Vue: "Unknown custom element: <projects>").
             // Restored.
-            $theme->asset()->container('footer')->add('custom-app-js', '/js/app.js', [], [], $version);
+            if ($needsVueBundle) {
+                $theme->asset()->container('footer')->add('custom-app-js', '/js/app.js', [], [], $version);
+            }
 
             // jQuery used to be loaded THREE times total on every public page:
             // once correctly here (handle 'jquery', libraries/jquery.min.js,
@@ -244,7 +279,9 @@ return [
             $theme->asset()->container('footer')->usePath()->add('fancybox-js', 'js/fancybox.min.js');
             $theme->asset()->container('footer')->usePath()->add('load-js', 'js/load.min.js');
             //  if(Route::current() && Route::current()->getName()!="public.property.show")
-            $theme->asset()->container('footer')->usePath()->add('text-rotator-js', 'js/text-rotater.js');
+            if (! $isLeanPublicPage) {
+                $theme->asset()->container('footer')->usePath()->add('text-rotator-js', 'js/text-rotater.js');
+            }
 
             $theme->asset()->container('footer')->usePath()->add('stellar-js', 'js/jquery.stellar.js');
             $theme->asset()->container('footer')->usePath()->add('isotop-js', 'js/isotope.min.js');
@@ -258,11 +295,12 @@ return [
                 $theme->asset()->container('footer')->add('leaflet-pip-js', 'https://rawgit.com/hayeswise/Leaflet.PointInPolygon/master/wise-leaflet-pip.js');*/
             // if(Route::current() && Route::current()->getName()!="public.property.show")
             $theme->asset()->container('footer')->add('choices-div', 'https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/choices.min.js');
-            $theme->asset()->container('footer')->add('jquery-ui-js', 'https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js');
-            $theme->asset()->container('footer')->add('tokenfield-js', 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tokenfield/0.12.0/bootstrap-tokenfield.js');
-            //if(Route::current() && Route::current()->getName()!="public.property.show")
-            $theme->asset()->container('footer')->usePath()->add('validate-en-js', 'libraries/jquery-validation/jquery.validationEngine-vi.js');
-            $theme->asset()->container('footer')->usePath()->add('validate-ens-js', 'libraries/jquery-validation/jquery.validationEngine.js');
+            if (! $isLeanPublicPage) {
+                $theme->asset()->container('footer')->add('jquery-ui-js', 'https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js');
+                $theme->asset()->container('footer')->add('tokenfield-js', 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tokenfield/0.12.0/bootstrap-tokenfield.js');
+                $theme->asset()->container('footer')->usePath()->add('validate-en-js', 'libraries/jquery-validation/jquery.validationEngine-vi.js');
+                $theme->asset()->container('footer')->usePath()->add('validate-ens-js', 'libraries/jquery-validation/jquery.validationEngine.js');
+            }
 
             $theme->asset()->container('footer')->usePath()->add('scripts-js', 'js/scripts.js');
 
@@ -273,7 +311,8 @@ return [
             // silently fail once the bootstrap loader has already run once).
             if (Route::current()
                 && Route::current()->getName() != "public.property.show"
-                && ! str_contains(Route::current()->getName(), 'wizard'))
+                && ! str_contains(Route::current()->getName(), 'wizard')
+                && ! $isPageWithoutMap)
                 $theme->asset()->container('footer')->add('googleapis-js', "https://maps.googleapis.com/maps/api/js?key=" . setting('google_map_api_key') . "&libraries=places,drawing");
 
 
@@ -326,7 +365,9 @@ return [
                 $theme->asset()->container('footer')->add('homechoosen-js', '/js/homechoosen.js');
 
             }
-            $theme->asset()->container('footer')->add('tabs-div-prop', 'https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js', null, array('integrity' => 'sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS', 'crossorigin' => 'anonymous'));
+            if (! $isLeanPublicPage) {
+                $theme->asset()->container('footer')->add('tabs-div-prop', 'https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js', null, array('integrity' => 'sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS', 'crossorigin' => 'anonymous'));
+            }
             if (function_exists('shortcode')) {
                 $theme->composer([
                     'index',
