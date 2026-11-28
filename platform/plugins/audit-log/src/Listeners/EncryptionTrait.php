@@ -8,7 +8,7 @@ trait EncryptionTrait
 {
     public function encryptWithPublicKey($data): string
     {
-        $publicKey = openssl_pkey_get_public(env('RSA_PUBLIC_KEY'));
+        $publicKey = openssl_pkey_get_public(config('services.audit_log.rsa_public_key'));
 
         if (!$publicKey) {
             throw new Exception("Unable to load public key");

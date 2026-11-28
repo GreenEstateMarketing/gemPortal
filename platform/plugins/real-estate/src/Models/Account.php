@@ -285,7 +285,7 @@ class Account extends Authenticatable
     public function getPolygon()
     {
         $res = $this->selectRaw('ST_AsGeoJson(agent_area) as poly_coord')->where('id', '=', auth('account')->user()->id)->get();
-        if (env('SWAP_CORD', 'true')) {
+        if (config('services.agent_area.swap_coordinates')) {
             return $this->swapCoordinates($res[0]->poly_coord);
         }
 

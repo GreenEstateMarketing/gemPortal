@@ -748,19 +748,19 @@ class GeneralPropertyController extends Controller
         $payment = $paymentRepository->create($paymentData);
 
         //BankAlfalahPaymentImplementation
-        $url = env('HS_URL');
+        $url = config('services.bank_alfalah.url');
         $bankorderId = $orderId;
 
-        $Key1 = env('KEY1');
-        $Key2 = env('KEY2');
-        $HS_ChannelId = env('CHANNEL_ID');
-        $HS_MerchantId = env('MERCHANT_ID');
-        $HS_StoreId = env('STORE_ID');
+        $Key1 = config('services.bank_alfalah.key1');
+        $Key2 = config('services.bank_alfalah.key2');
+        $HS_ChannelId = config('services.bank_alfalah.channel_id');
+        $HS_MerchantId = config('services.bank_alfalah.merchant_id');
+        $HS_StoreId = config('services.bank_alfalah.store_id');
         $HS_IsRedirectionRequest = 0;
         $HS_ReturnURL = route('package.callback');
-        $HS_MerchantHash = env('MERCHANT_HASH');
-        $HS_MerchantUsername = env('MERCHANT_USERNAME');
-        $HS_MerchantPassword = env('MERCHANT_PASSWORD');
+        $HS_MerchantHash = config('services.bank_alfalah.merchant_hash');
+        $HS_MerchantUsername = config('services.bank_alfalah.merchant_username');
+        $HS_MerchantPassword = config('services.bank_alfalah.merchant_password');
         $HS_TransactionReferenceNumber = $bankorderId;
         $TransactionTypeId = "3";
         $TransactionAmount = $package->price;
@@ -836,7 +836,7 @@ class GeneralPropertyController extends Controller
         $cipher_text = openssl_encrypt($mapStringSSo, $cipher, $Key1, OPENSSL_RAW_DATA, $Key2);
         $hashRequest1 = base64_encode($cipher_text);
 
-        $ssoUrl = env('SSO_URL');
+        $ssoUrl = config('services.bank_alfalah.sso_url');
 
         SeoHelper::setTitle(trans('plugins/real-estate::package.subscribe_package', ['name' => $package->name]));
         //return Theme::scope('real-estate.member.wanted',$data)->render();

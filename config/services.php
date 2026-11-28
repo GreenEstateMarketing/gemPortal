@@ -34,4 +34,32 @@ return [
         'key' => env('PIXABAY_API_KEY'),
     ],
 
+    // Read here (not via env() in controllers/models) so the values survive
+    // `php artisan config:cache` - once config is cached, .env is no longer
+    // loaded and any env() call outside config/ returns null.
+
+    // Bank Alfalah payment gateway (package subscription checkout).
+    'bank_alfalah' => [
+        'url' => env('HS_URL'),
+        'sso_url' => env('SSO_URL'),
+        'key1' => env('KEY1'),
+        'key2' => env('KEY2'),
+        'channel_id' => env('CHANNEL_ID'),
+        'merchant_id' => env('MERCHANT_ID'),
+        'store_id' => env('STORE_ID'),
+        'merchant_hash' => env('MERCHANT_HASH'),
+        'merchant_username' => env('MERCHANT_USERNAME'),
+        'merchant_password' => env('MERCHANT_PASSWORD'),
+    ],
+
+    // Audit log entries are encrypted with this public key.
+    'audit_log' => [
+        'rsa_public_key' => env('RSA_PUBLIC_KEY'),
+    ],
+
+    // Agent coverage area: swap lat/lng order when reading the polygon.
+    'agent_area' => [
+        'swap_coordinates' => env('SWAP_CORD', 'true'),
+    ],
+
 ];
