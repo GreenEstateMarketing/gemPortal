@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Models;
 
+use Botble\RealEstate\Models\Concerns\DefersSignatureColumn;
 use App\Models\Rating;
 use Botble\Base\Supports\Avatar;
 use Botble\Location\Models\City;
@@ -23,6 +24,7 @@ class Account extends Authenticatable
 {
     use Notifiable;
     use HasApiTokens;
+    use DefersSignatureColumn;
 
     /**
      * @var string
@@ -112,7 +114,7 @@ class Account extends Authenticatable
      */
     public function hasSignature()
     {
-        return ! empty($this->signature);
+        return $this->signaturePresent();
     }
 
     /**

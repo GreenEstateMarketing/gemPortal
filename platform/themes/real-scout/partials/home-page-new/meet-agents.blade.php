@@ -26,13 +26,46 @@
     not new ones.
 --}}
 @php
-    $featuredAgents = app(\Botble\RealEstate\Repositories\Interfaces\AccountInterface::class)
-        ->getModel()
-        ->withCount('properties')
-        ->having('properties_count', '>', -1)
-        ->orderByDesc('properties_count')
-        ->limit(3)
-        ->get();
+    // Cached for 15 minutes: ranking agents means counting properties for
+    // every account, and this runs on every homepage view. The cards store
+    // plain values (not models), so a new listing shows up here within 15
+    // minutes. Specialty = the agent's first 2 distinct property categories
+    // in listing order, same as before, but fetched with one small query
+    // per agent instead of loading all of their properties.
+    $featuredAgents = \Illuminate\Support\Facades\Cache::remember('home_meet_agents_v1', now()->addMinutes(15), function () {
+        $agents = app(\Botble\RealEstate\Repositories\Interfaces\AccountInterface::class)
+            ->getModel()
+            ->withCount('properties')
+            ->having('properties_count', '>', -1)
+            ->orderByDesc('properties_count')
+            ->limit(3)
+            ->get();
+
+        return $agents->map(function ($agent) {
+            $specialty = \Illuminate\Support\Facades\DB::table('re_properties')
+                ->join('re_categories', 're_categories.id', '=', 're_properties.category_id')
+                ->where('re_properties.author_type', get_class($agent))
+                ->where('re_properties.author_id', $agent->id)
+                ->whereNotNull('re_categories.name')
+                ->where('re_categories.name', '!=', '')
+                ->groupBy('re_categories.name')
+                ->orderByRaw('MIN(re_properties.id)')
+                ->limit(2)
+                ->pluck('re_categories.name')
+                ->join(', ', ' & ');
+
+            return (object) [
+                'username' => $agent->username,
+                'name' => $agent->getFullName(),
+                'photo' => $agent->image_path ? Storage::url($agent->image_path) : $agent->avatar_url,
+                'phone' => $agent->phone,
+                'email' => $agent->email,
+                'whatsapp' => preg_replace('/\D/', '', (string) $agent->phone),
+                'specialty' => $specialty,
+            ];
+        })->all();
+    });
+    $featuredAgents = collect($featuredAgents);
 @endphp
 @if ($featuredAgents->isNotEmpty())
     <section class="meet-agents">
@@ -64,29 +97,20 @@
             <div class="meet-agents__grid" style="--meet-agents-count: {{ min($featuredAgents->count(), 3) }};">
                 @foreach ($featuredAgents as $agent)
                     @php
-                        $agentSpecialty = $agent
-                            ->properties()
-                            ->with('category')
-                            ->get()
-                            ->pluck('category.name')
-                            ->filter()
-                            ->unique()
-                            ->take(2)
-                            ->join(', ', ' & ');
-
-                        $agentWhatsapp = preg_replace('/\D/', '', (string) $agent->phone);
+                        $agentSpecialty = $agent->specialty;
+                        $agentWhatsapp = $agent->whatsapp;
                     @endphp
                     <div class="meet-agents__card">
                         <a href="{{ route('public.agent', $agent->username) }}" class="meet-agents__card-photo-link">
-                            <img src="{{ $agent->image_path ? Storage::url($agent->image_path) : $agent->avatar_url }}"
-                                alt="{{ $agent->getFullName() }}" class="meet-agents__card-photo">
+                            <img src="{{ $agent->photo }}"
+                                alt="{{ $agent->name }}" class="meet-agents__card-photo">
                         </a>
 
                         <div class="meet-agents__card-body">
                             <span class="meet-agents__card-role">{{ __('Property Consultant') }}</span>
 
                             <h3 class="meet-agents__card-name">
-                                <a href="{{ route('public.agent', $agent->username) }}">{{ $agent->getFullName() }}</a>
+                                <a href="{{ route('public.agent', $agent->username) }}">{{ $agent->name }}</a>
                             </h3>
 
                             <p class="meet-agents__card-specialty">

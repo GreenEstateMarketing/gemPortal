@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Models;
 
+use Botble\RealEstate\Models\Concerns\DefersSignatureColumn;
 use App\Models\Rating;
 use Botble\Base\Supports\Avatar;
 use Botble\Media\Models\MediaFile;
@@ -18,6 +19,7 @@ use Storage;
 class Member extends Authenticatable
 {
     use Notifiable, CanResetPassword;
+    use DefersSignatureColumn;
     protected $table = 'members';
     protected $guard = 'member';
     use HasFactory;
@@ -66,7 +68,7 @@ class Member extends Authenticatable
      */
     public function hasSignature()
     {
-        return ! empty($this->signature);
+        return $this->signaturePresent();
     }
 
     /**
