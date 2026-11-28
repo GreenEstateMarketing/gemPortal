@@ -25,7 +25,9 @@ var __webpack_exports__ = {};
     }
   };
   $(document).ready(function () {
-    setWishListCount();
+    // setWishListCount() (the old cookie-based wishlist badge) was removed when
+    // favourites moved server-side (see property.blade.php's .add-to-wishlist
+    // handler); its leftover call threw on every page.
     function setCookie(cname, cvalue, exdays) {
       var d = new Date();
       var url = new URL(window.siteUrl);

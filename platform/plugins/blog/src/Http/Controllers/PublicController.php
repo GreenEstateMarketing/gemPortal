@@ -155,18 +155,11 @@ class PublicController extends Controller
      */
     public function getSearch(Request $request, PostInterface $postRepository)
     {
-        $query = $request->input('q');
-        SeoHelper::setTitle(__('Search result for: ') . '"' . $query . '"')
-            ->setDescription(__('Search result for: ') . '"' . $query . '"');
-
-        $posts = $postRepository->getSearch($query, 0, 12);
-
-        Theme::breadcrumb()
-            ->add(__('Home'), url('/'))
-            ->add(__('Search result for: ') . '"' . $query . '"', route('public.search'));
-
-        return Theme::scope('search', compact('posts'))
-            ->render();
+        // The real-scout theme has no "search" view (rendering one threw
+        // "This theme has not supported this view"), and the redesigned
+        // /blog listing already searches posts by the same ?q= parameter -
+        // so send /search there, keeping the search term.
+        return redirect()->route('public.blog', array_filter(['q' => $request->input('q')]));
     }
 
     /**

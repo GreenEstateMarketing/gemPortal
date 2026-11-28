@@ -691,7 +691,10 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
             ->name('member.verify');
         Route::get('wanted', [\Botble\RealEstate\Http\Controllers\GeneralPropertyController::class, 'wanted'])
             ->name('wanted');
-        Route::get('/property/{property:name}', 'PostController@show')->name('post.show');
+        // '/property/{property:name}' => 'PostController@show' (post.show) removed:
+        // that controller never existed (since the initial commit), so the URL
+        // only ever returned a 500, nothing links to it, and its missing class
+        // made `php artisan route:list` crash.
         Route::post('/comment/store', 'CommentController@store')->name('comment.add');
         Route::post('/reply/store', 'CommentController@replyStore')->name('reply.add');
 

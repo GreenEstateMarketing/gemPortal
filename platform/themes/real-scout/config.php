@@ -220,7 +220,13 @@ return [
         
             $theme->asset()->container('footer')->usePath()->add('site-header-js', 'js/site-header.js', [], [], $version);
             $theme->asset()->container('footer')->usePath()->add('app-js', 'js/app.js', [], [], $version);
-            $theme->asset()->container('footer')->usePath()->add('components-js', 'js/components.js', [], [], $version);
+            // 'components-js' (the theme's own Vue bundle, js/components.js, 1.1MB)
+            // removed: it mounted a second Vue root on #app for <property-component>
+            // / <news-component>, which only appear on the legacy CMS /homepage page
+            // - and even there the root bundle (/js/app.js) re-mounted #app straight
+            // after and discarded what it rendered, so those sections showed nothing.
+            // Everywhere else it only re-rendered #app (dropping its inline scripts)
+            // and threw a leftover webpack build error.
             $theme->asset()->container('footer')->usePath()->add('wishlist', 'js/wishlist.js', [], [], $version);
 
             // 'custom-app-js' => '/js/app.js' (no usePath() - deliberately
