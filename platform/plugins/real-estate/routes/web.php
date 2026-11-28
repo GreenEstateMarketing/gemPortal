@@ -117,8 +117,13 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
         });
 
         Route::group(['prefix' => 'wanted', 'as' => 'wanted.'], function () {
+            // Wanted requests are submitted by visitors on the front end; the
+            // admin side only lists, views (read-only form, no Save button)
+            // and deletes them - WantedController has no create/store/update,
+            // so those resource routes only ever returned a 500.
             Route::resource('', 'WantedController')
-                ->parameters(['' => 'wanted']);
+                ->parameters(['' => 'wanted'])
+                ->except(['create', 'store', 'update']);
 
             Route::delete('items/destroy', [
                 'as' => 'deletes',
@@ -337,11 +342,10 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'uses' => 'TransactionController@postCreate',
                 'permission' => 'account.edit',
             ]);
-            Route::get('agent_area', [
-                'as' => 'agent_area',
-                'uses' => 'AccountController@agent_area',
-                'permission' => 'account.agent_area',
-            ]);
+            // 'agent_area' => AccountController@agent_area removed: that method
+            // doesn't exist and nothing links to the route (agent areas are
+            // edited on the account form; getAgentAreaList below is the one
+            // the map uses).
             Route::get('getAgentAreaList', [
                 'as' => 'agent_area_list',
                 'uses' => 'AccountController@getAgentInAreas',
@@ -350,14 +354,13 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
         });
 
         Route::group(['prefix' => 'members', 'as' => 'member.'], function () {
+            // Members sign up on the front end; the admin side only lists and
+            // edits them (MemberTable offers Edit only, no bulk actions).
+            // MemberController has no create/store/destroy/deletes, so those
+            // routes only ever returned a 500.
             Route::resource('', 'MemberController')
-                ->parameters(['' => 'member']);
-
-            Route::delete('items/destroy', [
-                'as' => 'deletes',
-                'uses' => 'MemberController@deletes',
-                'permission' => 'member.destroy',
-            ]);
+                ->parameters(['' => 'member'])
+                ->except(['create', 'store', 'destroy']);
         });
 
 
