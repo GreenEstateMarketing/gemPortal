@@ -78,14 +78,10 @@
                         @endphp
                         <select class="hero-search-card__city-select" id="city_id" name="city_id">
                             <option value="0">{{ __('Select city...') }}</option>
-                            @foreach (app(\Botble\Location\Repositories\Interfaces\CityInterface::class)->allBy(
-                                ['status' => \Botble\Base\Enums\BaseStatusEnum::PUBLISHED, 'country_id' => $visitorLocation['country_id'] ?? 166],
-                                ['state', 'country'],
-                                ['cities.name', 'cities.state_id', 'cities.country_id', 'cities.id'],
-                            ) as $city)
+                            @foreach (theme_search_cities($visitorLocation['country_id'] ?? 166) as $city)
                                 <option value={{ $city->id }}
                                     @if ($selectedCityId == $city->id) selected @endif>
-                                    {{ $city->name . ($city->state->name ? ' (' . $city->state->name . ')' : '') }}
+                                    {{ $city->label }}
                                 </option>
                             @endforeach
                         </select>
@@ -128,7 +124,7 @@
                                 <div>
                                     <ul class="category-ul" name="Category picker">
                                         <div>
-                                            @foreach (app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->allBy(['parent_id' => 0], [], ['id', 'name', 'parent_id', 'for_sale', 'for_rent']) as $category)
+                                            @foreach (theme_search_category_tree() as $category)
                                                 @if ($loop->index == 0)
                                                     <li class="category-parent-active p-category"
                                                         data-id="{{ $category->id }}"
@@ -142,7 +138,7 @@
                                                 @endif
                                                 <div class="p{{ $category->id }}" style="display:none">
                                                     <div class="row">
-                                                        @foreach (app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->allBy(['parent_id' => $category->id], [], ['id', 'name', 'parent_id', 'for_sale', 'for_rent']) as $subcategory)
+                                                        @foreach ($category->children as $subcategory)
                                                             <div class="@if ($loop->count == 1) col-md-12 @else col-md-6 @endif">
                                                                 <li class="category-li-item"
                                                                     parent-name="{{ $category->name }}"
@@ -485,7 +481,7 @@
                                 <div>
                                     <ul class="category-ul" name="Category picker">
                                         <div>
-                                            @foreach (app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->pluck('re_categories.name', 're_categories.id', ['parent_id' => 0]) as $categoryId => $categoryName)
+                                            @foreach (collect(theme_search_category_tree())->pluck('name', 'id') as $categoryId => $categoryName)
                                                 @if ($loop->index == 0)
                                                     <li class="category-parent-active p-category"
                                                         data-id="{{ $categoryId }}">{{ __($categoryName) }}</li>
@@ -495,7 +491,7 @@
                                                 @endif
                                                 <div class="p{{ $categoryId }}" style="display:none">
                                                     <div class="row">
-                                                        @foreach (app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->pluck('re_categories.name', 're_categories.id', ['parent_id' => $categoryId]) as $subcategoryId => $subcategoryName)
+                                                        @foreach (collect(collect(theme_search_category_tree())->firstWhere('id', $categoryId)->children ?? [])->pluck('name', 'id') as $subcategoryId => $subcategoryName)
                                                             <div class="@if ($loop->count == 1) col-md-12 @else col-md-6 @endif">
                                                                 <li class="category-li-item"
                                                                     parent-name="{{ $categoryName }}"

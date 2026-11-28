@@ -912,8 +912,13 @@ function getCategoryImageUrlFromPixabay(string $categoryName): ?string
 
 function CurrentCurrency()
 {
-    $res = Currency::where('is_default', 1)->get();
-    return $res[0];
+    // The header and search bar call this up to 5 times per page - once()
+    // keeps the default-currency lookup to one query per request (the
+    // result is never shared across requests, so it can't go stale).
+    return once(function () {
+        $res = Currency::where('is_default', 1)->get();
+        return $res[0];
+    });
 }
 function getParentCategory($id)
 {
@@ -942,5 +947,68 @@ if (! function_exists('theme_image_url')) {
         }
 
         return \Theme::asset()->url($path);
+    }
+}
+
+if (! function_exists('theme_search_category_tree')) {
+    /**
+     * Parent categories, each with its sub-categories, for the search bar's
+     * Property Type and Project Type pickers. Both pickers used to re-query
+     * the tree (1 + N queries each) on every page with a search bar.
+     *
+     * Cached until a category is saved or deleted - the cache is cleared
+     * by RealEstateServiceProvider::registerPublicCacheInvalidation().
+     * Same rows, columns and order as the old allBy()/pluck() calls.
+     */
+    function theme_search_category_tree(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('search_bar_category_tree_v1', now()->addDay(), function () {
+            $repository = app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class);
+            $columns = ['id', 'name', 'parent_id', 'for_sale', 'for_rent'];
+            $toPlain = function ($category) {
+                return (object) [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'for_sale' => (bool) $category->for_sale,
+                    'for_rent' => (bool) $category->for_rent,
+                ];
+            };
+
+            $tree = [];
+            foreach ($repository->allBy(['parent_id' => 0], [], $columns) as $parent) {
+                $node = $toPlain($parent);
+                $node->children = $repository->allBy(['parent_id' => $parent->id], [], $columns)
+                    ->map($toPlain)
+                    ->all();
+                $tree[] = $node;
+            }
+
+            return $tree;
+        });
+    }
+}
+
+if (! function_exists('theme_search_cities')) {
+    /**
+     * Published cities of a country, labelled "City (State)", for the search
+     * bar's city dropdown. Cached per country until a city or state is saved
+     * or deleted (the version key is bumped by RealEstateServiceProvider).
+     */
+    function theme_search_cities($countryId): array
+    {
+        $version = \Illuminate\Support\Facades\Cache::get('search_bar_cities_version', 1);
+
+        return \Illuminate\Support\Facades\Cache::remember('search_bar_cities_v1:' . $version . ':' . $countryId, now()->addDay(), function () use ($countryId) {
+            return app(\Botble\Location\Repositories\Interfaces\CityInterface::class)->allBy(
+                ['status' => \Botble\Base\Enums\BaseStatusEnum::PUBLISHED, 'country_id' => $countryId],
+                ['state', 'country'],
+                ['cities.name', 'cities.state_id', 'cities.country_id', 'cities.id'],
+            )->map(function ($city) {
+                return (object) [
+                    'id' => $city->id,
+                    'label' => $city->name . ($city->state->name ? ' (' . $city->state->name . ')' : ''),
+                ];
+            })->all();
+        });
     }
 }

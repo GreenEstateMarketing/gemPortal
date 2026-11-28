@@ -276,6 +276,8 @@ class RealEstateServiceProvider extends ServiceProvider
             ->loadRoutes(['api', 'web'])
             ->publishAssets();
 
+        $this->registerPublicCacheInvalidation();
+
         Event::listen(RouteMatched::class, function () {
             dashboard_menu()
                 ->registerItem([
@@ -506,5 +508,37 @@ class RealEstateServiceProvider extends ServiceProvider
         if (is_plugin_active('rss-feed') && \Route::has('feeds.properties')) {
     \RssFeed::addFeedLink(route('feeds.properties'), 'Properties feed');
 }
+    }
+
+    /**
+     * Clears the cached public lookups whenever their source rows change,
+     * so admin edits show up immediately instead of after the cache TTL:
+     * the search bar's category tree and city list
+     * (theme_search_category_tree() / theme_search_cities() in the theme's
+     * functions.php), the header's category/city caches and the wizard's
+     * category list.
+     */
+    protected function registerPublicCacheInvalidation(): void
+    {
+        $forgetCategoryCaches = function () {
+            foreach (['search_bar_category_tree_v1', 'public_category_tree', 'public_categories_flat', 'wizard_ref_categories_v2'] as $key) {
+                \Illuminate\Support\Facades\Cache::forget($key);
+            }
+        };
+        Category::saved($forgetCategoryCaches);
+        Category::deleted($forgetCategoryCaches);
+
+        // City lists are cached per country, so bump a version number that
+        // is part of every city-list key instead of forgetting each one.
+        $forgetCityCaches = function () {
+            \Illuminate\Support\Facades\Cache::forever('search_bar_cities_version', (int) (microtime(true) * 1000));
+            \Illuminate\Support\Facades\Cache::forget('public_cities_list');
+        };
+        foreach ([\Botble\Location\Models\City::class, \Botble\Location\Models\State::class] as $model) {
+            if (class_exists($model)) {
+                $model::saved($forgetCityCaches);
+                $model::deleted($forgetCityCaches);
+            }
+        }
     }
 }
