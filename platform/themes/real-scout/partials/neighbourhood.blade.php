@@ -236,6 +236,10 @@
     });
 </script>
 
-<script async
-    src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key') }}&loading=async&libraries=drawing&callback=initMapNeighbourhood">
-    </script>
+{{-- The Maps API (places + geometry, callback=initMapNeighbourhood) is
+     loaded once by the theme's config.php for public.property.show and
+     public.project.show - the only pages that include this partial. A
+     second loader here (drawing only) raced it: the callback could fire
+     before `places` existed ("Cannot read properties of undefined
+     (reading 'PlacesService')") plus a "Maps API included multiple
+     times" error, and an extra download on every property/project page. --}}

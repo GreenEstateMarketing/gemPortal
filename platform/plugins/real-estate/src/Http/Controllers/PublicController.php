@@ -535,14 +535,32 @@ class PublicController extends Controller
 
         $categories = $categoryRepository->pluck('re_categories.name', 're_categories.id');
 
-        $randomProperties = Property::query()
-            ->notExpired()
-            ->whereNotIn('status', [PropertyStatusEnum::UNPUBLISHED])
-            ->published()
+        // 3 random live listings for the highlights strip. ORDER BY RAND()
+        // made MySQL read and sort every matching row on each page view;
+        // instead, the matching ids are cached for 10 minutes, a few are
+        // picked at random in PHP, and those are loaded with the SAME
+        // filters re-applied - so a listing that expired/was unpublished
+        // since the id list was cached is simply skipped, never shown.
+        $liveProperties = function () {
+            return Property::query()
+                ->notExpired()
+                ->whereNotIn('status', [PropertyStatusEnum::UNPUBLISHED])
+                ->published();
+        };
+
+        $randomPoolIds = \Illuminate\Support\Facades\Cache::remember(
+            'properties_page_random_pool_v1',
+            now()->addMinutes(10),
+            fn () => $liveProperties()->pluck('re_properties.id')->all()
+        );
+
+        $randomProperties = $liveProperties()
             ->with(['currency', 'city'])
-            ->inRandomOrder()
-            ->limit(3)
-            ->get();
+            ->whereIn('re_properties.id', collect($randomPoolIds)->shuffle()->take(6)->all())
+            ->get()
+            ->shuffle()
+            ->take(3)
+            ->values();
 
         return Theme::scope('real-estate.properties', compact('categories', 'chosenArr', 'category_id', 'parent_id', 'chosenFullArr', 'cities', 'randomProperties'))->render();
     }
