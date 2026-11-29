@@ -7,6 +7,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Document extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name'];
+
     protected $table = 'documents';
 
     protected $fillable = [

@@ -37,9 +37,22 @@ Schedule::command('queue:work --stop-when-empty --tries=3 --max-time=50')
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/queue-worker-' . now()->format('Y-m-d') . '.log'));
 
+// Machine translation of database content (English -> Urdu): anything a
+// user or admin saves is queued by the TranslatesDbContent model trait and
+// translated here within a minute. A no-op until a provider key is set
+// (services.translator). Failed rows get a fresh set of retries daily, and
+// translations of text that no longer exists are cleaned up weekly.
+Schedule::command('translations:process')
+    ->everyMinute()
+    ->withoutOverlapping(10)
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/translations-' . now()->format('Y-m-d') . '.log'));
+Schedule::command('translations:process --retry-failed --limit=1')->dailyAt('03:15');
+Schedule::command('translations:prune')->weekly();
+
 // Keep 14 days of queue-worker logs, matching the 'daily' log channel.
 Schedule::call(function () {
-    foreach (File::glob(storage_path('logs/queue-worker-*.log')) as $file) {
+    foreach (array_merge(File::glob(storage_path('logs/queue-worker-*.log')), File::glob(storage_path('logs/translations-*.log'))) as $file) {
         if (File::lastModified($file) < now()->subDays(14)->getTimestamp()) {
             File::delete($file);
         }

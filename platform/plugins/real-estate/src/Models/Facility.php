@@ -8,6 +8,13 @@ use Botble\Base\Models\BaseModel;
 
 class Facility extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name'];
+
     use EnumCastable;
 
     /**

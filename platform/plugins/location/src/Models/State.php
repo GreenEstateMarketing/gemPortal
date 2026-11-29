@@ -9,6 +9,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class State extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name'];
+
     use EnumCastable;
 
     /**

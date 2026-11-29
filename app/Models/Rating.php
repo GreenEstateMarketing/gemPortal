@@ -9,6 +9,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Rating extends Model
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['comment'];
+
     use HasFactory;
     protected $guarded = [];
 

@@ -8,6 +8,13 @@ use Botble\Base\Enums\BaseStatusEnum;
 
 class Career extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name', 'description', 'content'];
+
     use EnumCastable;
 
     /**

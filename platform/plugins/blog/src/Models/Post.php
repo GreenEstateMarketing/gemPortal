@@ -14,6 +14,13 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Post extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name', 'description', 'content'];
+
     use RevisionableTrait;
     use EnumCastable;
 

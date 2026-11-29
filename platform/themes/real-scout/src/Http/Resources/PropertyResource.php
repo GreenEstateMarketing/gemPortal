@@ -35,7 +35,7 @@ class PropertyResource extends JsonResource
         return [
             'id'              => $this->id,
             'name'            => $this->name,
-            'name_short'      => substr($this->name,0,40),
+            'name_short'      => mb_substr((string) $this->name, 0, 40),
             'url'             => $this->url,
             'description'     => $this->description,
             'image'           => $image,

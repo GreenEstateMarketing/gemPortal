@@ -10,6 +10,13 @@ use AngelSourceLabs\LaravelSpatial\Eloquent\SpatialTrait;
 
 class CityArea extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['city_area_name'];
+
     use EnumCastable;
     use SpatialTrait;
 

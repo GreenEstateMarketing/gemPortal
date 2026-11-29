@@ -11,6 +11,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name', 'description'];
+
     use EnumCastable;
 
     /**

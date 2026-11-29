@@ -786,14 +786,14 @@ class FlexHomeController extends PublicController
     {
 
         $charAtPosition = "";
-        $titleLength = strlen($title);
+        $titleLength = mb_strlen($title);
 
         do {
             $cutOffLength++;
-            $charAtPosition = substr($title, $cutOffLength, 1);
+            $charAtPosition = mb_substr($title, $cutOffLength, 1);
         } while ($cutOffLength < $titleLength && $charAtPosition != " ");
 
-        return substr($title, 0, $cutOffLength) . '...';
+        return mb_substr($title, 0, $cutOffLength) . '...';
 
     }
 
@@ -818,7 +818,7 @@ class FlexHomeController extends PublicController
         }
 
         foreach ($cityAreas as $key => &$value) {
-            $value->city_area_name = strlen($value->city_area_name) > 25 ? substr($value->city_area_name, 0, 25) . " ..." : $value->city_area_name;
+            $value->city_area_name = mb_strlen($value->city_area_name) > 25 ? mb_substr($value->city_area_name, 0, 25) . " ..." : $value->city_area_name;
         }
 
         return $response->setData($cityAreas);

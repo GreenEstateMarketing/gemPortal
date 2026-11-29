@@ -78,7 +78,7 @@
                                             <div class="select--arrow">
                                                 <select name="category_id" id="select-category" class="form-control">
                                                     <option value="">{{ __('Category') }}</option>
-                                                    @foreach(\Illuminate\Support\Facades\Cache::remember('public_categories_flat', now()->addMinutes(30), function () { return app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->pluck('re_categories.name', 're_categories.id'); }) as $categoryId => $categoryName)
+                                                    @foreach(db_trans_list(\Illuminate\Support\Facades\Cache::remember('public_categories_flat', now()->addMinutes(30), fn () => db_untranslated(fn () => app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->pluck('re_categories.name', 're_categories.id')))) as $categoryId => $categoryName)
                                                         <option value="{{ $categoryId }}" @if (request()->input('category_id') == $categoryId) selected @endif>{{ __($categoryName) }}</option>
                                                     @endforeach
                                                 </select>
@@ -132,7 +132,7 @@
                                             <div class="select--arrow">
                                                 <select name="category_id" id="select-category" class="form-control">
                                                     <option value="">{{ __('Category') }}</option>
-                                                    @foreach(\Illuminate\Support\Facades\Cache::remember('public_categories_flat', now()->addMinutes(30), function () { return app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->pluck('re_categories.name', 're_categories.id'); }) as $categoryId => $categoryName)
+                                                    @foreach(db_trans_list(\Illuminate\Support\Facades\Cache::remember('public_categories_flat', now()->addMinutes(30), fn () => db_untranslated(fn () => app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class)->pluck('re_categories.name', 're_categories.id')))) as $categoryId => $categoryName)
                                                         <option value="{{ $categoryId }}" @if (request()->input('category_id') == $categoryId) selected @endif>{{ __($categoryName) }}</option>
                                                     @endforeach
                                                 </select>

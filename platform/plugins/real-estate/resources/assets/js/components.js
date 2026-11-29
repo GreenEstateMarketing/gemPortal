@@ -32,7 +32,7 @@ Vue.component('facilities-component', FacilitiesComponent);
  * ({{ __('key') }})
  */
 Vue.prototype.__ = (key) => {
-    return window.trans[key] !== 'undefined' ? window.trans[key] : key;
+    return window.trans && window.trans[key] !== undefined ? window.trans[key] : key;
 };
 
 import sanitizeHTML from 'sanitize-html';

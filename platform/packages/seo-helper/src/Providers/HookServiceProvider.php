@@ -76,11 +76,11 @@ class HookServiceProvider extends ServiceProvider
         $meta = MetaBox::getMetaData($object, 'seo_meta', true);
         if (!empty($meta)) {
             if (!empty($meta['seo_title'])) {
-                SeoHelper::setTitle($meta['seo_title']);
+                SeoHelper::setTitle(db_trans($meta['seo_title']));
             }
 
             if (!empty($meta['seo_description'])) {
-                SeoHelper::setDescription($meta['seo_description']);
+                SeoHelper::setDescription(db_trans($meta['seo_description']));
             }
         }
     }

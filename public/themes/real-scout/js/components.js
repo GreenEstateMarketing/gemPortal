@@ -2413,7 +2413,7 @@ vue__WEBPACK_IMPORTED_MODULE_2__["default"].component('news-component', _compone
  * ({{ __('key') }})
  */
 vue__WEBPACK_IMPORTED_MODULE_2__["default"].prototype.__ = function (key) {
-  return window.trans[key] !== 'undefined' ? window.trans[key] : key;
+  return window.trans && window.trans[key] !== undefined ? window.trans[key] : key;
 };
 vue__WEBPACK_IMPORTED_MODULE_2__["default"].prototype.themeUrl = function (url) {
   return window.themeUrl + '/' + url;

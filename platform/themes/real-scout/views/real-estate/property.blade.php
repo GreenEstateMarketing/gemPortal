@@ -142,7 +142,10 @@
                                             <p>{{ __('A perfect blend of comfort, style and convenience in a prime location!') }}</p>
                                         </div>
 
-                                        <p class="property-detail__description"> {!! clean($property->description, 'youtube') !!}</p>
+                                        <div data-mt-group>
+                                            <p class="property-detail__description" data-mt-translated> {!! clean($property->description, 'youtube') !!}</p>
+                                            {!! Theme::partial('machine-translated', ['model' => $property, 'field' => 'description', 'tag' => 'p', 'class' => 'property-detail__description', 'html' => true]) !!}
+                                        </div>
 
                                         <h3 class="primary-head property-detail__section-title">{{ __('Property Summary') }}</h3>
                                         <div class="property-detail__summary-grid">

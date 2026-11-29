@@ -461,7 +461,9 @@
                                             // Cached once: avoids re-querying the full parent+subcategory
                                             // tree (1 + N queries) on every public page load - this block
                                             // and the identical "project" tab block below both reuse it.
-                                            $categoryTree = \Illuminate\Support\Facades\Cache::remember('public_category_tree', now()->addMinutes(30), function () {
+                                            // Cached in English (db_untranslated) and translated for
+                                            // the visitor's locale after reading.
+                                            $categoryTree = \Illuminate\Support\Facades\Cache::remember('public_category_tree', now()->addMinutes(30), fn () => db_untranslated(function () {
                                                 $categoryRepo = app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class);
                                                 $tree = [];
                                                 foreach ($categoryRepo->pluck('re_categories.name', 're_categories.id', ['parent_id' => 0]) as $categoryId => $categoryName) {
@@ -471,7 +473,11 @@
                                                     ];
                                                 }
                                                 return $tree;
-                                            });
+                                            }));
+                                            foreach ($categoryTree as $treeId => $treeNode) {
+                                                $categoryTree[$treeId]['name'] = db_trans($treeNode['name']);
+                                                $categoryTree[$treeId]['children'] = db_trans_list($treeNode['children']);
+                                            }
                                         @endphp
                                         <div class="property-category-search-dropdown" style="display:none">
                                             <div class="category-search-list" role="listbox">

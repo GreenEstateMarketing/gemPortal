@@ -549,6 +549,13 @@ class ThemeOption
             $value = json_encode($value);
         }
 
+        // Visitor-facing text options (config/db-translation.php) are
+        // machine-translated for non-English visitors; see db_trans().
+        if (is_string($value) && $value !== '' && function_exists('db_trans')
+            && \Illuminate\Support\Str::is((array) config('db-translation.theme_option_keys', []), $key)) {
+            $value = db_trans($value);
+        }
+
         return $value;
     }
 

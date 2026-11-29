@@ -962,7 +962,9 @@ if (! function_exists('theme_search_category_tree')) {
      */
     function theme_search_category_tree(): array
     {
-        return \Illuminate\Support\Facades\Cache::remember('search_bar_category_tree_v1', now()->addDay(), function () {
+        // Cached in English and translated per visitor after reading, so one
+        // cache entry serves every locale.
+        $tree = \Illuminate\Support\Facades\Cache::remember('search_bar_category_tree_v1', now()->addDay(), fn () => db_untranslated(function () {
             $repository = app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class);
             $columns = ['id', 'name', 'parent_id', 'for_sale', 'for_rent'];
             $toPlain = function ($category) {
@@ -984,7 +986,21 @@ if (! function_exists('theme_search_category_tree')) {
             }
 
             return $tree;
-        });
+        }));
+
+        $translate = function ($node) {
+            $node = clone $node;
+            $node->name = db_trans($node->name);
+
+            return $node;
+        };
+
+        return array_map(function ($parent) use ($translate) {
+            $parent = $translate($parent);
+            $parent->children = array_map($translate, $parent->children ?? []);
+
+            return $parent;
+        }, $tree);
     }
 }
 
@@ -998,7 +1014,9 @@ if (! function_exists('theme_search_cities')) {
     {
         $version = \Illuminate\Support\Facades\Cache::get('search_bar_cities_version', 1);
 
-        return \Illuminate\Support\Facades\Cache::remember('search_bar_cities_v1:' . $version . ':' . $countryId, now()->addDay(), function () use ($countryId) {
+        // City and state names are cached in English and translated (and
+        // the label built) per visitor after reading.
+        $cities = \Illuminate\Support\Facades\Cache::remember('search_bar_cities_v2:' . $version . ':' . $countryId, now()->addDay(), fn () => db_untranslated(function () use ($countryId) {
             return app(\Botble\Location\Repositories\Interfaces\CityInterface::class)->allBy(
                 ['status' => \Botble\Base\Enums\BaseStatusEnum::PUBLISHED, 'country_id' => $countryId],
                 ['state', 'country'],
@@ -1006,9 +1024,19 @@ if (! function_exists('theme_search_cities')) {
             )->map(function ($city) {
                 return (object) [
                     'id' => $city->id,
-                    'label' => $city->name . ($city->state->name ? ' (' . $city->state->name . ')' : ''),
+                    'city' => $city->name,
+                    'state' => $city->state->name,
                 ];
             })->all();
-        });
+        }));
+
+        return array_map(function ($city) {
+            $state = $city->state ? db_trans($city->state) : null;
+
+            return (object) [
+                'id' => $city->id,
+                'label' => db_trans($city->city) . ($state ? ' (' . $state . ')' : ''),
+            ];
+        }, $cities);
     }
 }

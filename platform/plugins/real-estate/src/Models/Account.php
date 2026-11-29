@@ -22,6 +22,13 @@ use Storage;
  */
 class Account extends Authenticatable
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['description'];
+
     use Notifiable;
     use HasApiTokens;
     use DefersSignatureColumn;

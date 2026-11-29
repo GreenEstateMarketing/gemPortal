@@ -45,6 +45,7 @@ $app = Application::configure(basePath: $_ENV['APP_BASE_PATH'] ?? dirname(__DIR_
             'guest' => RedirectIfAuthenticated::class,
             'member' => Member::class,
             'preventBackHistory' => PreventBackHistory::class,
+            'db-translation.off' => \App\Http\Middleware\DisableDbTranslation::class,
         ]);
     })
     ->create();

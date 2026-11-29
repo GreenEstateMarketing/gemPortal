@@ -34,6 +34,21 @@ return [
         'key' => env('PIXABAY_API_KEY'),
     ],
 
+    // Machine translation of database content (see config/db-translation.php).
+    // driver: "azure" (Azure AI Translator, free F0 tier = 2M chars/month),
+    // "google" (Cloud Translation v2, 500k free chars/month) or "null"
+    // (translates nothing; text stays queued and English is shown).
+    'translator' => [
+        'driver' => env('TRANSLATOR_DRIVER', 'null'),
+        'key' => env('TRANSLATOR_KEY'),
+        // Azure only: the resource's region (e.g. "centralindia"); leave empty
+        // for a global resource.
+        'region' => env('TRANSLATOR_REGION'),
+        // Stop sending once this many characters were translated this
+        // calendar month. Defaults to ~95% of the driver's free allowance.
+        'monthly_char_budget' => env('TRANSLATOR_MONTHLY_CHAR_BUDGET'),
+    ],
+
     // Read here (not via env() in controllers/models) so the values survive
     // `php artisan config:cache` - once config is cached, .env is no longer
     // loaded and any env() call outside config/ returns null.

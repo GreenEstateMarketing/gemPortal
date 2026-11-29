@@ -91,7 +91,10 @@
                 </div>
 
                 @if ($account->description)
-                    <p class="agent-detail__bio">{{ $account->description }}</p>
+                    <div data-mt-group>
+                        <p class="agent-detail__bio" data-mt-translated>{{ $account->description }}</p>
+                        {!! Theme::partial('machine-translated', ['model' => $account, 'field' => 'description', 'tag' => 'p', 'class' => 'agent-detail__bio']) !!}
+                    </div>
                 @endif
 
                 <div class="agent-detail__cta">

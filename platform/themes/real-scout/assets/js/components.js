@@ -27,7 +27,7 @@ Vue.component('news-component', NewsComponent);
  * ({{ __('key') }})
  */
 Vue.prototype.__ = key => {
-    return window.trans[key] !== 'undefined' ? window.trans[key] : key;
+    return window.trans && window.trans[key] !== undefined ? window.trans[key] : key;
 };
 
 Vue.prototype.themeUrl = url => {

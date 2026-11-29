@@ -22,6 +22,13 @@ use App\Models\Rating;
 
 class Property extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name', 'description', 'content', 'reject_reason'];
+
     use EnumCastable;
 
     /**

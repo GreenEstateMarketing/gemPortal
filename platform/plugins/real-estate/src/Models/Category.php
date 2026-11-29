@@ -12,6 +12,13 @@ use Illuminate\Support\Facades\Cache;
 
 class Category extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name', 'description'];
+
     use EnumCastable;
 
     /**

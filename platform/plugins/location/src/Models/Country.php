@@ -8,6 +8,13 @@ use Botble\Base\Models\BaseModel;
 
 class Country extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name', 'nationality'];
+
     use EnumCastable;
 
     /**

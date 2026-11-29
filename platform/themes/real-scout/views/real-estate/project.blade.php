@@ -132,8 +132,11 @@
                                             <p class="project-detail__description">{{ __('This project features :flats Flats with :floors floors.', ['flats' => $project->number_flat, 'floors' => $project->number_floor]) }}</p>
                                         @endif
                                         @if ($project->content)
-                                            <div class="project-description-content project-detail__description">
-                                                {!! clean($project->content, 'youtube') !!}
+                                            <div data-mt-group>
+                                                <div class="project-description-content project-detail__description" data-mt-translated>
+                                                    {!! clean($project->content, 'youtube') !!}
+                                                </div>
+                                                {!! Theme::partial('machine-translated', ['model' => $project, 'field' => 'content', 'class' => 'project-description-content project-detail__description', 'html' => true]) !!}
                                             </div>
                                         @endif
                                         <h3 class="primary-head">{{ __('Project Summary') }}</h3>

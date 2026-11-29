@@ -17,6 +17,13 @@ use Illuminate\Support\Arr;
 
 class Project extends BaseModel
 {
+    use \App\Support\DbTranslation\TranslatesDbContent;
+
+    /**
+     * Machine-translated for Urdu visitors (see TranslatesDbContent).
+     */
+    protected array $dbTranslatable = ['name', 'description', 'content'];
+
     use EnumCastable;
 
     /**

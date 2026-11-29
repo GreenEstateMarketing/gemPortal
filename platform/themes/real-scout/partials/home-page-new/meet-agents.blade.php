@@ -32,7 +32,8 @@
     // minutes. Specialty = the agent's first 2 distinct property categories
     // in listing order, same as before, but fetched with one small query
     // per agent instead of loading all of their properties.
-    $featuredAgents = \Illuminate\Support\Facades\Cache::remember('home_meet_agents_v1', now()->addMinutes(15), function () {
+    // Category names are cached in English and translated after reading.
+    $featuredAgents = \Illuminate\Support\Facades\Cache::remember('home_meet_agents_v2', now()->addMinutes(15), function () {
         $agents = app(\Botble\RealEstate\Repositories\Interfaces\AccountInterface::class)
             ->getModel()
             ->withCount('properties')
@@ -52,7 +53,7 @@
                 ->orderByRaw('MIN(re_properties.id)')
                 ->limit(2)
                 ->pluck('re_categories.name')
-                ->join(', ', ' & ');
+                ->all();
 
             return (object) [
                 'username' => $agent->username,
@@ -65,7 +66,12 @@
             ];
         })->all();
     });
-    $featuredAgents = collect($featuredAgents);
+    $featuredAgents = collect($featuredAgents)->map(function ($agent) {
+        $agent = clone $agent;
+        $agent->specialty = collect(db_trans_list((array) $agent->specialty))->join(', ', ' & ');
+
+        return $agent;
+    });
 @endphp
 @if ($featuredAgents->isNotEmpty())
     <section class="meet-agents">

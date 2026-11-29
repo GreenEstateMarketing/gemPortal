@@ -28,8 +28,11 @@
 <section class="blog-section">
     <div class="blog-section__inner">
         <div class="blog-section__main">
-            <div class="blog-post-content">
-                {!! clean($post->content, 'youtube') !!}
+            <div data-mt-group>
+                <div class="blog-post-content" data-mt-translated>
+                    {!! clean($post->content, 'youtube') !!}
+                </div>
+                {!! Theme::partial('machine-translated', ['model' => $post, 'field' => 'content', 'class' => 'blog-post-content', 'html' => true]) !!}
             </div>
 
             @if ($post->tags->count())
