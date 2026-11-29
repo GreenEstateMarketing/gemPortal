@@ -630,33 +630,45 @@ class PublicController extends Controller
     }
 
     /**
+     * Switch the visitor's display currency. Stored only in the visitor's
+     * own `app_currency` cookie (1 year) - never in the database, so it
+     * can't affect anyone else. Rendering reads it via CurrencySupport.
+     *
      * @param Request $request
      * @param BaseHttpResponse $response
-     * @param null $title
-     * @param CurrencyInterface $currencyRepository
-     * @return BaseHttpResponse
+     * @param string|null $code ISO code, i.e. the currency title
+     * @return BaseHttpResponse|\Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
-    public function changeCurrency(
-        Request $request,
-        BaseHttpResponse $response,
-        CurrencyInterface $currencyRepository,
-        $title = null
-    ) {
-        if (empty($title)) {
-            $title = $request->input('currency');
+    public function changeCurrency(Request $request, BaseHttpResponse $response, $code = null)
+    {
+        $code = $code ?: $request->input('currency');
+        $currency = is_string($code) ? cms_currency()->findByCode($code) : null;
+
+        if (! $currency) {
+            return $request->expectsJson()
+                ? $response->setError()->setCode(404)->setMessage(__('Currency not found.'))
+                : redirect($this->safePreviousUrl());
         }
 
-        if (!$title) {
-            return $response;
+        $cookie = cookie(\Botble\RealEstate\Supports\CurrencySupport::COOKIE, $currency->title, 60 * 24 * 365);
+
+        if ($request->expectsJson()) {
+            return response()->json(['error' => false, 'data' => ['currency' => $currency->title]])->withCookie($cookie);
         }
 
-        $currency = $currencyRepository->getFirstBy(['title' => $title]);
+        return redirect($this->safePreviousUrl())->withCookie($cookie);
+    }
 
-        if ($currency) {
-            cms_currency()->setApplicationCurrency($currency);
-        }
+    /**
+     * The page the visitor came from, if it is on this site; home otherwise.
+     */
+    protected function safePreviousUrl(): string
+    {
+        $previous = url()->previous();
 
-        return $response;
+        return $previous && parse_url($previous, PHP_URL_HOST) === request()->getHost()
+            ? $previous
+            : url('/');
     }
 
     /**

@@ -22,6 +22,9 @@ Artisan::command('inspire', function () {
 
 Schedule::command('geoip:update-db')->monthly();
 
+// Exchange rates (USD base) from a free public feed, see config/services.php.
+Schedule::command('currency:update-rates')->hourly()->withoutOverlapping(30);
+
 // Queue worker for hosting without supervisor (cPanel): the server cron runs
 // `schedule:run` every minute, which starts a short-lived worker that drains
 // the queue (emails, image jobs) and exits before the next minute's run.

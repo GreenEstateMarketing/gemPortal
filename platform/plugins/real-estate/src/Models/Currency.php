@@ -19,6 +19,7 @@ class Currency extends BaseModel
     protected $fillable = [
         'title',
         'symbol',
+        'flag',
         'is_prefix_symbol',
         'order',
         'decimals',

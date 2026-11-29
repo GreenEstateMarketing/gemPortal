@@ -666,9 +666,6 @@
                                     <span> | </span><a href="#" class="area-unit" id="changeAreaUnitlabel"
                                         data-toggle="modal" data-target="#area_modal">{{ __('Change Area Unit') }}
                                     </a>
-                                    <span> | </span><a href="#" class="currency" id="changeCurrencylabel"
-                                        data-toggle="modal"
-                                        data-target="#currency_modal">{{ __('Change Currency') }}</a>
 
                                 </div>
 
@@ -698,34 +695,6 @@
 
         </header>
     @endif
-    <!-- Change Currency modal-->
-    <div class="modal" id="currency_modal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Change Currency</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    @php $currencies = get_all_currencies(); @endphp
-
-                    <select class="form-control" id="currency_val">
-                        @foreach ($currencies as $currency)
-                            <option value="{{ $currency->id }}">{{ $currency->title }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" style="height: 29px;"
-                        data-dismiss="modal">Close</button>
-                    <button type="button" id="update_currency" class="btn btn-primary btn-sm">Save changes</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- -->
     <!-- Change Area unit modal-->
     <div class="modal" id="area_modal" tabindex="-1">
 

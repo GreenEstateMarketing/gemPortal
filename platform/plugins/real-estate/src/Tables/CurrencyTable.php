@@ -33,7 +33,9 @@ class CurrencyTable extends TableAbstract
         $data = $this->table
             ->eloquent($this->query())
             ->editColumn('title', function ($item) {
-                return $item->title;
+                $flag = currency_flag($item);
+
+                return ($flag ? language_flag($flag, $item->title) . ' ' : '') . e($item->title);
             })
             ->editColumn('symbol', function ($item) {
                 return $item->symbol;
@@ -71,6 +73,7 @@ class CurrencyTable extends TableAbstract
         $select = [
             're_currencies.id',
             're_currencies.title',
+            're_currencies.flag',
             're_currencies.symbol',
             're_currencies.is_prefix_symbol',
             're_currencies.decimals',

@@ -912,13 +912,10 @@ function getCategoryImageUrlFromPixabay(string $categoryName): ?string
 
 function CurrentCurrency()
 {
-    // The header and search bar call this up to 5 times per page - once()
-    // keeps the default-currency lookup to one query per request (the
-    // result is never shared across requests, so it can't go stale).
-    return once(function () {
-        $res = Currency::where('is_default', 1)->get();
-        return $res[0];
-    });
+    // The visitor's own currency (cookie / location / admin default), not the
+    // admin default from the database - see CurrencySupport. Memoised per
+    // request inside CurrencySupport.
+    return get_application_currency();
 }
 function getParentCategory($id)
 {

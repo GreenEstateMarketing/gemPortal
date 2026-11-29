@@ -77,4 +77,18 @@ return [
         'swap_coordinates' => env('SWAP_CORD', 'true'),
     ],
 
+    // Exchange rates against USD, fetched hourly by `currency:update-rates`.
+    // Tried in order until one answers. All are free and need no key.
+    'exchange_rates' => [
+        'timeout' => 20,
+        // Most a rate may move between two runs before it is treated as bad
+        // data and skipped (0.5 = 50%). `--force` ignores this.
+        'max_change' => 0.5,
+        'providers' => [
+            ['type' => 'currency_api', 'url' => 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json'],
+            ['type' => 'currency_api', 'url' => 'https://latest.currency-api.pages.dev/v1/currencies/usd.json'],
+            ['type' => 'er_api', 'url' => 'https://open.er-api.com/v6/latest/USD'],
+        ],
+    ],
+
 ];

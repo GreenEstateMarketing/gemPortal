@@ -27,8 +27,25 @@ class CurrencyForm extends FormAbstract
                 'label' => trans('core/base::forms.name'),
                 'label_attr' => ['class' => 'control-label required'],
                 'attr' => [
-                    'placeholder' => trans('core/base::forms.name_placeholder'),
-                    'data-counter' => 120,
+                    'placeholder' => 'PKR',
+                    'data-counter' => 3,
+                ],
+                'help_block' => [
+                    'text' => trans('plugins/real-estate::currency.code_helper'),
+                ],
+            ])
+            ->add('flag', 'customSelect', [
+                'label' => trans('plugins/real-estate::currency.flag'),
+                'label_attr' => ['class' => 'control-label required'],
+                'attr' => [
+                    'class' => 'form-control select-search-full',
+                ],
+                // Botble's bundled country flags (same set the language
+                // switcher uses) - shown as a small icon in the site
+                // header's currency picker.
+                'choices' => ['' => trans('plugins/real-estate::currency.select_flag')] + currency_flag_choices(),
+                'help_block' => [
+                    'text' => trans('plugins/real-estate::currency.flag_helper'),
                 ],
             ])
             ->add('symbol', 'text', [
@@ -62,7 +79,11 @@ class CurrencyForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label required'],
                 'attr' => [
                     'placeholder' => trans('plugins/real-estate::currency.exchange_rate'),
-                    'data-counter' => 120,
+                    'step' => 'any',
+                    'min' => 0,
+                ],
+                'help_block' => [
+                    'text' => trans('plugins/real-estate::currency.exchange_rate_helper'),
                 ],
             ]);
     }

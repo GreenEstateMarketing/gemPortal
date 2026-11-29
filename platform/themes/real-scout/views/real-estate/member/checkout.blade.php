@@ -12,7 +12,7 @@
 
     <tr>
         <td><b>Price: </b></td>
-        <td> {{ format_price($package->price, $package->currency) }}</td>
+        <td> {{ format_price($package->price, $package->currency, false, true, false) }}</td>
     </tr>
     <tr>
         <td><b> Discount Voucher: </b></td>
@@ -36,7 +36,7 @@
     @endif
     <tr>
         <td><b>Total Price : </b></td>
-        <td>{{ format_price($total_price,$package->currency) }}</td>
+        <td>{{ format_price($total_price, $package->currency, false, true, false) }}</td>
     </tr>
 
 </table>

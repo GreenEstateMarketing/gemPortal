@@ -31,6 +31,74 @@
             });
         }
 
+        // Currency picker (each option is a plain link to the currency
+        // switch route, which sets the visitor's cookie and comes back).
+        var currencyToggle = document.getElementById('gemHeaderCurrencyToggle');
+        var currencyMenu = document.getElementById('gemHeaderCurrencyMenu');
+
+        if (currencyToggle && currencyMenu) {
+            var closeCurrencyMenu = function () {
+                currencyMenu.classList.remove('is-open');
+                currencyToggle.setAttribute('aria-expanded', 'false');
+            };
+
+            var currencySearch = document.getElementById('gemHeaderCurrencySearch');
+            var currencyEmpty = document.getElementById('gemHeaderCurrencyEmpty');
+
+            currencyToggle.addEventListener('click', function (event) {
+                event.stopPropagation();
+                var isOpen = currencyMenu.classList.toggle('is-open');
+                currencyToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+                if (isOpen && currencySearch) {
+                    currencySearch.focus();
+                }
+            });
+
+            // Filter by code, symbol or country name (the search box only
+            // renders once there are more than a handful of currencies).
+            if (currencySearch) {
+                currencySearch.addEventListener('input', function () {
+                    var term = currencySearch.value.trim().toLowerCase();
+                    var shown = 0;
+
+                    currencyMenu.querySelectorAll('[data-search]').forEach(function (item) {
+                        var match = !term || item.getAttribute('data-search').indexOf(term) !== -1;
+                        item.hidden = !match;
+                        shown += match ? 1 : 0;
+                    });
+
+                    if (currencyEmpty) {
+                        currencyEmpty.hidden = shown > 0;
+                    }
+                });
+
+                // Enter jumps to the first visible match.
+                currencySearch.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        var first = currencyMenu.querySelector('[data-search]:not([hidden])');
+                        if (first) {
+                            window.location.href = first.href;
+                        }
+                    }
+                });
+            }
+
+            document.addEventListener('click', function (event) {
+                if (!currencyMenu.contains(event.target) && !currencyToggle.contains(event.target)) {
+                    closeCurrencyMenu();
+                }
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && currencyMenu.classList.contains('is-open')) {
+                    closeCurrencyMenu();
+                    currencyToggle.focus();
+                }
+            });
+        }
+
         // Show/hide toggle for password fields on the auth pages
         // (partials/auth-shell-open.blade.php). Delegated here, in an
         // externally-loaded script, rather than an inline <script> in the

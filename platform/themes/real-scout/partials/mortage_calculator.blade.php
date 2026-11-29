@@ -8,10 +8,10 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         <div id="house-price-group" class="input-spacer requisite">
-                            <label class="control-label">House Price<span> PKR</span></label>
+                            <label class="control-label">House Price<span> {{ get_application_currency()->title }}</span></label>
                             <div class="input-group">
                                 <input disabled type="number" class="form-control" placeholder="Amount"
-                                    name="house-price" tabindex="1" value="{{ $property->price }}">
+                                    name="house-price" tabindex="1" value="{{ is_numeric($property->price) ? round(convert_price($property->price, $property->currency), (int) get_application_currency()->decimals) : $property->price }}">
                             </div>
                             <span class="error-text error-house-price"></span>
                         </div>

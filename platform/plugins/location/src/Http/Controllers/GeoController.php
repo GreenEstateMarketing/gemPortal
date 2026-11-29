@@ -21,13 +21,15 @@ class GeoController extends BaseController
             'lng' => 'required|numeric|between:-180,180',
             'city' => 'nullable|string|max:190',
             'country' => 'nullable|string|max:190',
+            'country_code' => 'nullable|string|size:2|alpha',
         ]);
 
         $location = $geoIpService->resolveFromBrowser(
             $data['country'] ?? null,
             $data['city'] ?? null,
             (float) $data['lat'],
-            (float) $data['lng']
+            (float) $data['lng'],
+            $data['country_code'] ?? null
         );
 
         $request->session()->put('visitor_location', $location);

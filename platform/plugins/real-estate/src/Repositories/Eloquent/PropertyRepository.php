@@ -274,18 +274,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                     $minPrice = Arr::get($filters, 'min_price');
                     $maxPrice = Arr::get($filters, 'max_price');
 
-                    /**
-                     * @var Builder $query
-                     */
-                    if ($minPrice !== null) {
-                        $query = $query->where('re_properties.price', '>=', $minPrice);
-                    }
-
-                    if ($maxPrice !== null) {
-                        $query = $query->where('re_properties.price', '<=', $maxPrice);
-                    }
-
-                    return $query;
+                    return $this->applyPriceRange($query, $minPrice, $maxPrice);
                 });
         }
         if ($filters['latitude'] !== null || $filters['longitude'] !== null) {
@@ -633,18 +622,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                     $minPrice = Arr::get($filters, 'min_price');
                     $maxPrice = Arr::get($filters, 'max_price');
 
-                    /**
-                     * @var Builder $query
-                     */
-                    if ($minPrice !== null) {
-                        $query = $query->where('re_properties.price', '>=', $minPrice);
-                    }
-
-                    if ($maxPrice !== null) {
-                        $query = $query->where('re_properties.price', '<=', $maxPrice);
-                    }
-
-                    return $query;
+                    return $this->applyPriceRange($query, $minPrice, $maxPrice);
                 });
         }
         if ($filters['latitude'] !== null || $filters['longitude'] !== null) {
@@ -749,5 +727,35 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
     {
         $model->is_deleted = 1;
         $model->save();
+    }
+
+    /**
+     * Min/max price filter. The visitor types amounts in the currency they
+     * are browsing in, while listings can be priced in any currency (NULL =
+     * admin default), so both sides are compared in USD
+     * (rates are units per 1 USD). The 1e-9 slack keeps an exact boundary
+     * amount from falling out to floating-point rounding.
+     *
+     * @param Builder|\Illuminate\Database\Query\Builder $query
+     * @param mixed $minPrice
+     * @param mixed $maxPrice
+     * @return Builder|\Illuminate\Database\Query\Builder
+     */
+    protected function applyPriceRange($query, $minPrice, $maxPrice)
+    {
+        $visitorRate = get_current_exchange_rate();
+        $defaultRate = get_current_exchange_rate(cms_currency()->getDefaultCurrency());
+
+        $priceInUsd = 're_properties.price / COALESCE((SELECT NULLIF(c.exchange_rate, 0) FROM re_currencies c WHERE c.id = re_properties.currency_id), ?)';
+
+        if (is_numeric($minPrice)) {
+            $query->whereRaw($priceInUsd . ' >= ?', [$defaultRate, $minPrice / $visitorRate * (1 - 1e-9)]);
+        }
+
+        if (is_numeric($maxPrice)) {
+            $query->whereRaw($priceInUsd . ' <= ?', [$defaultRate, $maxPrice / $visitorRate * (1 + 1e-9)]);
+        }
+
+        return $query;
     }
 }

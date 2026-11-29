@@ -6,36 +6,82 @@ use Botble\RealEstate\Models\Currency;
 use Botble\RealEstate\Supports\CurrencySupport;
 use Illuminate\Support\Collection;
 
+if (!function_exists('resolve_currency')) {
+    /**
+     * Currency model from a model, an id, or null (null = admin default).
+     *
+     * @param Currency|int|null $currency
+     * @return Currency
+     */
+    function resolve_currency($currency = null)
+    {
+        if ($currency instanceof Currency) {
+            return $currency;
+        }
+
+        if ($currency) {
+            $found = collect(get_all_currencies())->firstWhere('id', (int) $currency);
+
+            if ($found) {
+                return $found;
+            }
+        }
+
+        return cms_currency()->getDefaultCurrency();
+    }
+}
+
+if (!function_exists('convert_price')) {
+    /**
+     * Convert an amount between currencies. Rates are units per 1 USD, so
+     * amount / from_rate gives USD and * to_rate gives the target currency.
+     *
+     * @param float|int|string|null $price
+     * @param Currency|int|null $from The amount's own currency (null = admin default)
+     * @param Currency|int|null $to Target currency (null = visitor's currency)
+     * @return float|int|string|null
+     */
+    function convert_price($price, $from = null, $to = null)
+    {
+        if (!is_numeric($price)) {
+            return $price;
+        }
+
+        $from = resolve_currency($from);
+        $to = $to ? resolve_currency($to) : get_application_currency();
+
+        if (!$from->id || !$to->id || $from->id == $to->id || $from->exchange_rate <= 0 || $to->exchange_rate <= 0) {
+            return $price;
+        }
+
+        return $price / $from->exchange_rate * $to->exchange_rate;
+    }
+}
+
 if (!function_exists('format_price')) {
     /**
      * @param int $price
-     * @param Currency|null $currency
+     * @param Currency|int|null $currency The price's own currency (null = admin default)
      * @param bool $withoutCurrency
      * @param bool $useSymbol
+     * @param bool $convert Show in the visitor's currency (false = keep the price's own currency)
      * @return string
      */
-    function format_price($price, $currency = null, $withoutCurrency = false, $useSymbol = true): string
+    function format_price($price, $currency = null, $withoutCurrency = false, $useSymbol = true, $convert = true): string
     {
-        if (!$currency) {
-            $currency = get_application_currency();
-        } elseif ($currency != null && !($currency instanceof Currency)) {
-            $currency = app(CurrencyInterface::class)->getFirstBy(['re_currencies.id' => $currency]);
+        $currency = resolve_currency($currency);
+
+        if (!$currency->id) {
+            return human_price_text($price, null);
         }
 
-        if (!$currency) {
-            return human_price_text($price, $currency);
-        }
+        if ($convert) {
+            $target = get_application_currency();
 
-        if ($currency->id != get_application_currency_id() && $currency->exchange_rate > 0) {
-            $currentCurrency = get_application_currency();
-
-            if ($currentCurrency->is_default) {
-                $price = $price / $currency->exchange_rate;
-            } else {
-                $price = $price * $currentCurrency->exchange_rate;
+            if ($target->id && $target->id != $currency->id) {
+                $price = convert_price($price, $currency, $target);
+                $currency = $target;
             }
-
-            $currency = $currentCurrency;
         }
 
         if ($useSymbol && $currency->is_prefix_symbol) {
@@ -85,21 +131,75 @@ if (!function_exists('human_price_text')) {
 
 if (!function_exists('get_current_exchange_rate')) {
     /**
-     * @param null $currency
+     * Units of the currency per 1 USD.
+     *
+     * @param Currency|int|null $currency null = visitor's currency
+     * @return float
      */
     function get_current_exchange_rate($currency = null)
     {
+        $currency = $currency ? resolve_currency($currency) : get_application_currency();
+
+        return $currency->exchange_rate > 0 ? (float) $currency->exchange_rate : 1;
+    }
+}
+
+if (!function_exists('currency_flag_choices')) {
+    /**
+     * Flags an admin can pick for a currency: Botble's bundled country flag
+     * set (BASE_LANGUAGE_FLAG_PATH), key => country name, sorted by name.
+     *
+     * @return array
+     */
+    function currency_flag_choices(): array
+    {
+        static $choices;
+
+        if ($choices === null) {
+            $choices = \Botble\Base\Supports\Language::getListLanguageFlags();
+            asort($choices);
+        }
+
+        return $choices;
+    }
+}
+
+if (!function_exists('currency_flag')) {
+    /**
+     * The currency's flag key (e.g. "pk"), falling back to its ISO code's
+     * country part (PKR -> pk) when none is stored, or null.
+     *
+     * @param Currency|null $currency
+     * @return string|null
+     */
+    function currency_flag($currency): ?string
+    {
         if (!$currency) {
-            $currency = get_application_currency();
-        } elseif ($currency != null && !($currency instanceof Currency)) {
-            $currency = app(CurrencyInterface::class)->getFirstBy(['ec_currencies.id' => $currency]);
+            return null;
         }
 
-        if (!$currency->is_default && $currency->exchange_rate > 0) {
-            return $currency->exchange_rate;
+        $choices = currency_flag_choices();
+
+        if ($currency->flag && isset($choices[$currency->flag])) {
+            return $currency->flag;
         }
 
-        return 1;
+        $guess = strtolower(substr((string) $currency->title, 0, 2));
+
+        return isset($choices[$guess]) ? $guess : null;
+    }
+}
+
+if (!function_exists('currency_flag_url')) {
+    /**
+     * @param Currency|null $currency
+     * @return string|null
+     */
+    function currency_flag_url($currency): ?string
+    {
+        $flag = currency_flag($currency);
+
+        return $flag ? asset(BASE_LANGUAGE_FLAG_PATH . $flag . '.svg') : null;
     }
 }
 

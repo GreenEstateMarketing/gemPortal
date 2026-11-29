@@ -61,6 +61,66 @@
                     <a href="{{ route('locale.switch', 'ur') }}" class="{{ app()->getLocale() === 'ur' ? 'is-active' : '' }}">اردو</a>
                 </li>
 
+                {{-- Display currency: per visitor (app_currency cookie), never
+                     saved to the database - see CurrencySupport. --}}
+                @if (function_exists('get_all_currencies'))
+                    @php
+                        $gemHeaderCurrencies = get_all_currencies();
+                        $gemHeaderCurrency = get_application_currency();
+                    @endphp
+                    @if (count($gemHeaderCurrencies) > 1)
+                        @php
+                            $gemFlagNames = currency_flag_choices();
+                            // Search box only once the list is long enough to need it.
+                            $gemCurrencySearchable = count($gemHeaderCurrencies) > 5;
+                        @endphp
+                        <li class="gem-header__currency">
+                            <button type="button" class="gem-header__currency-toggle" id="gemHeaderCurrencyToggle"
+                                aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Change currency') }}">
+                                @if ($gemFlagUrl = currency_flag_url($gemHeaderCurrency))
+                                    <img class="gem-header__flag" src="{{ $gemFlagUrl }}" alt="" width="18" height="13">
+                                @endif
+                                <span>{{ $gemHeaderCurrency->title }}</span>
+                                <svg class="gem-header__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <div class="gem-header__currency-menu" id="gemHeaderCurrencyMenu">
+                                @if ($gemCurrencySearchable)
+                                    <div class="gem-header__currency-search">
+                                        <input type="search" id="gemHeaderCurrencySearch" autocomplete="off"
+                                            placeholder="{{ trans('plugins/real-estate::currency.search_currency') }}"
+                                            aria-label="{{ trans('plugins/real-estate::currency.search_currency') }}">
+                                    </div>
+                                @endif
+                                <div class="gem-header__currency-list" role="menu">
+                                    @foreach ($gemHeaderCurrencies as $gemCurrencyItem)
+                                        @php
+                                            $gemItemFlag = currency_flag($gemCurrencyItem);
+                                        @endphp
+                                        <a href="{{ route('public.change-currency', $gemCurrencyItem->title) }}" role="menuitem" rel="nofollow"
+                                            class="{{ $gemCurrencyItem->id == $gemHeaderCurrency->id ? 'is-active' : '' }}"
+                                            data-search="{{ strtolower($gemCurrencyItem->title . ' ' . $gemCurrencyItem->symbol . ' ' . ($gemItemFlag ? $gemFlagNames[$gemItemFlag] : '')) }}">
+                                            <span class="gem-header__currency-name">
+                                                @if ($gemItemFlag)
+                                                    <img class="gem-header__flag" src="{{ asset(BASE_LANGUAGE_FLAG_PATH . $gemItemFlag . '.svg') }}" alt="" width="18" height="13" loading="lazy">
+                                                @endif
+                                                <span class="gem-header__currency-code">{{ $gemCurrencyItem->title }}</span>
+                                            </span>
+                                            @if ($gemCurrencyItem->symbol && $gemCurrencyItem->symbol !== $gemCurrencyItem->title)
+                                                <span class="gem-header__currency-symbol">{{ $gemCurrencyItem->symbol }}</span>
+                                            @endif
+                                        </a>
+                                    @endforeach
+                                </div>
+                                @if ($gemCurrencySearchable)
+                                    <p class="gem-header__currency-empty" id="gemHeaderCurrencyEmpty" hidden>
+                                        {{ trans('plugins/real-estate::currency.no_currency_found') }}
+                                    </p>
+                                @endif
+                            </div>
+                        </li>
+                    @endif
+                @endif
+
                 @if (auth('account')->check() || auth('member')->check())
                     @php
                         $gemHeaderGuard = auth('account')->check() ? 'account' : 'member';

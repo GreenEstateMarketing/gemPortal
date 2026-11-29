@@ -15,9 +15,21 @@ body[dir=rtl] .gem-header__account {
   border-left: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.18);
 }
-body[dir=rtl] .gem-header__account-menu {
+body[dir=rtl] .gem-header__account-menu,
+body[dir=rtl] .gem-header__currency-menu {
   right: auto;
   left: 0;
+}
+body[dir=rtl] .gem-header__currency {
+  margin-left: 0;
+  margin-right: 8px;
+  padding-left: 0;
+  padding-right: 16px;
+  border-left: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+}
+body[dir=rtl] .gem-header__currency-menu a {
+  text-align: right;
 }
 body[dir=rtl] .gem-header__account-menu a,
 body[dir=rtl] .gem-header__account-menu button {
@@ -45,6 +57,7 @@ body[dir=rtl] .whatsapp-float {
 @media (max-width: 991px) {
   body[dir=rtl] .gem-header__auth,
   body[dir=rtl] .gem-header__locale,
+  body[dir=rtl] .gem-header__currency,
   body[dir=rtl] .gem-header__account {
     margin-right: 0;
     padding-right: 0;

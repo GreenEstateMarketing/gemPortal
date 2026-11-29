@@ -709,9 +709,6 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
         Route::get('ajax/area_unit_update', [
             'uses' => 'GeneralPropertyController@area_unit_update',
         ]);
-        Route::get('ajax/currency_unit_update', [
-            'uses' => 'GeneralPropertyController@currency_unit_update',
-        ]);
 
         Route::get('ajax/toggle-favourite-property/{propertyId}', [\Botble\RealEstate\Http\Controllers\GeneralPropertyController::class, 'toggleFavouriteProperty'])
             ->name('toggle-favourite-property');

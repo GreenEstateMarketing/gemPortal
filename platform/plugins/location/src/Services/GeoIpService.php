@@ -58,14 +58,14 @@ class GeoIpService
             if ($country) {
                 $city = $geo['city_name'] ? $this->matchCity($geo['city_name'], $country->id) : null;
 
-                return $this->buildLocation('ip', $country, $city, $geo['lat'], $geo['lng']);
+                return $this->buildLocation('ip', $country, $city, $geo['lat'], $geo['lng'], $geo['country_code']);
             }
         }
 
         return $this->defaultLocation();
     }
 
-    public function resolveFromBrowser(?string $countryName, ?string $cityName, float $lat, float $lng): array
+    public function resolveFromBrowser(?string $countryName, ?string $cityName, float $lat, float $lng, ?string $countryCode = null): array
     {
         $country = $countryName ? $this->matchCountry($countryName) : null;
 
@@ -75,7 +75,7 @@ class GeoIpService
 
         $city = $cityName ? $this->matchCity($cityName, $country->id) : null;
 
-        return $this->buildLocation('browser', $country, $city, $lat, $lng);
+        return $this->buildLocation('browser', $country, $city, $lat, $lng, $countryCode);
     }
 
     public function defaultLocation(string $source = 'default', ?float $lat = null, ?float $lng = null): array
@@ -108,6 +108,7 @@ class GeoIpService
 
         return [
             'country_name' => $record->country->name,
+            'country_code' => $record->country->isoCode,
             'city_name' => $record->city->name,
             'lat' => $record->location->latitude,
             'lng' => $record->location->longitude,
@@ -158,12 +159,16 @@ class GeoIpService
             ->first();
     }
 
-    protected function buildLocation(string $source, ?Country $country, ?City $city, ?float $lat, ?float $lng): array
+    protected function buildLocation(string $source, ?Country $country, ?City $city, ?float $lat, ?float $lng, ?string $countryCode = null): array
     {
         return [
             'source' => $source,
             'country_id' => $country ? $country->id : self::DEFAULT_COUNTRY_ID,
             'country_name' => $country ? $country->name : null,
+            // ISO 3166-1 alpha-2 (from MaxMind or Google's geocoder), used to
+            // pick the visitor's default display currency. Only set when the
+            // country itself was resolved, never for the fallback.
+            'country_code' => $country && $countryCode ? strtoupper($countryCode) : null,
             'city_id' => $city ? $city->id : null,
             'city_name' => $city ? $city->name : null,
             'state_id' => $city ? $city->state_id : null,

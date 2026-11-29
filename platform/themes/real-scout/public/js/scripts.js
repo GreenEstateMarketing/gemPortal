@@ -32,7 +32,7 @@
                 }
             },
             parseGeocoderResults: function (results) {
-                var city = null, country = null;
+                var city = null, country = null, countryCode = null;
                 for (var r = 0; r < results.length; r++) {
                     var result = results[r];
                     if (!city && result.types[0] === 'locality') {
@@ -44,12 +44,13 @@
                         }
                     } else if (!country && result.types[0] === 'country') {
                         country = result.address_components[0].long_name;
+                        countryCode = result.address_components[0].short_name;
                     }
                     if (city && country) {
                         break;
                     }
                 }
-                return { city: city, country: country };
+                return { city: city, country: country, countryCode: countryCode };
             },
             // Requests the browser's location, reverse-geocodes it (requires
             // the Google Maps JS API to already be loaded on the page) and
@@ -70,7 +71,8 @@
                             lat: coords.latitude,
                             lng: coords.longitude,
                             city: parsed.city,
-                            country: parsed.country
+                            country: parsed.country,
+                            country_code: parsed.countryCode
                         });
                         if (typeof onResult === 'function') {
                             onResult(parsed);
@@ -478,7 +480,7 @@
                             $('.select-city-state').val(city);
                         }
 
-                        window.GEMlisting.geo.reportLocation({ lat: lat, lng: lng, city: city, country: country });
+                        window.GEMlisting.geo.reportLocation({ lat: lat, lng: lng, city: city, country: country, country_code: countryCode });
 
                     }
                 } else {
@@ -1271,29 +1273,6 @@
                 },
             });
         });
-        $("#update_currency").click(function () {
-
-            $.ajax({
-                url: "ajax/currency_unit_update",
-                type: "get",
-                dataType: 'json',
-                async:false,
-                data:{currency_unit:$("#currency_val").val()},
-
-                success: function (response) {
-                    if(response.status)
-                    {
-                        //  $("#currency_modal").modal("hide");
-                        window.location.reload();
-                    }else
-                    {
-                        //$("#currency_modal").modal("hide");
-                        window.location.reload();
-                    }
-                },
-            });
-        });
-
         $(".price-dropdown").click(function () {
 
         });

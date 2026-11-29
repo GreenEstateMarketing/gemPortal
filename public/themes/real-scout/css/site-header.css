@@ -186,6 +186,141 @@ body:not(.home-page-new) {
     opacity: .5;
 }
 
+/* Currency picker - sits right after the language links */
+.gem-header__currency {
+    position: relative;
+    margin-left: 8px;
+    padding-left: 16px;
+    border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.gem-header__flag {
+    width: 18px;
+    height: 13px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.gem-header__currency-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 6px;
+    padding: 4px 8px;
+    cursor: pointer;
+    color: var(--gem-header-gold);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.gem-header__currency-toggle:hover,
+.gem-header__currency-toggle:focus-visible,
+.gem-header__currency-toggle[aria-expanded="true"] {
+    border-color: var(--gem-header-gold);
+    outline: none;
+}
+
+.gem-header__caret {
+    width: 12px;
+    height: 12px;
+}
+
+.gem-header__currency-toggle[aria-expanded="true"] .gem-header__caret {
+    transform: rotate(180deg);
+}
+
+.gem-header__currency-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    min-width: 170px;
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    padding: 6px;
+    z-index: 1040;
+}
+
+.gem-header__currency-menu.is-open {
+    display: block;
+}
+
+.gem-header__currency-list {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.gem-header__currency-search {
+    padding: 2px 2px 6px;
+}
+
+.gem-header__currency-search input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #ddd6c8;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #1a1a1a;
+    background: #ffffff;
+}
+
+.gem-header__currency-search input:focus {
+    outline: none;
+    border-color: var(--gem-header-gold);
+}
+
+.gem-header__currency-empty {
+    margin: 0;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #6b6b6b;
+}
+
+.gem-header__currency-menu a[hidden] {
+    display: none;
+}
+
+.gem-header__currency-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gem-header__currency-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    color: #1a1a1a;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gem-header__currency-menu a:hover {
+    background: #f5f2ec;
+    color: #1a1a1a;
+    text-decoration: none;
+}
+
+.gem-header__currency-menu a.is-active {
+    color: var(--gem-header-gold);
+}
+
+.gem-header__currency-symbol {
+    color: #6b6b6b;
+    font-weight: 500;
+}
+
 /* Account/member profile dropdown */
 .gem-header__account {
     position: relative;
@@ -308,6 +443,36 @@ body:not(.home-page-new) {
 
     .gem-header__locale {
         padding: 14px 0;
+    }
+
+    .gem-header__currency {
+        margin-left: 0;
+        padding: 14px 0;
+        border-left: 0;
+    }
+
+    .gem-header__currency-menu {
+        position: static;
+        box-shadow: none;
+        background: rgba(255, 255, 255, 0.04);
+        margin-top: 10px;
+    }
+
+    .gem-header__currency-list {
+        max-height: 240px;
+    }
+
+    .gem-header__currency-menu a {
+        color: var(--gem-header-text);
+    }
+
+    .gem-header__currency-menu a:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--gem-header-text);
+    }
+
+    .gem-header__currency-symbol {
+        color: var(--gem-header-text-dim);
     }
 
     .gem-header__auth {

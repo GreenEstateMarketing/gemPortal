@@ -227,8 +227,6 @@
 
                     <a href="#" class="hero-search-card__advanced-bar-trigger area-unit" id="changeAreaUnitlabel"
                         data-toggle="modal" data-target="#area_modal">{{ __('Area Unit') }}</a>
-                    <a href="#" class="hero-search-card__advanced-bar-trigger currency" id="changeCurrencylabel"
-                        data-toggle="modal" data-target="#currency_modal">{{ __('Change Currency') }}</a>
                 </div>
 
                 <div class="advanced-search-content property-advanced-search hero-search-card__advanced-panel"
@@ -518,33 +516,8 @@
         </form>
     </div>
 
-    {{-- ============ MODALS (unchanged) ============ --}}
-    <div class="modal" id="currency_modal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">{{ __('Change Currency') }}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    @php $currencies = get_all_currencies(); @endphp
-                    <select class="form-control" id="currency_val">
-                        @foreach ($currencies as $currency)
-                            <option value="{{ $currency->id }}">{{ $currency->title }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" style="height:29px;"
-                        data-dismiss="modal">{{ __('Close') }}</button>
-                    <button type="button" id="update_currency" class="btn btn-primary btn-sm">{{ __('Save changes') }}</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    {{-- ============ MODALS ============ --}}
+    {{-- Currency is picked from the site header's dropdown (site-header.blade.php). --}}
     <div class="modal" id="area_modal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
