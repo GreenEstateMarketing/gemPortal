@@ -40,7 +40,7 @@
                             <span class="properties-highlights__card-badge{{ $badgeColorClass }}">{{ $badgeLabel }}</span>
                         </div>
                         <div class="properties-highlights__card-body">
-                            <p class="properties-highlights__card-price">{{ format_price($property->price, $property->currency) }}</p>
+                            <p class="properties-highlights__card-price"><span {!! price_tooltip_attributes($property->price, $property->currency) !!}>{{ format_price($property->price, $property->currency) }}</span></p>
                             <h3 class="properties-highlights__card-title">{{ $property->name }}</h3>
                             @if ($property->city && $property->city->name)
                                 <p class="properties-highlights__card-location">

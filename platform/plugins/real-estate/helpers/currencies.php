@@ -203,6 +203,65 @@ if (!function_exists('currency_flag_url')) {
     }
 }
 
+if (!function_exists('price_alternatives')) {
+    /**
+     * The price in every currency the admin marked "Show in price tooltip",
+     * except the one the visitor is browsing in. Feeds the hover tooltip on
+     * property prices (data-price-alt, see price-tooltip.js).
+     *
+     * @param float|int|string|null $price
+     * @param Currency|int|null $currency The price's own currency (null = admin default)
+     * @param string $suffix Appended to each amount, e.g. " / month"
+     * @return array[] [['code' => 'USD', 'flag' => url|null, 'price' => '$1,234'], ...]
+     */
+    function price_alternatives($price, $currency = null, string $suffix = ''): array
+    {
+        if (!is_numeric($price) || $price <= 0) {
+            return [];
+        }
+
+        $from = resolve_currency($currency);
+        $visitorCurrencyId = get_application_currency_id();
+        $rows = [];
+
+        foreach (get_all_currencies() as $target) {
+            if (!$target->show_in_price_tooltip || $target->id == $visitorCurrencyId || $target->exchange_rate <= 0) {
+                continue;
+            }
+
+            $rows[] = [
+                'code'  => $target->title,
+                'flag'  => currency_flag_url($target),
+                'price' => trim(format_price(convert_price($price, $from, $target), $target, false, true, false)) . $suffix,
+            ];
+        }
+
+        return $rows;
+    }
+}
+
+if (!function_exists('price_tooltip_attributes')) {
+    /**
+     * HTML attributes that give a price element its "other currencies"
+     * tooltip, or an empty string when there is nothing to show.
+     *
+     * @param float|int|string|null $price
+     * @param Currency|int|null $currency
+     * @param string $suffix
+     * @return string Safe to print with {!! !!}
+     */
+    function price_tooltip_attributes($price, $currency = null, string $suffix = ''): string
+    {
+        $rows = price_alternatives($price, $currency, $suffix);
+
+        if (!$rows) {
+            return '';
+        }
+
+        return 'data-price-alt="' . e(json_encode($rows, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '" tabindex="0"';
+    }
+}
+
 if (!function_exists('cms_currency')) {
     /**
      * @return CurrencySupport

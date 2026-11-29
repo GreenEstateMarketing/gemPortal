@@ -85,6 +85,21 @@
         return div.innerHTML;
     }
 
+    // Attributes for the "price in other currencies" tooltip
+    // (js/price-tooltip.js), from PropertyResource's price_alternatives.
+    function priceTooltipAttrs(property) {
+        var rows = property.price_alternatives;
+        if (!rows || !rows.length) {
+            return '';
+        }
+        var json = JSON.stringify(rows)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        return ' data-price-alt="' + json + '" tabindex="0"';
+    }
+
     function buildPopupHtml(property) {
         var image = property.image
             ? '<img class="properties-map-popup__image" src="' + escapeHtml(property.image) + '" alt="' + escapeHtml(property.name) + '">'
@@ -112,7 +127,7 @@
             // A <p> here collides with Leaflet's own ".leaflet-popup-content p"
             // base rule (margin: 18px 0), which outranks a single-class
             // selector on specificity - using <div> avoids fighting that.
-            '<div class="properties-map-popup__price">' + escapeHtml(property.price) + '</div>' +
+            '<div class="properties-map-popup__price"><span' + priceTooltipAttrs(property) + '>' + escapeHtml(property.price) + '</span></div>' +
             '<a class="properties-map-popup__title" href="' + escapeHtml(property.url) + '">' +
             '<span class="properties-map-popup__title-text">' + escapeHtml(property.name_short || property.name) + '</span>' +
             '<i class="fas fa-arrow-right properties-map-popup__title-arrow"></i>' +
@@ -170,7 +185,7 @@
             '<span class="properties-highlights__card-badge' + badgeColorClass + '">' + badge + '</span>' +
             '</div>' +
             '<div class="properties-highlights__card-body">' +
-            '<p class="properties-highlights__card-price">' + escapeHtml(property.price) + '</p>' +
+            '<p class="properties-highlights__card-price"><span' + priceTooltipAttrs(property) + '>' + escapeHtml(property.price) + '</span></p>' +
             '<h3 class="properties-highlights__card-title">' + escapeHtml(property.name_short || property.name) + '</h3>' +
             location +
             '<div class="properties-highlights__card-meta">' + meta + '</div>' +

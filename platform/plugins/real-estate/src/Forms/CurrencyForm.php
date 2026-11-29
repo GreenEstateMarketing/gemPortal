@@ -74,6 +74,14 @@ class CurrencyForm extends FormAbstract
                 'label_attr' => ['class' => 'control-label'],
                 'default_value' => false
             ])
+            ->add('show_in_price_tooltip', 'onOff', [
+                'label' => trans('plugins/real-estate::currency.show_in_price_tooltip'),
+                'label_attr' => ['class' => 'control-label'],
+                'default_value' => false,
+                'help_block' => [
+                    'text' => trans('plugins/real-estate::currency.show_in_price_tooltip_helper'),
+                ],
+            ])
             ->add('exchange_rate', 'number', [
                 'label' => trans('plugins/real-estate::currency.exchange_rate'),
                 'label_attr' => ['class' => 'control-label required'],

@@ -383,7 +383,7 @@
                                 </div>
                             </div>
                             <div class="status" v-html="$sanitize(item.status_html, {allowedTags: ['span'], allowedAttributes: {'span': ['class']}})"></div>
-                            <ul class="item-price-wrap hide-on-list"><li class="h-type"><span>{{ item.category_name }}</span></li> <li class="item-price">{{ item.price }}</li></ul>
+                            <ul class="item-price-wrap hide-on-list"><li class="h-type"><span>{{ item.category_name }}</span></li> <li class="item-price"><span :data-price-alt="item.price_alternatives && item.price_alternatives.length ? JSON.stringify(item.price_alternatives) : null" :tabindex="item.price_alternatives && item.price_alternatives.length ? 0 : null">{{ item.price }}</span></li></ul>
                         </div>
                         <div class="info">
                             <div class="row">

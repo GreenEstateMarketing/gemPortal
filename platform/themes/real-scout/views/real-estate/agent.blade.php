@@ -205,7 +205,7 @@
                             </button>
                         </a>
                         <a href="{{ $property->url }}" title="{{ $property->name }}" class="agent-detail__property-body">
-                            <p class="agent-detail__property-price">{{ format_price($property->price, $property->currency) }}</p>
+                            <p class="agent-detail__property-price"><span {!! price_tooltip_attributes($property->price, $property->currency) !!}>{{ format_price($property->price, $property->currency) }}</span></p>
                             <h3 class="agent-detail__property-title">{{ $property->name }}</h3>
                             @if ($property->city && $property->city->name)
                                 <p class="agent-detail__property-location">

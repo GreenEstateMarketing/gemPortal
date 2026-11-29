@@ -52,6 +52,11 @@ class CurrencyTable extends TableAbstract
             ->editColumn('exchange_rate', function ($item) {
                 return $item->exchange_rate;
             })
+            ->editColumn('show_in_price_tooltip', function ($item) {
+                return $item->show_in_price_tooltip
+                    ? '<span class="badge badge-success">' . e(trans('core/base::base.yes')) . '</span>'
+                    : '<span class="text-muted">' . e(trans('core/base::base.no')) . '</span>';
+            })
             ->editColumn('checkbox', function ($item) {
                 return $this->getCheckbox($item->id);
             })
@@ -79,6 +84,7 @@ class CurrencyTable extends TableAbstract
             're_currencies.decimals',
             're_currencies.is_default',
             're_currencies.exchange_rate',
+            're_currencies.show_in_price_tooltip',
             're_currencies.created_at'
         ];
 
@@ -125,6 +131,11 @@ class CurrencyTable extends TableAbstract
                 'title' => trans('plugins/real-estate::currency.exchange_rate'),
                 'width' => '100px',
             ],
+            'show_in_price_tooltip' => [
+                'name' => 're_currencies.show_in_price_tooltip',
+                'title' => trans('plugins/real-estate::currency.price_tooltip'),
+                'width' => '100px',
+            ],
             'created_at' => [
                 'name' => 're_currencies.created_at',
                 'title' => trans('core/base::tables.created_at'),
@@ -157,7 +168,13 @@ class CurrencyTable extends TableAbstract
                 'title'    => 'Decimals',
                 'type'     => 'text',
                 'validate' => 'required|max:120',
-            ]
+            ],
+            're_currencies.show_in_price_tooltip' => [
+                'title'    => trans('plugins/real-estate::currency.show_in_price_tooltip'),
+                'type'     => 'select',
+                'choices'  => [1 => trans('core/base::base.yes'), 0 => trans('core/base::base.no')],
+                'validate' => 'required|in:0,1',
+            ],
         ];
     }
 

@@ -42,6 +42,7 @@ class CurrencyRequest extends Request
                 Rule::unique('re_currencies')->ignore($currencyId),
             ],
             'exchange_rate' => 'required|numeric|gt:0',
+            'show_in_price_tooltip' => 'nullable|boolean',
             'flag'   => ['required', 'string', Rule::in(array_keys(currency_flag_choices()))],
             'symbol' => [
                 'required',

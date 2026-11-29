@@ -14,13 +14,17 @@ use Throwable;
 /**
  * Refreshes re_currencies.exchange_rate from a free public feed.
  *
+ * Rates the feed has already set (rate_synced_at not NULL) are protected:
+ * a jump of more than services.exchange_rates.max_change is skipped as bad
+ * data unless --force. Rates entered by hand are always replaced.
+ *
  * Every rate is stored as "units of this currency per 1 USD" (USD itself is
  * always 1), which is what convert_price() expects. Currencies are matched by
  * their title, which must be the ISO 4217 code (PKR, USD, AED...).
  */
 class UpdateExchangeRates extends Command
 {
-    protected $signature = 'currency:update-rates {--force : Accept rates even if they moved more than the allowed change since the last run}';
+    protected $signature = 'currency:update-rates {--force : Also accept a big jump in a rate the feed has already set before}';
 
     protected $description = 'Update currency exchange rates (USD base) from a free public API';
 
@@ -52,7 +56,10 @@ class UpdateExchangeRates extends Command
             $newRate = round((float) $newRate, 6);
             $oldRate = (float) $currency->exchange_rate;
 
-            if (! $this->option('force') && $oldRate > 0 && $code !== 'USD'
+            // The safety check only protects rates the feed has set before.
+            // A hand-entered or never-synced rate (rate_synced_at NULL) is
+            // simply replaced, however far off it was.
+            if (! $this->option('force') && $currency->rate_synced_at && $oldRate > 0 && $code !== 'USD'
                 && abs($newRate - $oldRate) / $oldRate > $maxChange) {
                 $this->warn("$code: $oldRate -> $newRate moves more than " . ($maxChange * 100) . '%, skipped (use --force to accept).');
                 Log::warning("currency:update-rates: [$code] $oldRate -> $newRate exceeds max change, skipped.");
@@ -63,10 +70,17 @@ class UpdateExchangeRates extends Command
             if (abs($newRate - $oldRate) < 0.000001) {
                 $this->line("$code: $newRate (unchanged)", null, 'v');
 
+                // Same as the feed: mark it synced once (no write every hour).
+                if (! $currency->rate_synced_at) {
+                    $currency->rate_synced_at = now();
+                    $currencyRepository->createOrUpdate($currency);
+                }
+
                 continue;
             }
 
             $currency->exchange_rate = $newRate;
+            $currency->rate_synced_at = now();
             // Saving through the repository flushes CurrencyCacheDecorator's cache.
             $currencyRepository->createOrUpdate($currency);
             $updated++;

@@ -42,7 +42,7 @@
                             $formattedPrice = preg_replace('/^([^\d]+)(?=\d)/u', '$1 ', format_price($property->price, $property->currency));
                         @endphp
                         <div class="property-detail__price-group">
-                            <h1 class="property-price property-detail__price">{{ $formattedPrice }}</h1>
+                            <h1 class="property-price property-detail__price"><span {!! price_tooltip_attributes($property->price, $property->currency) !!}>{{ $formattedPrice }}</span></h1>
                             <span class="property-detail__status">{!! $property->status->toHtml() !!}</span>
                         </div>
 

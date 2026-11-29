@@ -521,7 +521,7 @@
                 <li class="h-type">
                   <span>{{ item.category_name }}</span>
                 </li>
-                <li class="item-price">{{ item.price }}</li>
+                <li class="item-price"><span :data-price-alt="item.price_alternatives && item.price_alternatives.length ? JSON.stringify(item.price_alternatives) : null" :tabindex="item.price_alternatives && item.price_alternatives.length ? 0 : null">{{ item.price }}</span></li>
               </ul>
             </div>
             <div class="info">

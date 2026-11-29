@@ -19,9 +19,11 @@ class PropertyResource extends JsonResource
     public function toArray($request)
     {
         $price = format_price($this->price, $this->currency);
+        $priceSuffix = '';
 
         if ($this->type == PropertyTypeEnum::RENT) {
-            $price .= ' / ' . Str::lower($this->period->label());
+            $priceSuffix = ' / ' . Str::lower($this->period->label());
+            $price .= $priceSuffix;
         }
 
         $image = $this->image ? RvMedia::getImageUrl($this->image, 'small', false, RvMedia::getDefaultImage()) : null;
@@ -41,6 +43,9 @@ class PropertyResource extends JsonResource
             'image'           => $image,
             'images'          => $this->images,
             'price'           => $price,
+            // Same price in the admin's tooltip currencies (minus the
+            // visitor's own) - drives the hover tooltip, see price-tooltip.js.
+            'price_alternatives' => price_alternatives($this->price, $this->currency, $priceSuffix),
             'location'        => $this->city
                 ? $this->city->name . ($this->city->state ? ', ' . $this->city->state->name : '')
                 : null,

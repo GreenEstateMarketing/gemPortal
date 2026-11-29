@@ -1,0 +1,92 @@
+/* "This price in other currencies" tooltip - see js/price-tooltip.js */
+[data-price-alt] {
+    cursor: help;
+    text-decoration: underline dotted rgba(224, 166, 62, 0.75);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+}
+
+[data-price-alt]:focus-visible {
+    outline: 2px solid #e0a63e;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.gem-price-tip {
+    --gem-price-tip-arrow: 50%;
+    position: fixed;
+    z-index: 5000;
+    min-width: 200px;
+    max-width: calc(100vw - 16px);
+    padding: 10px 12px;
+    background: #1a1a1a;
+    color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.35;
+    pointer-events: none;
+}
+
+.gem-price-tip[hidden] {
+    display: none;
+}
+
+.gem-price-tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: var(--gem-price-tip-arrow);
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #1a1a1a;
+}
+
+.gem-price-tip.is-below::after {
+    top: auto;
+    bottom: 100%;
+    border-top-color: transparent;
+    border-bottom-color: #1a1a1a;
+}
+
+.gem-price-tip__title {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #e0a63e;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.gem-price-tip__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 3px 0;
+}
+
+.gem-price-tip__currency {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: rgba(255, 255, 255, 0.78);
+    font-weight: 600;
+}
+
+.gem-price-tip__flag {
+    width: 18px;
+    height: 13px;
+    object-fit: cover;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+.gem-price-tip__amount {
+    font-weight: 600;
+    white-space: nowrap;
+    unicode-bidi: plaintext;
+}

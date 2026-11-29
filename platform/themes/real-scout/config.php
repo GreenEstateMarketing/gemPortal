@@ -110,6 +110,9 @@ return [
             $theme->asset()->usePath()->add('theme-css', 'css/theme-css.css', [], [], $version);
             $theme->asset()->usePath()->add('site-footer-css', 'css/home-page-new/site-footer.css', [], [], $version);
             $theme->asset()->usePath()->add('site-header-css', 'css/site-header.css', [], [], $version);
+            // Property price "other currencies" tooltip. Versioned by its own
+            // file time so an edit reaches visitors without an app.js change.
+            $theme->asset()->usePath()->add('price-tooltip-css', 'css/price-tooltip.css', [], [], @filemtime(public_path('themes/real-scout/css/price-tooltip.css')) ?: $version);
 
             // "legal" template pages (Terms & Conditions, Privacy Policy, FAQ,
             // Shipping/Delivery Policy, Disclaimer) need their own stylesheet +
@@ -219,6 +222,7 @@ return [
             //if(Route::current() && Route::current()->getName()!="public.property.show")
         
             $theme->asset()->container('footer')->usePath()->add('site-header-js', 'js/site-header.js', [], [], $version);
+            $theme->asset()->container('footer')->usePath()->add('price-tooltip-js', 'js/price-tooltip.js', [], [], @filemtime(public_path('themes/real-scout/js/price-tooltip.js')) ?: $version);
             $theme->asset()->container('footer')->usePath()->add('app-js', 'js/app.js', [], [], $version);
             // 'components-js' (the theme's own Vue bundle, js/components.js, 1.1MB)
             // removed: it mounted a second Vue root on #app for <property-component>
