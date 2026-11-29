@@ -652,7 +652,7 @@ function getPrices($multiples = '5', $limit = '11')
 }
 function getLandAreaUnits($area = '', $unit = '')
 {
-    $default = setting('real_estate_square_unit');
+    $default = area_unit();
     $marla_unit = setting('real_estate_sqaure_feet_unit_to_marla');
     $square_meter_unit = setting('real_estate_sqaure_feet_unit_to_square_meter');
     //squara feet //square meter //marla
@@ -754,7 +754,7 @@ function no_of_listings($id)
 }
 function getDefaultAreaByUnit($area = '', $unit = '')
 {
-    $default = setting('real_estate_square_unit');
+    $default = area_unit();
     $marla_unit = setting('real_estate_sqaure_feet_unit_to_marla');
     $square_meter_unit = setting('real_estate_sqaure_feet_unit_to_square_meter');
     //squara feet //square meter //marla
@@ -813,11 +813,11 @@ function getDefaultAreaByUnit($area = '', $unit = '')
 }
 
 function getDefaultAreaUnit(){
-    return setting('real_estate_square_unit');
+    return area_unit();
 }
 
 function getDefaultAreaByUnitForNextPage(){
-    $unit = setting('real_estate_square_unit');
+    $unit = area_unit();
     
     switch($unit){
         case 'm²':
@@ -837,7 +837,7 @@ function getDefaultAreaByUnitForNextPage(){
 
 function getAreaLists()
 {
-    $current = setting('real_estate_square_unit');
+    $current = area_unit();
 
     switch($current) {
         case 'ft²':

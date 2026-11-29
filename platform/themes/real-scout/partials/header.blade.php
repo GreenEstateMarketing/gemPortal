@@ -708,11 +708,9 @@
                 </div>
                 <div class="modal-body">
                     <select class="form-control" id="area_units-val">
-                        <option value="m²">Square Meter</option>
-                        <option value="ft²" selected>Square Feet</option>
-                        <option value="yards">Yards</option>
-                        <option value="marla">Marla</option>
-                        <option value="kanal">Kanal</option>
+                        @foreach (area_unit_choices() as $areaUnitCode => $areaUnitLabel)
+                            <option value="{{ $areaUnitCode }}" @selected(area_unit() === $areaUnitCode)>{{ __($areaUnitLabel) }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div class="modal-footer">

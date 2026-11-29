@@ -157,7 +157,7 @@
                                                 <b><i class="fas fa-ruler-combined"></i> {{ __('Land Size') }}</b>
                                                 <div class="infoTitle d-none"></div>
                                                 <input type="hidden" id="area_units" name="area_units"
-                                                    value="{{setting('real_estate_square_unit') }}" /><input
+                                                    value="{{ area_unit() }}" /><input
                                                     type="hidden" id="square" name="square"
                                                     value="{{ $property->square }}" />
                                                 <p class="showInfoArea" style="cursor: pointer">

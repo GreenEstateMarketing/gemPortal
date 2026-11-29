@@ -174,7 +174,9 @@ class PropertyContractService
                 : null,
             'propertyAddress' => $property->location,
             'propertyType' => optional($property->category)->name,
-            'propertySize' => $property->square_text,
+            // Site default unit, not the viewer's cookie - a signed document
+            // must read the same no matter who generated it.
+            'propertySize' => $property->squareTextIn(default_area_unit()),
             'agreementDate' => now()->format('d / m / Y'),
         ];
     }

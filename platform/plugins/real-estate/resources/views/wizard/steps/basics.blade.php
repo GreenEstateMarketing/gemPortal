@@ -1,14 +1,13 @@
 @php
     $p = $property;
 
-    // The site-wide area unit ('real_estate_square_unit', used to display
-    // every property's square footage - see Property::square_text) is
-    // stored using ft²/m² unicode symbols; the wizard's own <select> uses
-    // plain ft2/m2 since that's what getSqFeet() expects. Auto-select
-    // whichever one matches the current setting rather than always
-    // defaulting to the first option.
+    // The visitor's area unit (area_unit(): their app_area_unit cookie, else
+    // the admin default - see Property::square_text) uses ft²/m² unicode
+    // symbols; the wizard's own <select> uses plain ft2/m2 since that's
+    // what getSqFeet() expects. Auto-select whichever one matches rather
+    // than always defaulting to the first option.
     $displayToAsciiAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'];
-    $currentDisplayUnit = setting('real_estate_square_unit', 'm²');
+    $currentDisplayUnit = area_unit();
     $selectedAreaUnit = old('area_units', $displayToAsciiAreaUnit[$currentDisplayUnit] ?? 'ft2');
 
     // Property::square is always stored in sq ft (see PropertySubmissionService::saveBasics());

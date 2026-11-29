@@ -42,7 +42,6 @@ use Botble\RealEstate\Repositories\Interfaces\TransactionInterface;
 use Botble\RealEstate\Services\PropertyImageValidationService;
 use Botble\RealEstate\Tables\AccountPropertyTable;
 use Botble\RealEstate\Tables\MemberPropertyTable;
-use Botble\Setting\Supports\SettingStore;
 use Carbon\Carbon;
 use EmailHandler;
 use Exception;
@@ -1137,19 +1136,23 @@ class GeneralPropertyController extends Controller
         }
     }
 
-    public function area_unit_update(SettingStore $settingStore)
+    /**
+     * Saves the visitor's chosen area unit in their own cookie (1 year), the
+     * same way the currency switcher works. It used to overwrite the global
+     * 'real_estate_square_unit' setting, which changed the unit for every
+     * visitor; that setting is now only the admin's default.
+     */
+    public function area_unit_update(Request $request)
     {
+        $areaUnit = $request->input('area_unit');
 
-        try {
-            $area_unit = $_GET['area_unit'];
-            $settingStore->set('real_estate_square_unit', $area_unit);
-            $settingStore->save();
-            $res = array('status' => true, 'message' => 'Area unit update  Success');
-            echo json_encode($res);
-        } catch (Exception\Exception $ex) {
-            $data = array('status' => false, 'message' => $ex->getMessage());
-            echo json_encode($data);
+        if (!is_string($areaUnit) || !array_key_exists($areaUnit, area_unit_choices())) {
+            return response()->json(['status' => false, 'message' => 'Unknown area unit'], 422);
         }
+
+        return response()
+            ->json(['status' => true, 'message' => 'Area unit updated'])
+            ->withCookie(cookie(AREA_UNIT_COOKIE, $areaUnit, 60 * 24 * 365));
     }
 
     public function postUpload(Request $request, BaseHttpResponse $response, PropertyImageValidationService $propertyImageValidationService)

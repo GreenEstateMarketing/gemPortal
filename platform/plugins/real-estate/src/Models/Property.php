@@ -153,11 +153,21 @@ class Property extends BaseModel
     }
 
     /**
+     * Area in the current visitor's chosen unit (see area_unit()).
+     *
      * @return string
      */
     public function getSquareTextAttribute()
     {
-        return getDefaultAreaByUnit($this->square, setting('real_estate_square_unit', 'm²')) . ' ' . setting('real_estate_square_unit', 'm²');
+        return $this->squareTextIn(area_unit());
+    }
+
+    /**
+     * Area converted from the stored sq ft into the given unit, with its label.
+     */
+    public function squareTextIn(string $unit): string
+    {
+        return getDefaultAreaByUnit($this->square, $unit) . ' ' . $unit;
     }
 
     /**
