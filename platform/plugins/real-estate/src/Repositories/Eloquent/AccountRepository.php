@@ -171,7 +171,8 @@ class AccountRepository extends RepositoriesAbstract implements AccountInterface
             'withCount' => [
                 'properties as properties_count' => function ($query) {
                     $query->where('moderation_status', ModerationStatusEnum::APPROVED)
-                        ->where('date_published', '>=', Property::publishWindowCutoff());
+                        ->where('date_published', '>=', Property::publishWindowCutoff())
+                        ->where('is_deleted', 0);
                 },
             ],
             'paginate' => [

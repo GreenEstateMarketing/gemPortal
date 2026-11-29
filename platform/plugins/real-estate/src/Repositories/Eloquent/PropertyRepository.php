@@ -25,7 +25,8 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
         $this->model = $this->model->where('id', '<>', $filters['property_id']);
         $this->model = $this->model->where('category_id', '=', $filters['category_id']);
         $this->model = $this->model->where('city_id', '=', $filters['city_id'])
-            ->notExpired();
+            ->notExpired()
+            ->notDisabled();
 
         $params = [
             'condition' => [
@@ -141,7 +142,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
 
         $this->model = $this->originalModel;
 
-        $this->model = $this->model->notExpired();
+        $this->model = $this->model->notExpired()->notDisabled();
 
         if ($filters['keyword'] !== null) {
             //$areaData = explode(',',$filters['keyword']);
@@ -385,7 +386,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
 
         $this->model = $this->originalModel;
 
-        $this->model = $this->model->notExpired();
+        $this->model = $this->model->notExpired()->notDisabled();
 
         return $this->advancedGet($params);
     }
@@ -397,7 +398,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
     {
         $this->model = $this->originalModel;
 
-        $this->model = $this->model->notExpired();
+        $this->model = $this->model->notExpired()->notDisabled();
 
         $params = [
             'condition' => $condition,
@@ -495,7 +496,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
 
         $this->model = $this->originalModel;
 
-        $this->model = $this->model->notExpired();
+        $this->model = $this->model->notExpired()->notDisabled();
 
         if ($filters['keyword'] !== null) {
 

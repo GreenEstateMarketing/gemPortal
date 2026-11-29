@@ -497,6 +497,8 @@ Event::listen(RenderingSiteMapEvent::class, function () {
             'condition' => [
                 ['re_properties.status', 'NOT_IN', [PropertyStatusEnum::UNPUBLISHED]],
                 're_properties.moderation_status' => ModerationStatusEnum::APPROVED,
+                're_properties.is_deleted' => 0,
+                ['re_properties.date_published', '>=', \Botble\RealEstate\Models\Property::publishWindowCutoff()],
             ],
             'with' => ['slugable'],
         ]);
@@ -748,7 +750,7 @@ function getLandAreaUnits($area = '', $unit = '')
 }
 function no_of_listings($id)
 {
-    return Account::join('re_properties', 're_accounts.id', '=', 're_properties.author_id')->where('re_properties.moderation_status', '=',ModerationStatusEnum::APPROVED)->where('re_accounts.id', $id)->count('re_properties.id');
+    return Account::join('re_properties', 're_accounts.id', '=', 're_properties.author_id')->where('re_properties.moderation_status', '=',ModerationStatusEnum::APPROVED)->where('re_properties.is_deleted', 0)->where('re_properties.date_published', '>=', \Botble\RealEstate\Models\Property::publishWindowCutoff())->where('re_accounts.id', $id)->count('re_properties.id');
 }
 function getDefaultAreaByUnit($area = '', $unit = '')
 {

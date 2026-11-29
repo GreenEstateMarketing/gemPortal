@@ -506,6 +506,7 @@ class FlexHomeController extends PublicController
                 ['re_properties.status', 'NOT_IN', [PropertyStatusEnum::UNPUBLISHED]],
                 're_properties.moderation_status' => ModerationStatusEnum::APPROVED,
                 ['re_properties.date_published', '>=', Property::publishWindowCutoff()],
+                're_properties.is_deleted' => 0,
             ],
             'paginate' => [
                 'per_page' => 12,

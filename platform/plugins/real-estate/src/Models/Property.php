@@ -217,6 +217,18 @@ class Property extends BaseModel
     }
 
     /**
+     * Excludes listings an admin has disabled from the property table
+     * (PropertyRepository::delete() only flags is_deleted, the row stays).
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeNotDisabled($query)
+    {
+        return $query->where('re_properties.is_deleted', 0);
+    }
+
+    /**
      * @param \Illuminate\Database\Eloquent\Builder $query
      * @return \Illuminate\Database\Eloquent\Builder
      */
@@ -300,7 +312,8 @@ class Property extends BaseModel
     public function scopePublished($query)
     {
         return $query->where('moderation_status', ModerationStatusEnum::APPROVED)
-            ->where('date_published', '>=', self::publishWindowCutoff());
+            ->where('date_published', '>=', self::publishWindowCutoff())
+            ->notDisabled();
     }
 
     public function user()
