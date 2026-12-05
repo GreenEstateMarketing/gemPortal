@@ -48,8 +48,8 @@ class TemplateTable extends TableAbstract
             ->editColumn('status', function ($item) {
                 return $item->status ? 'Published' : 'Not Published';
             })
-            ->editColumn('category_id', function ($item) {
-                return $item->category ? $item->category->name : '';
+            ->editColumn('category_code', function ($item) {
+                return \Botble\RealEstate\Models\Template::codeChoices()[$item->category_code] ?? '(retired)';
             })
             ->editColumn('created_at', function ($item) {
                 return \BaseHelper::formatDate($item->created_at);
@@ -72,7 +72,7 @@ class TemplateTable extends TableAbstract
             'description_template.detail',
             'description_template.type',
             'description_template.status',
-            'description_template.category_id',
+            'description_template.category_code',
             'description_template.created_at'
         ];
 
@@ -109,9 +109,9 @@ class TemplateTable extends TableAbstract
                 'title' => 'status',
                 'class' => 'text-left',
             ],
-            'category_id' => [
-                'name' => 'description_template.category_id',
-                'title' => 'Category',
+            'category_code' => [
+                'name' => 'description_template.category_code',
+                'title' => 'Property type',
                 'class' => 'text-left',
             ],
             'created_at' => [

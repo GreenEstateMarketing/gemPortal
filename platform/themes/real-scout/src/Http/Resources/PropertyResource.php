@@ -60,6 +60,7 @@ class PropertyResource extends JsonResource
             'category_name'   => $this->category->name ?? null,
             'category_id'   => $this->category->id ?? null,
             'category_parent_id'   => $this->category->parent_id ?? null,
+            'category_code' => $this->category->code ?? null,
             'latitude'   => $this->latitude,
             'longitude'   => $this->longitude
         ];

@@ -33,6 +33,7 @@ class Category extends BaseModel
      */
     protected $fillable = [
         'name',
+        'code',
         'description',
         'status',
         'order',
@@ -83,11 +84,11 @@ class Category extends BaseModel
         // category's type flags wouldn't be reflected in the wizard until
         // that TTL happened to expire.
         static::saved(function () {
-            Cache::forget('wizard_ref_categories_v2');
+            Cache::forget('wizard_ref_categories_v3');
         });
 
         static::deleted(function () {
-            Cache::forget('wizard_ref_categories_v2');
+            Cache::forget('wizard_ref_categories_v3');
         });
     }
 }

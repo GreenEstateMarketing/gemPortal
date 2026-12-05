@@ -1,7 +1,16 @@
 @php
     $p = $property;
     $selectedState = $p->state_id ? \Botble\Location\Models\State::find($p->state_id) : null;
-    $selectedFeatures = $p->features->pluck('id')->all();
+    // SCRUM-116 - per-type detail sections for the category chosen in Step 1.
+    $detailsSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::inputSections(
+        \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($p)
+    );
+    $locationDetails = $detailsSections['location_details'] ?? null;
+    unset($detailsSections['location_details']);
+    $details = $p->details ?: [];
+    // Area inputs start in the visitor's area unit (same default as Step 1's Area field).
+    $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'][area_unit()] ?? 'ft2';
+    $hasAreaFields = collect($detailsSections)->contains(fn ($section) => collect($section['fields'])->contains('type', 'area'));
     $selectedFacilities = $p->facilities->map(function ($facility) {
         return ['id' => $facility->id, 'distance' => $facility->pivot->distance];
     })->all();
@@ -9,10 +18,17 @@
 
 <div class="wizard-panel">
     <h2 class="wizard-panel__heading">{{ __('Location & Details') }}</h2>
-    <p class="wizard-panel__description">{{ __('Where is the property, and what amenities does it offer?') }}</p>
+    <p class="wizard-panel__description">{{ __('Where is the property, and what does it offer? Only Location is required - fill in as many details as you can, empty ones are simply not shown on your listing.') }}</p>
 
     <form {{ ($isLocked ?? false) ? '' : 'data-step-form' }} data-collect-facilities action="{{ $stepUrls['location'] }}" method="post">
         <fieldset {{ ($isLocked ?? false) ? 'disabled' : '' }} style="border:0; padding:0; margin:0;">
+        <div class="wizard-accordion" data-wizard-accordion>
+        <section class="wizard-section wizard-section--open" data-wizard-section>
+            <div role="button" tabindex="0" class="wizard-section__header" data-wizard-section-toggle aria-expanded="true">
+                <span class="wizard-section__title"><i class="fas fa-map-marker-alt"></i> {{ __('Location') }}</span>
+                <i class="fas fa-chevron-down wizard-section__chevron"></i>
+            </div>
+            <div class="wizard-section__body">
         <div class="wizard-field-grid">
             <div class="wizard-field">
                 <label class="required">{{ __('Country') }}</label>
@@ -69,17 +85,49 @@
             </div>
         </div>
 
-        <h3 style="margin-top:32px;margin-bottom:14px;font-size:16px;">{{ __('Features') }}</h3>
-        <div class="wizard-checkbox-grid">
-            @foreach ($features as $feature)
-                <label class="wizard-checkbox">
-                    <input type="checkbox" data-field="features" data-multiple="true" value="{{ $feature->id }}" {{ in_array($feature->id, $selectedFeatures) ? 'checked' : '' }}>
-                    {{ $feature->name }}
-                </label>
-            @endforeach
-        </div>
+        @if ($locationDetails)
+            <div style="margin-top:20px;">
+                @include('plugins/real-estate::wizard.partials.details-fields', ['fields' => $locationDetails['fields'], 'details' => $details, 'areaUnit' => $detailsAreaUnit])
+            </div>
+        @endif
+            </div>
+        </section>
 
-        <h3 style="margin-top:32px;margin-bottom:6px;font-size:16px;">{{ __('Nearby Facilities') }}</h3>
+        @if ($hasAreaFields)
+            <div class="wizard-details-unit">
+                <label for="wizard-details-area-unit">{{ __('Enter areas below in') }}</label>
+                <select class="wizard-select" id="wizard-details-area-unit" data-field="details_area_unit" data-previous-unit="{{ $detailsAreaUnit }}" data-area-factors="{{ json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]) }}" data-unit-labels="{{ json_encode(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS) }}">
+                    @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS as $unitCode => $unitLabel)
+                        <option value="{{ $unitCode }}" {{ $detailsAreaUnit === $unitCode ? 'selected' : '' }}>{{ __($unitLabel) }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+
+        @foreach ($detailsSections as $slug => $section)
+            <section class="wizard-section" data-wizard-section data-section="{{ $slug }}">
+                <div role="button" tabindex="0" class="wizard-section__header" data-wizard-section-toggle aria-expanded="false">
+                    <span class="wizard-section__title">{{ __($section['label']) }}</span>
+                    <span class="wizard-section__count" data-section-count data-filled-label="{{ __('filled') }}"></span>
+                    <i class="fas fa-chevron-down wizard-section__chevron"></i>
+                </div>
+                <div class="wizard-section__body">
+                    @include('plugins/real-estate::wizard.partials.details-fields', ['fields' => $section['fields'], 'details' => $details, 'areaUnit' => $detailsAreaUnit])
+                </div>
+            </section>
+        @endforeach
+
+        @if (! $detailsSections && ! $p->category_id)
+            <p class="wizard-hint" style="margin:6px 0 16px;">{{ __('Choose a category in Step 1 to see the details you can add for this property type.') }}</p>
+        @endif
+
+        <section class="wizard-section" data-wizard-section>
+            <div role="button" tabindex="0" class="wizard-section__header" data-wizard-section-toggle aria-expanded="false">
+                <span class="wizard-section__title">{{ __('Nearby Facilities') }}</span>
+                <span class="wizard-section__count" data-section-count data-filled-label="{{ __('filled') }}"></span>
+                <i class="fas fa-chevron-down wizard-section__chevron"></i>
+            </div>
+            <div class="wizard-section__body">
         <p class="wizard-hint" style="margin-bottom:14px;">
             {{ __('Add any facilities near this property and how far away they are. Matching facilities are found automatically once a location is set.') }}
         </p>
@@ -112,6 +160,9 @@
         <button type="button" class="wizard-btn wizard-btn--ghost" data-facility-add>
             <i class="fas fa-plus"></i> {{ __('Add Nearby Facility') }}
         </button>
+            </div>
+        </section>
+        </div>
         </fieldset>
 
         <div class="wizard-panel__actions">

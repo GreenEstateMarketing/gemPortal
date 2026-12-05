@@ -2,6 +2,8 @@
 
 namespace Botble\RealEstate\Http\Requests;
 
+use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Supports\PropertyAttributes\PropertySchema;
 use Botble\Support\Http\Requests\Request;
 
 class PropertyWizardLocationStepRequest extends Request
@@ -16,12 +18,27 @@ class PropertyWizardLocationStepRequest extends Request
             'location' => 'required|string|max:255',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'features' => 'nullable|array',
-            'features.*' => 'integer',
             'facilities' => 'nullable|array',
             'facilities.*.id' => 'nullable|integer',
             'facilities.*.distance' => 'nullable|string|max:191',
-        ];
+        ] + PropertySchema::rules($this->detailsCode());
+    }
+
+    public function attributes(): array
+    {
+        return PropertySchema::validationAttributes($this->detailsCode());
+    }
+
+    /** SCRUM-116 - the detail-attribute set is chosen by the property's (Step 1) category. */
+    protected function detailsCode(): ?string
+    {
+        $property = $this->route('property');
+
+        if (! $property instanceof Property) {
+            $property = $property ? Property::find($property) : null;
+        }
+
+        return $property ? PropertySchema::codeForProperty($property) : null;
     }
 
     public function messages(): array

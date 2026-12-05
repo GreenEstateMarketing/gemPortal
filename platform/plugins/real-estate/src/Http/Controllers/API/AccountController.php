@@ -240,7 +240,11 @@ class AccountController extends Controller
     public function getTemplate(Request $request)
     {
         $id = $request->category_id;
-        $res = description_template::where('status', '=', '1')->where('category_id', $id)->first();
+        // Fixed categories (SCRUM-116): own type -> group -> DEFAULT template.
+        // The detail text now uses named placeholders - see DESCRIPTION_TEMPLATE_PLACEHOLDERS.md.
+        $res = \Botble\RealEstate\Supports\PropertyAttributes\DescriptionTemplate::resolve(
+            \Botble\RealEstate\Models\Category::find($id)
+        );
         if ($res) {
             $arr = array('status' => true, 'html' => $res);
         } else {

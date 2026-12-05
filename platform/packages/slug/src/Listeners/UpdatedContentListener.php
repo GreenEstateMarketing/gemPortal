@@ -59,7 +59,10 @@ class UpdatedContentListener
                 if ($item) {
                     if ($item->key != $slug) {
                         $slugService = new SlugService(app(SlugInterface::class));
-                        $item->key = $slugService->create($slug, (int)$event->data->slug_id);
+                        // Exclude this slug row itself and scope the uniqueness check to
+                        // the model's prefix - slug_id doesn't exist on models and a
+                        // null prefix never matched, so duplicates slipped through.
+                        $item->key = $slugService->create($slug, (int)$item->id, get_class($event->data));
                         $item->prefix = SlugHelper::getPrefix(get_class($event->data));
                         $this->slugRepository->createOrUpdate($item);
                     }

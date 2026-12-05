@@ -145,6 +145,12 @@ class PublicController extends Controller
         ]);
 
         if (!$slug) {
+            // Renamed since this link was shared/indexed - send it on to the new URL.
+            $redirectUrl = \Botble\Slug\Models\SlugRedirect::targetUrl($key, Project::class, SlugHelper::getPrefix(Project::class));
+            if ($redirectUrl) {
+                return redirect()->to($redirectUrl, 301);
+            }
+
             abort(404);
         }
 
@@ -260,12 +266,18 @@ class PublicController extends Controller
         ]);
 
         if (!$slug) {
+            // Renamed since this link was shared/indexed - send it on to the new URL.
+            $redirectUrl = \Botble\Slug\Models\SlugRedirect::targetUrl($key, Property::class, SlugHelper::getPrefix(Property::class));
+            if ($redirectUrl) {
+                return redirect()->to($redirectUrl, 301);
+            }
+
             abort(404);
         }
 
         $property = $propertyRepository->getProperty(
             $slug->reference_id,
-            ['slugable', 'features', 'project', 'currency', 'author', 'category', 'facilities']
+            ['slugable', 'project', 'currency', 'author', 'category', 'facilities']
         );
 
         $isFavourite = false;
@@ -585,6 +597,12 @@ class PublicController extends Controller
         ]);
 
         if (!$slug) {
+            // Renamed since this link was shared/indexed - send it on to the new URL.
+            $redirectUrl = \Botble\Slug\Models\SlugRedirect::targetUrl($key, Category::class, SlugHelper::getPrefix(Category::class));
+            if ($redirectUrl) {
+                return redirect()->to($redirectUrl, 301);
+            }
+
             abort(404);
         }
 

@@ -61,7 +61,7 @@
                     </div>
 
                     <div class="property-detail__stats">
-                        @if($property->category->id == 1 || $property->category->parent_id == 1)
+                        @if(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::isHomeCategory($property->category))
                             <div class="property-detail__stat">
                                 <span class="property-detail__stat-icon"><i class="far fa-bed"></i></span>
                                 <span class="property-detail__stat-value">{{ number_format($property->number_bedroom) }}</span>
@@ -177,17 +177,7 @@
                                             </div><!-- later add parting type-->
 
                                         </div>
-                                        @if ($property->features->count())
-                                            <h3 class="primary-head property-detail__section-title">{{ __('Features') }}</h3>
-                                            <div class="property-detail__features-grid">
-                                                @foreach($property->features as $feature)
-                                                    <div class="property-detail__feature">
-                                                        <i class="@if ($feature->icon) {{ $feature->icon }} @else fas fa-check @endif"></i>
-                                                        {{ $feature->name }}
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        @endif
+                                        {!! Theme::partial('property-details-sections', ['property' => $property]) !!}
                                         <br>
 
                                     </div>
@@ -233,86 +223,6 @@
                     </div>
 
                 </div>
-                <!--                <div class="boxshadow mb-5 background-gray  light-gray-border">
-                    <div class="row p-5">
-                            <div class="col-md-4">
-                                    <h4 class="primary-head">Building</h4>
-                                    <h6>Bathrooms</h6>
-                                    <div class="row pt-3">
-                                        <div class="col-md-6"><label>Total</label><p>{{ number_format($property->number_bathroom) }}</p></div>
-                                        <div class="col-md-6"><label>Partial</label><p>0</p></div>
-                                    </div>
-                            </div>
-                            <div class="col-md-4">
-                                     <h4 class="primary-head">Interior Features</h4>
-                                <div class="row pt-3">
-                                    <div class="col-md-6"><label>Basement Features</label><p>Six feet and over</p></div>
-                                    <div class="col-md-6"><label>Basement Type</label><p>Full (Unfinished)</p></div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <h4 class="primary-head">Building Features</h4>
-                                <div class="row pt-3">
-                                    <div class="col-md-6"><label>Features</label><p>PVC window, Sliding windows, Hung windows (Guillotine), Non Paved Driveway</p></div>
-                                    <div class="col-md-6"><label>Foundation Type</label><p>Stone</p></div>
-                                </div>
-
-                            </div>
-                    </div>
-                    <div class="bg-white light-gray-border">
-                    <div class="row  p-5">
-                        <div class="col-md-4">
-                            <h4 class="primary-head">Heating & Cooling</h4>
-                             <div class="row pt-3">
-                                <div class="col-md-6"><label>Heating Type</label><p>Electricity</p></div>
-
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <h4 class="primary-head">Utilities</h4>
-                            <div class="row pt-3">
-                                <div class="col-md-6"><label>Utility Sewer</label><p>Six feet and over</p></div>
-                                <div class="col-md-6"><label>Water</label><p>Municipal water</p></div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <h4 class="primary-head">Features</h4>
-                            <div class="row pt-3">
-                                <div class="col-md-6"><label>Wifi</label><p>Security</p></div>
-                                <div class="col-md-6"><label>Parking</label></div>
-
-                            </div>
-
-                        </div>
-                    </div>
-                    </div>
-                    <div class="background-gray light-gray-border ">
-                    <div class="row p-5">
-                        <div class="col-md-4">
-                            <h4 class="primary-head">Exterior Features</h4>
-                          <div class="row pt-3">
-                                <div class="col-md-6"><label>Roof Style</label><p>Steel</p></div>
-                                <div class="col-md-6"><label>Exterior Finish</label><p>Aluminum siding, Vinyl</p></div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <h4 class="primary-head">Land</h4>
-                            <div class="row pt-3">
-                                <div class="col-md-6"><label>Lot Features</label><p>156.3 m</p></div>
-                                <div class="col-md-6"><label>Zoning Type</label><p>Residential</p></div>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <h4 class="primary-head">Building Features</h4>
-                            <div class="row pt-3">
-                                <div class="col-md-6"><label>Features</label><p>PVC window, Sliding windows, Hung windows (Guillotine), Non Paved Driveway</p></div>
-                                <div class="col-md-6"><label>Foundation Type</label><p>Stone</p></div>
-                            </div>
-
-                        </div>
-                    </div>
-                    </div>
-                </div>-->
                 {{-- <div class="boxright">--}}
 
 

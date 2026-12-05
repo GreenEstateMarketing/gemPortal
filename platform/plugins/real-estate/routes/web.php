@@ -64,6 +64,8 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                     ->name('show');
                 Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
                     ->name('basics');
+                Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
+                    ->name('description-preview');
                 Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
                     ->name('location');
                 Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])
@@ -165,7 +167,7 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
             ]);
         });
 
-        Route::group(['prefix' => 'property-features', 'as' => 'property_feature.'], function () {
+        Route::group(['prefix' => 'property-features', 'as' => 'property_feature.', 'middleware' => 're.feature-flag:property_features_admin'], function () {
             Route::resource('', 'FeatureController')
                 ->parameters(['' => 'property_feature']);
 
@@ -229,7 +231,7 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
             ]);
         });
 
-        Route::group(['prefix' => 'categories', 'as' => 'property_category.'], function () {
+        Route::group(['prefix' => 'categories', 'as' => 'property_category.', 'middleware' => 're.feature-flag:property_categories_admin'], function () {
             Route::resource('', 'CategoryController')
                 ->parameters(['' => 'category']);
             Route::delete('items/destroy', [
@@ -573,6 +575,8 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                         ->name('show');
                     Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
                         ->name('basics');
+                    Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
+                        ->name('description-preview');
                     Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
                         ->name('location');
                     Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])
@@ -669,6 +673,8 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 ->name('show');
             Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
                 ->name('basics');
+            Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
+                ->name('description-preview');
             Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
                 ->name('location');
             Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])
@@ -733,6 +739,8 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                     ->name('show');
                 Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
                     ->name('basics');
+                Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
+                    ->name('description-preview');
                 Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
                     ->name('location');
                 Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])

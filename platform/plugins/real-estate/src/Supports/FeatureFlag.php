@@ -14,6 +14,10 @@ class FeatureFlag
 
     const WIZARD_DESCRIPTION_EDITABLE = 'wizard_description_editable';
 
+    const PROPERTY_CATEGORIES_ADMIN = 'property_categories_admin';
+
+    const PROPERTY_FEATURES_ADMIN = 'property_features_admin';
+
     public static function all(): array
     {
         return [
@@ -24,6 +28,14 @@ class FeatureFlag
             self::WIZARD_DESCRIPTION_EDITABLE => [
                 'name' => 'Allow editing the auto-generated property description',
                 'description' => "When enabled, the wizard's Description field stays editable after being filled from the category template. When off, it remains auto-generated and read-only (current behaviour).",
+            ],
+            self::PROPERTY_CATEGORIES_ADMIN => [
+                'name' => 'Show the legacy property Categories admin screen',
+                'description' => 'Property categories are now fixed in code (SCRUM-116) and each one is linked to its detail-field set by a code. Keep this off; turning it on re-exposes the old add/edit screen, and renaming or adding categories there will not give them detail fields.',
+            ],
+            self::PROPERTY_FEATURES_ADMIN => [
+                'name' => 'Show the legacy property Features admin screen',
+                'description' => 'Amenities are now collected as per-type property details (SCRUM-116). Keep this off; turning it on re-exposes the old Features list, which the wizard no longer uses.',
             ],
         ];
     }

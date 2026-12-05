@@ -2,7 +2,6 @@
 
 namespace Botble\RealEstate\Models;
 
-use App\Models\description_template;
 use Botble\Base\Models\BaseModel;
 use Botble\Base\Traits\EnumCastable;
 use Botble\RealEstate\Enums\ModerationStatusEnum;
@@ -101,6 +100,8 @@ class Property extends BaseModel
         'last_wizard_activity_at' => 'datetime',
         'contract_finalized_at' => 'datetime',
         'date_published' => 'datetime',
+        'details' => 'array',
+        'description_custom' => 'boolean',
     ];
 
     /**
@@ -339,11 +340,6 @@ class Property extends BaseModel
     public function ratings()
     {
         return $this->hasMany(Rating::class);
-    }
-
-    public function getTemplate()
-    {
-        return description_template::where('status', 1)->first();
     }
 
     public function member()

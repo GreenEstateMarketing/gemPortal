@@ -36,6 +36,17 @@
     $typeFlag = $effectiveType === 'rent' ? 'for_rent' : 'for_sale';
 
     $currentCategory = $categories->firstWhere('id', $p->category_id);
+
+    // SCRUM-116 - a listing still in a retired category (Room, Upper/Lower
+    // Portion - now draft, so not in the published list above) must not be
+    // silently moved to some other category on save: pre-select its parent
+    // only, leave the sub-category empty and ask the user to pick one.
+    $retiredCategory = ($p->category_id && ! $currentCategory)
+        ? \Botble\RealEstate\Models\Category::find($p->category_id)
+        : null;
+    if ($retiredCategory && (int) $retiredCategory->parent_id !== 0) {
+        $currentCategory = $categories->firstWhere('id', $retiredCategory->parent_id);
+    }
     $currentParentId = $currentCategory
         ? ((int) $currentCategory->parent_id === 0 ? $currentCategory->id : $currentCategory->parent_id)
         : null;
@@ -71,21 +82,16 @@
             ->values()
         : collect();
 
-    if (! $selectedSubId && $subcategories->isNotEmpty()) {
+    if (! $selectedSubId && $subcategories->isNotEmpty() && ! $retiredCategory) {
         $selectedSubId = $subcategories->first()->id;
     }
 
-    $effectiveCategoryId = $selectedSubId ?: $selectedParentId;
+    $effectiveCategoryId = $retiredCategory ? null : ($selectedSubId ?: $selectedParentId);
     $categoryNameValue = optional($categories->firstWhere('id', $effectiveCategoryId))->name;
 
-    $currentTemplate = $effectiveCategoryId
-        ? \App\Models\description_template::where('status', 1)->where('category_id', $effectiveCategoryId)->first()
-        : null;
-
-    // "Industry Type" only applies to the Commercial > Industrial sub-category -
-    // matched by name (not a hardcoded id) so it stays correct regardless of
-    // how categories are ordered/seeded in a given environment.
-    $isIndustrialCategory = strtolower((string) $categoryNameValue) === 'industrial';
+    // "Industry Type" only applies to the Commercial > Industrial category -
+    // matched by its stable code (SCRUM-116), not its name or id.
+    $isIndustrialCategory = optional($categories->firstWhere('id', $effectiveCategoryId))->code === 'INDUSTRIAL';
     $industryTypeOptions = [
         'Agriculture & Farming', 'Automotive & Transportation', 'Banking & Finance',
         'Construction & Engineering', 'Education & Training', 'Energy & Power',
@@ -112,7 +118,7 @@
     <h2 class="wizard-panel__heading">{{ __('Basics & Price') }}</h2>
     <p class="wizard-panel__description">{{ __('Tell us what you are listing and how much it costs.') }}</p>
 
-    <form {{ ($isLocked ?? false) ? '' : 'data-step-form' }} action="{{ $stepUrls['basics'] }}" method="post" data-category-tree="{{ $categories->map(function ($c) { return ['id' => $c->id, 'name' => $c->name, 'parent_id' => (int) $c->parent_id, 'for_sale' => (bool) $c->for_sale, 'for_rent' => (bool) $c->for_rent]; })->toJson() }}">
+    <form {{ ($isLocked ?? false) ? '' : 'data-step-form' }} action="{{ $stepUrls['basics'] }}" method="post" data-category-tree="{{ $categories->map(function ($c) { return ['id' => $c->id, 'name' => $c->name, 'code' => $c->code, 'parent_id' => (int) $c->parent_id, 'for_sale' => (bool) $c->for_sale, 'for_rent' => (bool) $c->for_rent]; })->toJson() }}">
         <fieldset {{ ($isLocked ?? false) ? 'disabled' : '' }} style="border:0; padding:0; margin:0;">
         <div class="wizard-field-grid">
             <div class="wizard-field wizard-field--span2">
@@ -145,6 +151,11 @@
                         <button type="button" class="wizard-chip-btn {{ $selectedSubId == $subcategory->id ? 'wizard-chip-btn--active' : '' }}" data-subcategory-option="{{ $subcategory->id }}">{{ $subcategory->name }}</button>
                     @endforeach
                 </div>
+                @if ($retiredCategory)
+                    <div class="wizard-notice wizard-notice--warning" style="margin-top:8px;">
+                        {{ __('":category" is no longer offered as a property type. Please choose the type that best matches this listing.', ['category' => $retiredCategory->name]) }}
+                    </div>
+                @endif
                 <div class="wizard-error" data-error-for="category_id"></div>
             </div>
 
@@ -174,9 +185,9 @@
 
             <div class="wizard-field wizard-field--span2">
                 <label>{{ __('Description') }}</label>
-                <textarea class="wizard-textarea" data-field="description" id="wizard-description" data-description-editable="{{ ($descriptionEditable ?? false) ? '1' : '0' }}" {{ ($descriptionEditable ?? false) ? '' : 'readonly' }} placeholder="{{ ($descriptionEditable ?? false) ? __('Select a category above to generate a description automatically - you can then edit it.') : __('Select a category above to generate a description automatically.') }}">{{ $p->description }}</textarea>
-                <span class="wizard-hint">{{ ($descriptionEditable ?? false) ? __('Auto-filled from your category - feel free to edit it.') : __('Generated automatically from your category and details above.') }}</span>
-                <input type="hidden" id="wizard-template-description" value="{{ $currentTemplate->detail ?? '' }}">
+                <textarea class="wizard-textarea" data-field="description" id="wizard-description" data-preview-url="{{ $stepUrls['description_preview'] ?? '' }}" data-description-custom="{{ $p->description_custom ? '1' : '0' }}" data-description-editable="{{ ($descriptionEditable ?? false) ? '1' : '0' }}" {{ ($descriptionEditable ?? false) ? '' : 'readonly' }} placeholder="{{ ($descriptionEditable ?? false) ? __('Select a category above to generate a description automatically - you can then edit it.') : __('Select a category above to generate a description automatically.') }}">{{ $p->description }}</textarea>
+                <span class="wizard-hint">{{ ($descriptionEditable ?? false) ? __('Generated from the template for this property type - feel free to edit it. Clear it to go back to the generated text.') : __('Generated from the template for this property type. Details from the next step are added when you save it.') }}</span>
+                <input type="hidden" data-field="description_edited" id="wizard-description-edited" value="{{ $p->description_custom ? '1' : '0' }}">
             </div>
 
             <div class="wizard-field">

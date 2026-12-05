@@ -2,6 +2,9 @@
 
 namespace Botble\RealEstate\Services;
 
+use Botble\RealEstate\Supports\FeatureFlag;
+use Botble\RealEstate\Supports\PropertyAttributes\DescriptionTemplate;
+use Botble\RealEstate\Supports\PropertyAttributes\PropertySchema;
 use Botble\Location\Models\City;
 use Botble\RealEstate\Models\Account;
 use Botble\RealEstate\Models\Member;
@@ -40,25 +43,63 @@ class PropertySubmissionService
     /**
      * Save the "Basics & Price" step (sub-step 1).
      */
-    public function saveBasics(Property $property, array $data): Property
+    /**
+     * Apply the Step 1 ("Basics & Price") fields to a property without saving
+     * it - shared by saveBasics() and the live description preview.
+     */
+    public function fillBasics(Property $property, array $data): Property
     {
-        $status = Arr::get($data, 'type') === 'rent' ? 'renting' : 'selling';
-
         $square = Arr::get($data, 'square');
         $areaUnit = Arr::pull($data, 'area_units');
-        if ($square !== null && $areaUnit) {
+        if ($square !== null && $square !== '' && $areaUnit) {
             $data['square'] = getSqFeet(str_replace(',', '', $square), $areaUnit);
         }
 
-        $previousProjectId = (int) $property->project_id;
+        $previousCategoryId = (int) $property->category_id;
 
         $property->fill(Arr::only($data, [
-            'name', 'type', 'category_id', 'industry_type', 'project_id', 'description',
+            'name', 'type', 'category_id', 'industry_type', 'project_id',
             'price', 'currency_id', 'price_unit', 'square',
             'number_bedroom', 'number_bathroom', 'number_floor', 'built_in',
         ]));
         $property->project_id = $property->project_id ?: 0;
-        $property->status = $status;
+        $property->status = Arr::get($data, 'type') === 'rent' ? 'renting' : 'selling';
+
+        if ((int) $property->category_id !== $previousCategoryId) {
+            $property->unsetRelation('category');
+        }
+
+        return $property;
+    }
+
+    /**
+     * Description handling (SCRUM-116): generated server-side from the
+     * category's description template unless the user hand-wrote it (only
+     * possible while the "description editable" flag is on). Clearing a
+     * hand-written description hands it back to the template.
+     */
+    public function applyDescription(Property $property, array $data): void
+    {
+        $text = trim((string) Arr::get($data, 'description', ''));
+
+        if (FeatureFlag::enabled(FeatureFlag::WIZARD_DESCRIPTION_EDITABLE)
+            && filter_var(Arr::get($data, 'description_edited'), FILTER_VALIDATE_BOOLEAN)
+            && $text !== '') {
+            $property->description = $text;
+            $property->description_custom = true;
+
+            return;
+        }
+
+        $property->description_custom = false;
+        $property->description = DescriptionTemplate::generate($property) ?: null;
+    }
+
+    public function saveBasics(Property $property, array $data): Property
+    {
+        $previousProjectId = (int) $property->project_id;
+
+        $this->fillBasics($property, $data);
 
         // Picking a (different) project is a strong signal of where the
         // property actually is - default its location to the project's
@@ -74,6 +115,9 @@ class PropertySubmissionService
             // one, so this only ever fills in the gap it leaves behind.
             $this->copyLocationFromVisitorLocation($property);
         }
+
+        // After the location defaults above, so {city} / {city_area} can be filled.
+        $this->applyDescription($property, $data);
 
         return $this->markStepComplete($property, 1);
     }
@@ -131,7 +175,12 @@ class PropertySubmissionService
     }
 
     /**
-     * Save the "Location & Details" step (sub-step 2), including features and facilities.
+     * Save the "Location & Details" step (sub-step 2): location, the per-type
+     * property details (SCRUM-116) and facilities.
+     *
+     * The legacy re_property_features pivot is deliberately no longer synced
+     * here - amenities now live in `details`, and syncing an absent field
+     * would wipe the old rows.
      */
     public function saveLocation(Property $property, array $data, SaveFacilitiesService $saveFacilitiesService): Property
     {
@@ -139,9 +188,24 @@ class PropertySubmissionService
             'country_id', 'state_id', 'city_id', 'city_area_id',
             'location', 'latitude', 'longitude',
         ]));
+
+        // Replaced wholesale: anything not in the current category's schema
+        // (e.g. after switching category in Step 1) is dropped here.
+        $details = PropertySchema::sanitize(
+            PropertySchema::codeForProperty($property),
+            (array) Arr::get($data, 'details', []),
+            Arr::get($data, 'details_area_unit') ?: 'ft2'
+        );
+        $property->details = $details ?: null;
+
+        // Re-generate now that the per-type details exist, so the template's
+        // detail placeholders ({furnishing}, {parking_spaces}...) are filled.
+        if (! $property->description_custom) {
+            $property->description = DescriptionTemplate::generate($property) ?: $property->description;
+        }
+
         $property->save();
 
-        $property->features()->sync(Arr::get($data, 'features', []));
         $saveFacilitiesService->execute($property, Arr::get($data, 'facilities', []));
 
         return $this->markStepComplete($property, 2);

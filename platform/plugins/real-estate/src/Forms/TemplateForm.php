@@ -5,7 +5,6 @@ namespace Botble\RealEstate\Forms;
 use Assets;
 use Botble\Base\Forms\FormAbstract;
 use Botble\RealEstate\Http\Requests\TemplateRequest;
-use Botble\RealEstate\Models\Category;
 use Botble\RealEstate\Models\Template;
 use Botble\RealEstate\Repositories\Interfaces\TemplateInterface;
 
@@ -30,7 +29,7 @@ class TemplateForm extends FormAbstract
             'Property' => 'Property'
         ];
 
-        $categories = Category::where('parent_id', '!=', '0')->pluck('re_categories.name', 're_categories.id')->toArray();
+        $categories = Template::codeChoices();
 
         Assets::addScripts(['input-mask']);
 
@@ -49,8 +48,13 @@ class TemplateForm extends FormAbstract
                 'label' => 'Detail',
                 'label_attr' => ['class' => 'control-label required'],
                 'attr' => [
-                    'rows' => 4,
-                    'placeholder' => 'Enter detail'
+                    'rows' => 6,
+                    'placeholder' => 'e.g. {category} for {listing_type}[ in {city_area}, {city}]. [It has {bedrooms} bedrooms.]'
+                ],
+                'help_block' => [
+                    'text' => 'Placeholders: {title} {category} {listing_type} {price} {area} {bedrooms} {bathrooms} {floors} {built_in} {industry_type} {city} {city_area} {address}, plus any property detail field such as {furnishing}, {parking_spaces}, {corner_plot}. '
+                        . 'Wrap text in [ ] to drop it when a placeholder inside is empty, e.g. [It has {parking_spaces} parking spaces.] '
+                        . 'Full list: DESCRIPTION_TEMPLATE_PLACEHOLDERS.md in the project root.',
                 ],
             ])->add('type', 'customSelect', [
                 'label' => 'Type',
@@ -72,8 +76,8 @@ class TemplateForm extends FormAbstract
                     'class' => 'form-control select-full',
                 ],
                 'choices' => $statuses,
-            ])->add('category_id', 'customSelect', [
-                'label' => 'Category',
+            ])->add('category_code', 'customSelect', [
+                'label' => 'Property type',
                 'label_attr' => ['class' => 'control-label required'],
                 'wrapper' => [
                     'class' => 'form-group col-md-4',

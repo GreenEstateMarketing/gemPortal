@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Providers;
 
+use Botble\RealEstate\Supports\FeatureFlag;
 use App\Models\MemberActivityLog;
 use Botble\Base\Supports\Helper;
 use Botble\Base\Traits\LoadAndPublishDataTrait;
@@ -209,6 +210,7 @@ class RealEstateServiceProvider extends ServiceProvider
 
         $router->aliasMiddleware('account', RedirectIfNotAccount::class);
         $router->aliasMiddleware('account.guest', RedirectIfAccount::class);
+        $router->aliasMiddleware('re.feature-flag', \Botble\RealEstate\Http\Middleware\EnsureFeatureFlag::class);
         //   $router->aliasMiddleware('member.guest', RedirectIfMember::class);
 
         $this->app->bind(AccountInterface::class, function () {
@@ -467,6 +469,16 @@ class RealEstateServiceProvider extends ServiceProvider
                     'permissions' => ['currencies.index'],
                 ]);
 
+            // SCRUM-116: categories and amenities are code-defined now; the old
+            // admin screens stay in the codebase but are hidden behind flags.
+            if (! FeatureFlag::enabled(FeatureFlag::PROPERTY_FEATURES_ADMIN)) {
+                dashboard_menu()->removeItem('cms-plugins-re-feature', 'cms-plugins-real-estate');
+            }
+
+            if (! FeatureFlag::enabled(FeatureFlag::PROPERTY_CATEGORIES_ADMIN)) {
+                dashboard_menu()->removeItem('cms-plugins-real-estate-category', 'cms-plugins-real-estate');
+            }
+
         });
 
         $this->app->register(CommandServiceProvider::class);
@@ -521,7 +533,7 @@ class RealEstateServiceProvider extends ServiceProvider
     protected function registerPublicCacheInvalidation(): void
     {
         $forgetCategoryCaches = function () {
-            foreach (['search_bar_category_tree_v1', 'public_category_tree', 'public_categories_flat', 'wizard_ref_categories_v2'] as $key) {
+            foreach (['search_bar_category_tree_v1', 'public_category_tree', 'public_categories_flat', 'wizard_ref_categories_v3'] as $key) {
                 \Illuminate\Support\Facades\Cache::forget($key);
             }
         };

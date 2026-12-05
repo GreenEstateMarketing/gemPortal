@@ -20,7 +20,6 @@ use Botble\RealEstate\Models\Comment;
 use Botble\RealEstate\Models\CategoryDocument;
 use Botble\RealEstate\Models\Currency;
 use Botble\RealEstate\Models\Facility;
-use Botble\RealEstate\Models\Feature;
 use Botble\RealEstate\Mail\MemberVerificationMail;
 use Botble\RealEstate\Models\Member;
 use Botble\RealEstate\Models\Project;
@@ -132,6 +131,7 @@ class PropertyWizardController extends Controller
                 'location' => route($this->routeName($role, 'location'), ['property' => $property->id]),
                 'media' => route($this->routeName($role, 'media'), ['property' => $property->id]),
                 'finalize' => route($this->routeName($role, 'finalize'), ['property' => $property->id]),
+                'description_preview' => route($this->routeName($role, 'description-preview'), ['property' => $property->id]),
             ],
             'chooseAgentUrl' => $property->isSubmitted()
                 ? route($this->routeName($role, 'choose-agent'), ['property' => $property->id])
@@ -158,8 +158,8 @@ class PropertyWizardController extends Controller
             // Cache key versioned (v2) so the new for_sale/for_rent flags
             // show up immediately after deploy instead of waiting out
             // whatever TTL was left on an already-cached v1 entry.
-            'categories' => Cache::remember('wizard_ref_categories_v2', now()->addMinutes(30), function () {
-                return Category::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->get(['id', 'name', 'parent_id', 'for_sale', 'for_rent']);
+            'categories' => Cache::remember('wizard_ref_categories_v3', now()->addMinutes(30), function () {
+                return Category::where('status', BaseStatusEnum::PUBLISHED)->orderBy('order')->orderBy('name')->get(['id', 'name', 'code', 'parent_id', 'for_sale', 'for_rent']);
             }),
             // Project has no draft/published concept of its own (its 'status'
             // column is a sale/rent lifecycle state, not visibility), so
@@ -172,9 +172,6 @@ class PropertyWizardController extends Controller
             }),
             'countries' => Cache::remember('wizard_ref_countries', now()->addMinutes(30), function () {
                 return Country::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->get(['id', 'name']);
-            }),
-            'features' => Cache::remember('wizard_ref_features', now()->addMinutes(30), function () {
-                return Feature::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->get(['id', 'name']);
             }),
             'facilities' => Cache::remember('wizard_ref_facilities', now()->addMinutes(30), function () {
                 return Facility::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->get([
@@ -328,6 +325,30 @@ class PropertyWizardController extends Controller
         }
 
         return $this->stepSavedResponse($role, $property, 2);
+    }
+
+    /**
+     * Live preview of the generated description for the Step 1 values the
+     * user has entered so far (nothing is saved). Rendered by the same
+     * server-side DescriptionTemplate code that fills it on save.
+     */
+    public function previewDescription(Request $request, Property $property)
+    {
+        $role = $this->currentRole($request);
+        $this->authorizeAccess($role, $property);
+
+        $draft = $property->replicate();
+        $draft->id = $property->id;
+        $draft->setRelations([]);
+
+        $this->service->fillBasics($draft, $request->only([
+            'name', 'type', 'category_id', 'industry_type', 'project_id', 'price', 'currency_id',
+            'price_unit', 'square', 'area_units', 'number_bedroom', 'number_bathroom', 'number_floor', 'built_in',
+        ]));
+
+        return response()->json([
+            'description' => \Botble\RealEstate\Supports\PropertyAttributes\DescriptionTemplate::generate($draft),
+        ]);
     }
 
     public function saveLocation(PropertyWizardLocationStepRequest $request, Property $property)

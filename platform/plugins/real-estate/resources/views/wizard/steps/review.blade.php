@@ -43,10 +43,11 @@
             <div class="wizard-review-item"><dt>{{ __('State') }}</dt><dd>{{ optional($p->state)->name ?: '-' }}</dd></div>
             <div class="wizard-review-item"><dt>{{ __('City') }}</dt><dd>{{ optional($p->city)->name ?: '-' }}</dd></div>
             <div class="wizard-review-item"><dt>{{ __('City Area') }}</dt><dd>{{ optional($p->cityArea)->city_area_name ?: '-' }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('Features') }}</dt><dd>{{ $p->features->pluck('name')->join(', ') ?: '-' }}</dd></div>
             <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Nearby Facilities') }}</dt><dd>{{ $facilitiesLabel ?: '-' }}</dd></div>
         </dl>
     </div>
+
+    @include('plugins/real-estate::wizard.partials.details-review', ['property' => $p, 'editUrl' => $showBaseUrl . '?step=2'])
 
     <div class="wizard-review-section">
         <div class="wizard-review-section__head">

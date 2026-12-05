@@ -1,0 +1,540 @@
+<?php
+
+namespace Botble\RealEstate\Supports\PropertyAttributes;
+
+/**
+ * SCRUM-116 - every property detail attribute, defined exactly once.
+ *
+ * Type schemas (TypeSchemas) only reference these by key, so a field shared by
+ * many property types (cctv, generator, parking_spaces...) has one definition,
+ * one validation rule and one translation key.
+ *
+ * Attribute definition keys:
+ *  - label    English label; always rendered through __() (add to ur.json).
+ *  - type     bool | int | decimal | money | year | date | area | length |
+ *             select | multiselect | text | textarea | url | column
+ *  - options  option-set name from OPTIONS (select / multiselect).
+ *  - suffix   display suffix for decimals (kW, kg/m², acres...).
+ *  - max      upper bound for int/decimal/money/area/length; max length for text.
+ *  - column   (type=column) an existing re_properties column, collected by an
+ *             earlier wizard step. Display-only here - never written to `details`.
+ *  - format   (type=column) how to format the column value: int | area | text.
+ *
+ * Storage conventions (values live in re_properties.details JSON):
+ *  - area     sq ft (same as re_properties.square), shown in the visitor's unit.
+ *  - length   feet.
+ *  - money    the listing's own currency.
+ *  - bool     only `true` is stored; unchecked = unknown = not stored, so
+ *             the detail page never shows a misleading "No".
+ *  - anything empty is not stored (null means "not provided", never 0).
+ */
+class AttributeRegistry
+{
+    public const OPTIONS = [
+        'construction_status' => [
+            'ready' => 'Ready',
+            'under_construction' => 'Under Construction',
+            'off_plan' => 'Off-Plan',
+        ],
+        'condition' => [
+            'new' => 'New',
+            'excellent' => 'Excellent',
+            'good' => 'Good',
+            'fair' => 'Fair',
+            'needs_renovation' => 'Needs Renovation',
+        ],
+        'furnishing' => [
+            'furnished' => 'Furnished',
+            'semi_furnished' => 'Semi-Furnished',
+            'unfurnished' => 'Unfurnished',
+        ],
+        'building_type' => [
+            'commercial_plaza' => 'Commercial Plaza',
+            'shopping_mall' => 'Shopping Mall',
+            'office_building' => 'Office Building',
+            'mixed_use' => 'Mixed Use',
+            'hotel' => 'Hotel',
+            'hospital' => 'Hospital',
+            'school' => 'School',
+            'warehouse' => 'Warehouse',
+            'other' => 'Other',
+        ],
+        'structure_type' => [
+            'rcc' => 'RCC (Reinforced Concrete)',
+            'steel_frame' => 'Steel Frame',
+            'load_bearing' => 'Load Bearing',
+            'pre_engineered' => 'Pre-Engineered',
+            'other' => 'Other',
+        ],
+        'factory_type' => [
+            'textile' => 'Textile',
+            'food_processing' => 'Food Processing',
+            'pharmaceutical' => 'Pharmaceutical',
+            'chemical' => 'Chemical',
+            'steel_metal' => 'Steel & Metal',
+            'plastic' => 'Plastic',
+            'packaging' => 'Packaging',
+            'electronics' => 'Electronics',
+            'furniture' => 'Furniture',
+            'other' => 'Other',
+        ],
+        'industrial_property_type' => [
+            'warehouse' => 'Warehouse',
+            'cold_storage' => 'Cold Storage',
+            'workshop' => 'Workshop',
+            'industrial_shed' => 'Industrial Shed',
+            'logistics_center' => 'Logistics Center',
+            'manufacturing_unit' => 'Manufacturing Unit',
+            'other' => 'Other',
+        ],
+        'office_type' => [
+            'standalone' => 'Standalone Office',
+            'corporate_floor' => 'Corporate Floor',
+            'co_working' => 'Co-Working Space',
+            'executive_suite' => 'Executive Suite',
+            'shared' => 'Shared Office',
+            'other' => 'Other',
+        ],
+        'shop_type' => [
+            'retail' => 'Retail Shop',
+            'showroom' => 'Showroom',
+            'mall_shop' => 'Mall Shop',
+            'market_shop' => 'Market Shop',
+            'food_outlet' => 'Food Outlet',
+            'kiosk' => 'Kiosk',
+            'other' => 'Other',
+        ],
+        'flat_type' => [
+            'studio' => 'Studio',
+            'apartment' => 'Apartment',
+            'penthouse' => 'Penthouse',
+            'duplex' => 'Duplex',
+            'serviced' => 'Serviced Apartment',
+            'other' => 'Other',
+        ],
+        'house_type' => [
+            'single_storey' => 'Single Storey',
+            'double_storey' => 'Double Storey',
+            'triple_storey' => 'Triple Storey',
+            'bungalow' => 'Bungalow',
+            'villa' => 'Villa',
+            'farmhouse' => 'Farmhouse',
+            'townhouse' => 'Townhouse',
+            'other' => 'Other',
+        ],
+        'commercial_plot_type' => [
+            'shop_plot' => 'Shop Plot',
+            'office_plot' => 'Office Plot',
+            'plaza_plot' => 'Plaza Plot',
+            'mixed_use' => 'Mixed Use',
+            'other' => 'Other',
+        ],
+        'agri_land_type' => [
+            'irrigated' => 'Irrigated (Nehri)',
+            'rain_fed' => 'Rain-Fed (Barani)',
+            'orchard' => 'Orchard',
+            'barren' => 'Barren',
+            'mixed' => 'Mixed',
+        ],
+        'plot_shape' => [
+            'rectangular' => 'Rectangular',
+            'square' => 'Square',
+            'irregular' => 'Irregular',
+        ],
+        'land_condition' => [
+            'levelled' => 'Levelled',
+            'unlevelled' => 'Unlevelled',
+            'cleared' => 'Cleared',
+            'needs_filling' => 'Needs Filling',
+        ],
+        'facing' => [
+            'north' => 'North',
+            'south' => 'South',
+            'east' => 'East',
+            'west' => 'West',
+            'north_east' => 'North-East',
+            'north_west' => 'North-West',
+            'south_east' => 'South-East',
+            'south_west' => 'South-West',
+        ],
+        'development_status' => [
+            'developed' => 'Developed',
+            'under_development' => 'Under Development',
+            'undeveloped' => 'Undeveloped',
+        ],
+        'possession_status' => [
+            'available' => 'Possession Available',
+            'awaited' => 'Possession Awaited',
+        ],
+        'ownership_status' => [
+            'freehold' => 'Freehold',
+            'leasehold' => 'Leasehold',
+            'joint' => 'Joint Ownership',
+        ],
+        'approval_status' => [
+            'available' => 'Available',
+            'in_process' => 'In Process',
+            'not_available' => 'Not Available',
+        ],
+        'flooring' => [
+            'marble' => 'Marble',
+            'tiles' => 'Tiles',
+            'porcelain' => 'Porcelain',
+            'wooden' => 'Wooden',
+            'laminate' => 'Laminate',
+            'terrazzo' => 'Terrazzo',
+            'concrete' => 'Concrete',
+            'vinyl' => 'Vinyl',
+            'carpet' => 'Carpet',
+        ],
+        'ceiling' => [
+            'false_ceiling' => 'False Ceiling',
+            'pop' => 'POP',
+            'plaster' => 'Plaster',
+            'wooden' => 'Wooden',
+            'concrete' => 'Concrete',
+        ],
+        'windows' => [
+            'aluminium' => 'Aluminium',
+            'upvc' => 'uPVC',
+            'wooden' => 'Wooden',
+            'steel' => 'Steel',
+        ],
+        'kitchen_type' => [
+            'open' => 'Open',
+            'closed' => 'Closed',
+            'modular' => 'Modular',
+        ],
+        'soil_type' => [
+            'loam' => 'Loam',
+            'clay' => 'Clay',
+            'sandy' => 'Sandy',
+            'silt' => 'Silt',
+            'mixed' => 'Mixed',
+        ],
+        'quality' => [
+            'excellent' => 'Excellent',
+            'good' => 'Good',
+            'average' => 'Average',
+            'poor' => 'Poor',
+        ],
+        'irrigation' => [
+            'canal' => 'Canal',
+            'tube_well' => 'Tube Well',
+            'drip' => 'Drip',
+            'sprinkler' => 'Sprinkler',
+            'rain_fed' => 'Rain-Fed',
+            'none' => 'None',
+        ],
+        'water_source' => [
+            'canal' => 'Canal',
+            'tube_well' => 'Tube Well',
+            'bore' => 'Bore',
+            'river' => 'River',
+            'rain' => 'Rain',
+            'mixed' => 'Mixed',
+        ],
+        'viewing' => [
+            'open_house' => 'Open House',
+            'appointment' => 'By Appointment',
+            'virtual' => 'Virtual Viewing',
+        ],
+    ];
+
+    public static function all(): array
+    {
+        static $all = null;
+
+        return $all ??= array_merge(
+            self::columns(),
+            self::identity(),
+            self::measurements(),
+            self::rooms(),
+            self::interior(),
+            self::building(),
+            self::industrial(),
+            self::utilities(),
+            self::plot(),
+            self::agricultural(),
+            self::legal(),
+            self::financial(),
+            self::listing()
+        );
+    }
+
+    public static function get(string $key): ?array
+    {
+        return self::all()[$key] ?? null;
+    }
+
+    /** Existing re_properties columns, shown in detail sections but edited in Step 1. */
+    protected static function columns(): array
+    {
+        return [
+            'square' => ['label' => 'Area', 'type' => 'column', 'column' => 'square', 'format' => 'area'],
+            'number_bedroom' => ['label' => 'Bedrooms', 'type' => 'column', 'column' => 'number_bedroom', 'format' => 'int'],
+            'number_bathroom' => ['label' => 'Bathrooms', 'type' => 'column', 'column' => 'number_bathroom', 'format' => 'int'],
+            'number_floor' => ['label' => 'Floors', 'type' => 'column', 'column' => 'number_floor', 'format' => 'int'],
+            'built_in' => ['label' => 'Construction Year', 'type' => 'column', 'column' => 'built_in', 'format' => 'text'],
+            'industry_type' => ['label' => 'Industry Type', 'type' => 'column', 'column' => 'industry_type', 'format' => 'text'],
+        ];
+    }
+
+    protected static function identity(): array
+    {
+        return [
+            'property_name' => ['label' => 'Property Name', 'type' => 'text', 'max' => 150],
+            'building_name' => ['label' => 'Building Name', 'type' => 'text', 'max' => 150],
+            'factory_name' => ['label' => 'Factory Name', 'type' => 'text', 'max' => 150],
+            'society_name' => ['label' => 'Society Name', 'type' => 'text', 'max' => 150],
+            'construction_status' => ['label' => 'Property Status', 'type' => 'select', 'options' => 'construction_status'],
+            'building_type' => ['label' => 'Building Type', 'type' => 'select', 'options' => 'building_type'],
+            'factory_type' => ['label' => 'Factory Type', 'type' => 'select', 'options' => 'factory_type'],
+            'industrial_property_type' => ['label' => 'Industrial Property Type', 'type' => 'select', 'options' => 'industrial_property_type'],
+            'office_type' => ['label' => 'Office Type', 'type' => 'select', 'options' => 'office_type'],
+            'shop_type' => ['label' => 'Shop Type', 'type' => 'select', 'options' => 'shop_type'],
+            'flat_type' => ['label' => 'Flat Type', 'type' => 'select', 'options' => 'flat_type'],
+            'house_type' => ['label' => 'House Type', 'type' => 'select', 'options' => 'house_type'],
+            'plot_type' => ['label' => 'Plot Type', 'type' => 'select', 'options' => 'commercial_plot_type'],
+            'agri_land_type' => ['label' => 'Land Type', 'type' => 'select', 'options' => 'agri_land_type'],
+            'shop_number' => ['label' => 'Shop Number', 'type' => 'text', 'max' => 40],
+            'flat_number' => ['label' => 'Flat Number', 'type' => 'text', 'max' => 40],
+            'plot_number' => ['label' => 'Plot Number', 'type' => 'text', 'max' => 40],
+            'block_number' => ['label' => 'Block Number', 'type' => 'text', 'max' => 40],
+            'floor_number' => ['label' => 'Floor Number', 'type' => 'int', 'max' => 300],
+            'total_building_floors' => ['label' => 'Total Building Floors', 'type' => 'int', 'max' => 300],
+            'renovation_year' => ['label' => 'Renovation Year', 'type' => 'year'],
+            'condition' => ['label' => 'Condition', 'type' => 'select', 'options' => 'condition'],
+            'structure_type' => ['label' => 'Building Structure', 'type' => 'select', 'options' => 'structure_type'],
+        ];
+    }
+
+    protected static function measurements(): array
+    {
+        return [
+            'total_land_area' => ['label' => 'Total Land Area', 'type' => 'area'],
+            'covered_area' => ['label' => 'Covered Area', 'type' => 'area'],
+            'land_area' => ['label' => 'Land Area', 'type' => 'area'],
+            'plot_area' => ['label' => 'Total Plot Area', 'type' => 'area'],
+            'production_area' => ['label' => 'Production Area', 'type' => 'area'],
+            'office_area' => ['label' => 'Office Area', 'type' => 'area'],
+            'storage_area' => ['label' => 'Storage Area', 'type' => 'area'],
+            'mezzanine_area' => ['label' => 'Mezzanine Area', 'type' => 'area'],
+            'ceiling_height' => ['label' => 'Ceiling Height', 'type' => 'length'],
+            'front_width' => ['label' => 'Front Width', 'type' => 'length'],
+            'shop_depth' => ['label' => 'Shop Depth', 'type' => 'length'],
+            'plot_length' => ['label' => 'Length', 'type' => 'length'],
+            'plot_width' => ['label' => 'Width', 'type' => 'length'],
+            'road_width' => ['label' => 'Road Width', 'type' => 'length'],
+            'total_acres' => ['label' => 'Total Acres', 'type' => 'decimal', 'suffix' => 'acres', 'max' => 1000000],
+            'plot_shape' => ['label' => 'Plot Shape', 'type' => 'select', 'options' => 'plot_shape'],
+            'floor_load_capacity' => ['label' => 'Floor Load Capacity', 'type' => 'decimal', 'suffix' => 'kg/m²', 'max' => 1000000],
+            'total_units' => ['label' => 'Total Units', 'type' => 'int', 'max' => 100000],
+            'available_units' => ['label' => 'Available Units', 'type' => 'int', 'max' => 100000],
+        ];
+    }
+
+    protected static function rooms(): array
+    {
+        return [
+            'kitchens' => ['label' => 'Kitchens', 'type' => 'int', 'max' => 50],
+            'living_rooms' => ['label' => 'Living Rooms', 'type' => 'int', 'max' => 50],
+            'dining_rooms' => ['label' => 'Dining Rooms', 'type' => 'int', 'max' => 50],
+            'drawing_rooms' => ['label' => 'Drawing Rooms', 'type' => 'int', 'max' => 50],
+            'tv_lounges' => ['label' => 'TV Lounges', 'type' => 'int', 'max' => 50],
+            'store_rooms' => ['label' => 'Store Rooms', 'type' => 'int', 'max' => 50],
+            'servant_quarters' => ['label' => 'Servant Quarters', 'type' => 'int', 'max' => 50],
+            'office_rooms' => ['label' => 'Office Rooms', 'type' => 'int', 'max' => 1000],
+            'staff_rooms' => ['label' => 'Staff Rooms', 'type' => 'int', 'max' => 1000],
+            'cabins' => ['label' => 'Cabins', 'type' => 'int', 'max' => 1000],
+            'rooms' => ['label' => 'Rooms', 'type' => 'int', 'max' => 1000],
+            'meeting_rooms' => ['label' => 'Meeting Rooms', 'type' => 'int', 'max' => 1000],
+            'conference_rooms' => ['label' => 'Conference Rooms', 'type' => 'int', 'max' => 1000],
+            'workstations' => ['label' => 'Workstations', 'type' => 'int', 'max' => 100000],
+            'parking_spaces' => ['label' => 'Parking Spaces', 'type' => 'int', 'max' => 100000],
+            'basement' => ['label' => 'Basement', 'type' => 'bool'],
+            'reception_area' => ['label' => 'Reception Area', 'type' => 'bool'],
+            'waiting_area' => ['label' => 'Waiting Area', 'type' => 'bool'],
+            'lobby' => ['label' => 'Lobby', 'type' => 'bool'],
+            'server_room' => ['label' => 'Server Room', 'type' => 'bool'],
+            'kitchen_pantry' => ['label' => 'Kitchen / Pantry', 'type' => 'bool'],
+            'attached_washrooms' => ['label' => 'Attached Washrooms', 'type' => 'bool'],
+            'laundry_area' => ['label' => 'Laundry Area', 'type' => 'bool'],
+            'balcony' => ['label' => 'Balcony', 'type' => 'bool'],
+            'terrace' => ['label' => 'Terrace', 'type' => 'bool'],
+        ];
+    }
+
+    protected static function interior(): array
+    {
+        return [
+            'furnishing' => ['label' => 'Furnishing Status', 'type' => 'select', 'options' => 'furnishing'],
+            'flooring_type' => ['label' => 'Flooring Type', 'type' => 'select', 'options' => 'flooring'],
+            'ceiling_type' => ['label' => 'Ceiling Type', 'type' => 'select', 'options' => 'ceiling'],
+            'windows_type' => ['label' => 'Windows Type', 'type' => 'select', 'options' => 'windows'],
+            'kitchen_type' => ['label' => 'Kitchen Type', 'type' => 'select', 'options' => 'kitchen_type'],
+            'built_in_wardrobes' => ['label' => 'Built-in Wardrobes', 'type' => 'bool'],
+            'air_conditioning' => ['label' => 'Air Conditioning', 'type' => 'bool'],
+            'heating_system' => ['label' => 'Heating System', 'type' => 'bool'],
+            'lighting_system' => ['label' => 'Lighting System', 'type' => 'bool'],
+            'glass_front' => ['label' => 'Glass Front', 'type' => 'bool'],
+            'shutter' => ['label' => 'Shutter', 'type' => 'bool'],
+            'display_window' => ['label' => 'Display Window', 'type' => 'bool'],
+            'signboard' => ['label' => 'Signboard Availability', 'type' => 'bool'],
+            'front_lawn' => ['label' => 'Front Lawn', 'type' => 'bool'],
+            'back_lawn' => ['label' => 'Back Lawn', 'type' => 'bool'],
+            'garden' => ['label' => 'Garden', 'type' => 'bool'],
+            'garage' => ['label' => 'Garage', 'type' => 'bool'],
+            'car_porch' => ['label' => 'Car Porch', 'type' => 'bool'],
+            'roof_access' => ['label' => 'Roof Access', 'type' => 'bool'],
+            'main_gate' => ['label' => 'Main Gate', 'type' => 'bool'],
+            'servant_entrance' => ['label' => 'Servant Entrance', 'type' => 'bool'],
+            'facing_direction' => ['label' => 'Facing Direction', 'type' => 'select', 'options' => 'facing'],
+        ];
+    }
+
+    protected static function building(): array
+    {
+        return [
+            'lift' => ['label' => 'Lift / Elevator', 'type' => 'bool'],
+            'fire_safety' => ['label' => 'Fire Safety System', 'type' => 'bool'],
+            'cctv' => ['label' => 'CCTV Cameras', 'type' => 'bool'],
+            'security_guards' => ['label' => 'Security Guards', 'type' => 'bool'],
+            'security_system' => ['label' => 'Security System', 'type' => 'bool'],
+            'generator' => ['label' => 'Generator', 'type' => 'bool'],
+            'solar_system' => ['label' => 'Solar System', 'type' => 'bool'],
+            'maintenance_facilities' => ['label' => 'Maintenance Facilities', 'type' => 'bool'],
+            'loading_area' => ['label' => 'Loading / Unloading Area', 'type' => 'bool'],
+            'gym' => ['label' => 'Gym', 'type' => 'bool'],
+            'swimming_pool' => ['label' => 'Swimming Pool', 'type' => 'bool'],
+            'community_hall' => ['label' => 'Community Hall', 'type' => 'bool'],
+            'play_area' => ['label' => "Children's Play Area", 'type' => 'bool'],
+            'main_road_facing' => ['label' => 'Main Road Facing', 'type' => 'bool'],
+            'mall_facing' => ['label' => 'Mall Facing', 'type' => 'bool'],
+        ];
+    }
+
+    protected static function industrial(): array
+    {
+        return [
+            'production_capacity' => ['label' => 'Production Capacity', 'type' => 'text', 'max' => 120],
+            'machinery_available' => ['label' => 'Machinery Available', 'type' => 'bool'],
+            'number_of_machines' => ['label' => 'Number of Machines', 'type' => 'int', 'max' => 100000],
+            'power_load' => ['label' => 'Power Load', 'type' => 'decimal', 'suffix' => 'kW', 'max' => 10000000],
+            'three_phase_electricity' => ['label' => 'Three Phase Electricity', 'type' => 'bool'],
+            'ventilation_system' => ['label' => 'Ventilation System', 'type' => 'bool'],
+            'exhaust_system' => ['label' => 'Exhaust System', 'type' => 'bool'],
+            'crane_hoist' => ['label' => 'Crane / Hoist', 'type' => 'bool'],
+            'loading_docks' => ['label' => 'Loading Docks', 'type' => 'bool'],
+            'truck_access' => ['label' => 'Truck Access', 'type' => 'bool'],
+            'heavy_vehicle_access' => ['label' => 'Heavy Vehicle Access', 'type' => 'bool'],
+            'waste_management' => ['label' => 'Waste Management', 'type' => 'bool'],
+            'drainage_system' => ['label' => 'Drainage System', 'type' => 'bool'],
+            'wastewater_treatment' => ['label' => 'Wastewater Treatment', 'type' => 'bool'],
+            'industrial_safety_system' => ['label' => 'Industrial Safety System', 'type' => 'bool'],
+            'industrial_zone' => ['label' => 'Industrial Zone', 'type' => 'text', 'max' => 150],
+            'industrial_estate' => ['label' => 'Industrial Estate', 'type' => 'text', 'max' => 150],
+            'industrial_category' => ['label' => 'Industrial Category', 'type' => 'text', 'max' => 150],
+            'permitted_industrial_use' => ['label' => 'Permitted Industrial Use', 'type' => 'text', 'max' => 150],
+        ];
+    }
+
+    protected static function utilities(): array
+    {
+        return [
+            'electricity' => ['label' => 'Electricity', 'type' => 'bool'],
+            'gas' => ['label' => 'Gas', 'type' => 'bool'],
+            'water_supply' => ['label' => 'Water Supply', 'type' => 'bool'],
+            'sewerage' => ['label' => 'Sewerage', 'type' => 'bool'],
+            'internet' => ['label' => 'Internet', 'type' => 'bool'],
+        ];
+    }
+
+    protected static function plot(): array
+    {
+        return [
+            'corner_plot' => ['label' => 'Corner Plot', 'type' => 'bool'],
+            'park_facing' => ['label' => 'Park Facing', 'type' => 'bool'],
+            'boundary_wall' => ['label' => 'Boundary Wall', 'type' => 'bool'],
+            'land_type' => ['label' => 'Land Type', 'type' => 'text', 'max' => 120],
+            'land_condition' => ['label' => 'Land Condition', 'type' => 'select', 'options' => 'land_condition'],
+            'commercial_zoning' => ['label' => 'Commercial Zoning', 'type' => 'text', 'max' => 150],
+            'approved_usage' => ['label' => 'Approved Usage', 'type' => 'text', 'max' => 150],
+            'development_status' => ['label' => 'Development Status', 'type' => 'select', 'options' => 'development_status'],
+            'possession_status' => ['label' => 'Possession Status', 'type' => 'select', 'options' => 'possession_status'],
+            'allowed_floors' => ['label' => 'Allowed Floors', 'type' => 'int', 'max' => 300],
+            'covered_area_permission' => ['label' => 'Covered Area Permission', 'type' => 'area'],
+            'construction_restrictions' => ['label' => 'Construction Restrictions', 'type' => 'textarea', 'max' => 1000],
+            'access_road' => ['label' => 'Access Road', 'type' => 'bool'],
+            'fencing' => ['label' => 'Fencing', 'type' => 'bool'],
+        ];
+    }
+
+    protected static function agricultural(): array
+    {
+        return [
+            'soil_type' => ['label' => 'Soil Type', 'type' => 'select', 'options' => 'soil_type'],
+            'soil_quality' => ['label' => 'Soil Quality', 'type' => 'select', 'options' => 'quality'],
+            'land_fertility' => ['label' => 'Land Fertility', 'type' => 'select', 'options' => 'quality'],
+            'current_crop' => ['label' => 'Current Crop Type', 'type' => 'text', 'max' => 120],
+            'crop_production' => ['label' => 'Crop Production', 'type' => 'text', 'max' => 120],
+            'orchard' => ['label' => 'Orchard Available', 'type' => 'bool'],
+            'number_of_trees' => ['label' => 'Number of Trees', 'type' => 'int', 'max' => 10000000],
+            'irrigation_system' => ['label' => 'Irrigation System', 'type' => 'select', 'options' => 'irrigation'],
+            'tube_well' => ['label' => 'Tube Well', 'type' => 'bool'],
+            'canal_water' => ['label' => 'Canal Water', 'type' => 'bool'],
+            'bore_water' => ['label' => 'Bore Water', 'type' => 'bool'],
+            'water_source' => ['label' => 'Water Source', 'type' => 'select', 'options' => 'water_source'],
+            'farmhouse' => ['label' => 'Farmhouse', 'type' => 'bool'],
+            'storage_rooms' => ['label' => 'Storage Rooms', 'type' => 'bool'],
+            'agricultural_equipment' => ['label' => 'Agricultural Equipment', 'type' => 'bool'],
+            'worker_accommodation' => ['label' => 'Worker Accommodation', 'type' => 'bool'],
+        ];
+    }
+
+    protected static function legal(): array
+    {
+        return [
+            'ownership_status' => ['label' => 'Ownership Status', 'type' => 'select', 'options' => 'ownership_status'],
+            'registry_status' => ['label' => 'Registry Status', 'type' => 'select', 'options' => 'approval_status'],
+            'transfer_status' => ['label' => 'Transfer Status', 'type' => 'select', 'options' => 'approval_status'],
+            'noc_status' => ['label' => 'NOC Status', 'type' => 'select', 'options' => 'approval_status'],
+            'approved_map' => ['label' => 'Approved Map', 'type' => 'select', 'options' => 'approval_status'],
+            'building_permission' => ['label' => 'Building Permission', 'type' => 'select', 'options' => 'approval_status'],
+            'society_approval' => ['label' => 'Society Approval', 'type' => 'select', 'options' => 'approval_status'],
+            'approved_building_plan' => ['label' => 'Approved Building Plan', 'type' => 'select', 'options' => 'approval_status'],
+            'society_documentation' => ['label' => 'Society Documentation', 'type' => 'select', 'options' => 'approval_status'],
+            'industrial_zoning' => ['label' => 'Industrial Zoning', 'type' => 'select', 'options' => 'approval_status'],
+            'approved_industrial_use' => ['label' => 'Approved Industrial Use', 'type' => 'select', 'options' => 'approval_status'],
+            'industrial_approval' => ['label' => 'Industrial Approval', 'type' => 'select', 'options' => 'approval_status'],
+            'environmental_approval' => ['label' => 'Environmental Approval', 'type' => 'select', 'options' => 'approval_status'],
+            'land_record' => ['label' => 'Land Record (Fard)', 'type' => 'select', 'options' => 'approval_status'],
+            'mutation_status' => ['label' => 'Mutation (Intiqal) Status', 'type' => 'select', 'options' => 'approval_status'],
+            'agricultural_approval' => ['label' => 'Agricultural Approval', 'type' => 'select', 'options' => 'approval_status'],
+        ];
+    }
+
+    protected static function financial(): array
+    {
+        return [
+            'annual_property_tax' => ['label' => 'Annual Property Tax', 'type' => 'money'],
+            'maintenance_charges' => ['label' => 'Monthly Maintenance Charges', 'type' => 'money'],
+            'rental_income' => ['label' => 'Monthly Rental Income', 'type' => 'money'],
+            'security_deposit' => ['label' => 'Security Deposit', 'type' => 'money'],
+        ];
+    }
+
+    /** "Common details (all categories)" from the ticket that have no column yet. */
+    protected static function listing(): array
+    {
+        return [
+            'highlights' => ['label' => 'Highlights', 'type' => 'textarea', 'max' => 1000],
+            'postal_code' => ['label' => 'Postal Code', 'type' => 'text', 'max' => 20],
+            'available_from' => ['label' => 'Available From', 'type' => 'date'],
+            'video_url' => ['label' => 'Video Link', 'type' => 'url', 'max' => 500],
+            'virtual_tour_url' => ['label' => 'Virtual Tour Link', 'type' => 'url', 'max' => 500],
+            'viewing_options' => ['label' => 'Viewing', 'type' => 'multiselect', 'options' => 'viewing'],
+            'viewing_schedule' => ['label' => 'Viewing Schedule', 'type' => 'text', 'max' => 255],
+        ];
+    }
+}

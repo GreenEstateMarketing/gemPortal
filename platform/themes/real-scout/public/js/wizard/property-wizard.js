@@ -120,10 +120,151 @@
 
     function applyErrors(form, errors) {
         clearErrors(form);
+        var firstError = null;
         Object.keys(errors || {}).forEach(function (field) {
             var messages = errors[field];
-            showError(form, field, Array.isArray(messages) ? messages[0] : messages);
+            // Multi-select item errors come back as details.key.0 - show them on the field itself.
+            var target = form.querySelector('[data-error-for="' + field + '"]') ? field : field.replace(/\.\d+$/, '');
+            showError(form, target, Array.isArray(messages) ? messages[0] : messages);
+            var el = form.querySelector('[data-error-for="' + target + '"]');
+            if (el && !firstError) {
+                firstError = el;
+            }
         });
+
+        // Collapsed Step 2 sections holding an error are opened, and the
+        // first error scrolled into view, so it is never hidden. The first
+        // one closes the rest as usual; further error sections stay open too.
+        var openedErrorSection = false;
+        form.querySelectorAll('[data-wizard-section]').forEach(function (section) {
+            var hasError = Array.prototype.some.call(section.querySelectorAll('[data-error-for]'), function (el) {
+                return el.textContent.trim() !== '';
+            });
+            if (hasError) {
+                setSectionOpen(section, true, openedErrorSection);
+                openedErrorSection = true;
+            }
+        });
+        if (firstError && firstError.closest('[data-wizard-section]')) {
+            firstError.closest('.wizard-field, .wizard-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    }
+
+    // Accordion: opening a section closes its siblings, unless `keepOthers`
+    // (used when several sections hold validation errors at once).
+    function setSectionOpen(section, open, keepOthers) {
+        if (open && !keepOthers && section.parentNode) {
+            Array.prototype.forEach.call(section.parentNode.children, function (sibling) {
+                if (sibling !== section && sibling.hasAttribute && sibling.hasAttribute('data-wizard-section')) {
+                    sibling.classList.remove('wizard-section--open');
+                    var siblingToggle = sibling.querySelector('[data-wizard-section-toggle]');
+                    if (siblingToggle) {
+                        siblingToggle.setAttribute('aria-expanded', 'false');
+                    }
+                }
+            });
+        }
+
+        section.classList.toggle('wizard-section--open', open);
+        var toggle = section.querySelector('[data-wizard-section-toggle]');
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+    }
+
+    // SCRUM-116 - Step 2's collapsible sections (Location, per-type property
+    // details, Nearby Facilities). Each header shows how many fields in its
+    // section are filled, so collapsed sections still tell the user what's in them.
+    function initSections(root) {
+        // The browser's own constraint validation (min=0, type=url...) can't
+        // focus an invalid input inside a collapsed section and silently
+        // blocks the submit - 'invalid' fires before it tries, so opening
+        // the section here lets the native message show on the field.
+        root.querySelectorAll('form').forEach(function (form) {
+            form.addEventListener('invalid', function (event) {
+                var section = event.target.closest('[data-wizard-section]');
+                if (section) {
+                    // Several fields can be invalid at once - keep each one's section open.
+                    setSectionOpen(section, true, true);
+                }
+            }, true);
+        });
+
+        root.querySelectorAll('[data-wizard-section]').forEach(function (section) {
+            var toggle = section.querySelector('[data-wizard-section-toggle]');
+            var counter = section.querySelector('[data-section-count]');
+
+            function refreshCount() {
+                if (!counter) {
+                    return;
+                }
+                var filled = 0;
+                section.querySelectorAll('[data-field^="details."]').forEach(function (el) {
+                    if (el.type === 'checkbox' || el.type === 'radio') {
+                        filled += el.checked ? 1 : 0;
+                    } else if (String(el.value || '').trim() !== '') {
+                        filled += 1;
+                    }
+                });
+                filled += section.querySelectorAll('[data-facility-row]').length;
+                counter.textContent = filled ? filled + ' ' + (counter.getAttribute('data-filled-label') || 'filled') : '';
+            }
+
+            // The header is a role="button" div rather than a <button> so it
+            // keeps working inside the disabled <fieldset> of a locked
+            // (approved) listing, where sections must still expand to be read.
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    setSectionOpen(section, !section.classList.contains('wizard-section--open'));
+                });
+                toggle.addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSectionOpen(section, !section.classList.contains('wizard-section--open'));
+                    }
+                });
+            }
+
+            section.addEventListener('input', refreshCount);
+            section.addEventListener('change', refreshCount);
+            // Facility rows are added/removed by buttons and by the async
+            // nearby-places lookup, not by inputs - watch the row list itself.
+            var facilityRows = section.querySelector('[data-facility-rows]');
+            if (facilityRows && window.MutationObserver) {
+                new MutationObserver(refreshCount).observe(facilityRows, { childList: true });
+            }
+            refreshCount();
+        });
+
+        // Changing the details area unit converts every area value already
+        // typed, so switching units never silently changes the actual size.
+        var unitSelect = root.querySelector('[data-field="details_area_unit"]');
+        if (unitSelect) {
+            var factors = {};
+            var labels = {};
+            try {
+                factors = JSON.parse(unitSelect.getAttribute('data-area-factors') || '{}');
+                labels = JSON.parse(unitSelect.getAttribute('data-unit-labels') || '{}');
+            } catch (e) {
+                factors = {};
+            }
+            unitSelect.addEventListener('change', function () {
+                var from = unitSelect.getAttribute('data-previous-unit') || 'ft2';
+                var to = unitSelect.value;
+                var fromFactor = parseFloat(factors[from]) || 1;
+                var toFactor = parseFloat(factors[to]) || 1;
+
+                root.querySelectorAll('[data-details-area]').forEach(function (input) {
+                    if (input.value !== '' && !isNaN(parseFloat(input.value))) {
+                        input.value = Math.round(parseFloat(input.value) * fromFactor / toFactor * 100) / 100;
+                    }
+                });
+                root.querySelectorAll('[data-details-area-unit-label]').forEach(function (label) {
+                    label.textContent = '(' + (labels[to] || to) + ')';
+                });
+                unitSelect.setAttribute('data-previous-unit', to);
+            });
+        }
     }
 
     function setLoading(button, loading) {
@@ -190,6 +331,17 @@
             }
 
             data[name] = el.value;
+        });
+
+        // SCRUM-116 - "details.<key>" inputs (per-type property details)
+        // are sent as one nested `details` object, matching the server's
+        // details.* validation rules and the error keys it returns.
+        Object.keys(data).forEach(function (key) {
+            if (key.indexOf('details.') === 0) {
+                data.details = data.details || {};
+                data.details[key.slice(8)] = data[key];
+                delete data[key];
+            }
         });
 
         return data;
@@ -1149,7 +1301,7 @@
         var categoryIdInput = document.getElementById('wizard-category-id');
         var categoryNameInput = document.getElementById('wizard-category-name');
         var industryTypeField = form.querySelector('[data-industry-type-field]');
-        var templateInput = document.getElementById('wizard-template-description');
+        var editedInput = document.getElementById('wizard-description-edited');
         var descriptionField = document.getElementById('wizard-description');
         var typeInput = document.getElementById('wizard-type');
 
@@ -1171,10 +1323,23 @@
         // an explicit category pick should regenerate it, never just
         // reopening the step. A brand new draft's empty field is still fair
         // game so it gets its initial auto-filled template.
-        var descriptionUserEdited = isDescriptionEditable && !!descriptionField && descriptionField.value.trim() !== '';
+        // SCRUM-116: the server tracks whether the saved description was
+        // hand-written (data-description-custom); only then is it left alone
+        // on load. Clearing the field hands it back to the template.
+        var descriptionUserEdited = isDescriptionEditable && !!descriptionField && descriptionField.dataset.descriptionCustom === '1';
+        function syncEditedInput() {
+            if (editedInput) {
+                editedInput.value = descriptionUserEdited ? '1' : '0';
+            }
+        }
+        syncEditedInput();
         if (descriptionField && isDescriptionEditable) {
             descriptionField.addEventListener('input', function () {
-                descriptionUserEdited = true;
+                descriptionUserEdited = descriptionField.value.trim() !== '';
+                syncEditedInput();
+                if (!descriptionUserEdited) {
+                    refreshDescriptionPreview();
+                }
             });
         }
 
@@ -1216,24 +1381,25 @@
         }
 
         // "Industry Type" only applies to the Commercial > Industrial
-        // sub-category - matched by name (not a hardcoded id) so it keeps
-        // working regardless of how categories are seeded/ordered. Merely
+        // category - matched by its stable code (SCRUM-116), not its name
+        // or id. Merely
         // hidden, not cleared, when switched away - same "don't destroy
         // what the user already typed" rule as initRentOnlyFields below.
-        function syncIndustryTypeField(name) {
+        function syncIndustryTypeField(id) {
             if (!industryTypeField) {
                 return;
             }
-            var isIndustrial = String(name || '').toLowerCase() === 'industrial';
+            var category = findById(id);
+            var isIndustrial = !!category && category.code === 'INDUSTRIAL';
             industryTypeField.style.display = isIndustrial ? '' : 'none';
         }
 
         function setActiveCategory(id, name, triggerFetch) {
             categoryIdInput.value = id || '';
             categoryNameInput.value = name || '';
-            syncIndustryTypeField(name);
+            syncIndustryTypeField(id);
             if (triggerFetch) {
-                fetchTemplate(id);
+                refreshDescriptionPreview({ force: true });
             }
         }
 
@@ -1351,88 +1517,68 @@
             setActiveCategory(btn.getAttribute('data-subcategory-option'), selected ? selected.name : '', true);
         });
 
-        function fetchTemplate(categoryId) {
-            if (!categoryId || !templateInput) {
-                return;
-            }
+        // SCRUM-116: the description is rendered on the server from the
+        // category's description template (named placeholders such as
+        // {bedrooms}, {area}; see DescriptionTemplate.php). This asks the
+        // server for a live preview of the current, unsaved Step 1 values;
+        // saving Step 1 / Step 2 regenerates it with the same code.
+        var previewUrl = descriptionField ? descriptionField.getAttribute('data-preview-url') : null;
+        var previewTimer = null;
+        var previewSeq = 0;
 
-            fetch('/api/v1/get_template?category_id=' + encodeURIComponent(categoryId), {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            }).then(function (r) {
-                return r.json();
-            }).then(function (json) {
-                if (json.status && json.html && json.html.detail) {
-                    templateInput.value = json.html.detail;
-                    applyTemplatePlaceholders({ force: true });
-                } else if (descriptionField) {
-                    templateInput.value = '';
-                    descriptionField.value = '';
-                }
-            }).catch(function () {
-                // Leave whatever description text is already there.
-            });
-        }
-
-        function applyTemplatePlaceholders(opts) {
+        function refreshDescriptionPreview(opts) {
             opts = opts || {};
-            if (!templateInput || !templateInput.value || !descriptionField) {
+            if (!previewUrl || !descriptionField) {
                 return;
             }
-
-            // Once the user has typed a manual edit, only an explicit
-            // category/sub-category selection (force: true) is allowed to
-            // regenerate and overwrite it - incidental field changes below
-            // leave their edit alone.
+            // A hand-written description survives incidental field changes;
+            // only an explicit category pick (force) regenerates it.
             if (isDescriptionEditable && descriptionUserEdited && !opts.force) {
                 return;
             }
 
-            var map = {
-                '$a': document.getElementById('wizard-number-bedroom'),
-                '$b': document.getElementById('wizard-number-bathroom'),
-                '$c': document.getElementById('wizard-square'),
-                '$d': document.getElementById('wizard-type'),
-                '$e': document.getElementById('wizard-area-units'),
-                '$f': categoryNameInput,
-                '$g': document.getElementById('wizard-number-floor')
-            };
+            clearTimeout(previewTimer);
+            previewTimer = setTimeout(function () {
+                var seq = ++previewSeq;
+                var payload = collectFormData(form);
+                delete payload.description;
 
-            var text = templateInput.value;
-            Object.keys(map).forEach(function (placeholder) {
-                var el = map[placeholder];
-                var value = el ? el.value : '';
-                if (value) {
-                    text = text.split(placeholder).join(value);
-                }
-            });
-
-            descriptionField.value = text;
-            if (opts.force) {
-                descriptionUserEdited = false;
-            }
+                postJson(previewUrl, payload).then(function (result) {
+                    // Ignore stale responses and edits made while waiting.
+                    if (seq !== previewSeq || !result.ok || (descriptionUserEdited && !opts.force)) {
+                        return;
+                    }
+                    descriptionField.value = (result.json && result.json.description) || '';
+                    if (opts.force) {
+                        descriptionUserEdited = false;
+                        syncEditedInput();
+                    }
+                }).catch(function () {
+                    // Leave whatever description text is already there.
+                });
+            }, opts.force ? 0 : 400);
         }
 
-        ['wizard-number-bedroom', 'wizard-number-bathroom', 'wizard-square', 'wizard-type', 'wizard-area-units', 'wizard-number-floor'].forEach(function (id) {
+        // Any Step 1 value can appear in a template ({title}, {price},
+        // {bedrooms}...), so any change refreshes the preview.
+        form.addEventListener('change', function (event) {
+            var field = event.target.getAttribute && event.target.getAttribute('data-field');
+            if (field && field !== 'description') {
+                refreshDescriptionPreview();
+            }
+        });
+        ['wizard-type'].forEach(function (id) {
             var el = document.getElementById(id);
             if (el) {
-                el.addEventListener('change', applyTemplatePlaceholders);
+                el.addEventListener('change', function () {
+                    refreshDescriptionPreview();
+                });
             }
         });
 
-        // The sub-category row and hidden category fields are already
-        // correctly rendered server-side on load (including the "first
-        // category/sub-category" default for a brand new draft), so there's
-        // nothing to pre-fill here beyond re-running the description
-        // substitution below.
-
-        // When not editable (the default), the description field is
-        // entirely generated from the template + the fields above, so
-        // re-apply the substitution on load too (values may have changed
-        // since it was last saved). When editable, this still re-applies on
-        // a fresh page load since descriptionUserEdited starts false.
-        if (templateInput && templateInput.value) {
-            applyTemplatePlaceholders();
-        }
+        // Show the current generated text on load (values or the template
+        // may have changed since it was saved) unless it was hand-written.
+        refreshDescriptionPreview();
     }
 
     // "Price Unit" (e.g. /month) only makes sense for rentals.
@@ -1747,6 +1893,7 @@
 
         initFacilityRepeater(root);
         initAreaUnitSync(root);
+        initSections(root);
 
         var uploadUrl = root.getAttribute('data-upload-url');
         initUploader(root, { name: 'images', kind: 'image', uploadUrl: uploadUrl, min: 1, max: 20 });

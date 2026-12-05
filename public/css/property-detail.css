@@ -1116,3 +1116,21 @@
         grid-template-columns: 1fr 1fr;
     }
 }
+
+/* ---- SCRUM-116 per-type property details (partials/property-details-sections) ---- */
+.property-detail__details-section {
+    margin-top: 28px;
+}
+
+.property-detail__details-section .property-detail__summary-grid + .property-detail__features-grid {
+    margin-top: 16px;
+}
+
+.property-detail__summary-item--wide {
+    grid-column: 1 / -1;
+}
+
+.property-detail__summary-item--wide p {
+    font-weight: 500;
+    white-space: pre-line;
+}

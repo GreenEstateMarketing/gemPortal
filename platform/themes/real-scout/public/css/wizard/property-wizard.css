@@ -2035,3 +2035,127 @@ html {
     font-size: 11px;
     font-weight: 700;
 }
+
+/* ------------------------------------------------------------------
+   SCRUM-116 - Step 2 collapsible sections (Location, per-type property
+   details, Nearby Facilities). First section open by default.
+------------------------------------------------------------------- */
+.wizard-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wizard-section {
+    border: 1px solid var(--pw-border);
+    border-radius: 14px;
+    background: var(--pw-white);
+    overflow: hidden;
+}
+
+.wizard-section__header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--pw-font-body);
+    color: var(--pw-navy);
+}
+
+.wizard-section__header:hover {
+    background: var(--pw-bg);
+}
+
+.wizard-section__header:focus-visible {
+    outline: 2px solid var(--pw-gold);
+    outline-offset: -2px;
+}
+
+.wizard-section__title {
+    font-size: 15px;
+    font-weight: 600;
+    flex: 1;
+}
+
+.wizard-section__title i {
+    color: var(--pw-gold);
+    margin-right: 6px;
+}
+
+.wizard-section__count {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--pw-text-muted);
+}
+
+.wizard-section__count:not(:empty) {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--pw-bg);
+}
+
+.wizard-section__chevron {
+    font-size: 12px;
+    color: var(--pw-text-muted);
+    transition: transform .2s ease;
+}
+
+.wizard-section--open .wizard-section__chevron {
+    transform: rotate(180deg);
+}
+
+.wizard-section__body {
+    display: none;
+    padding: 4px 20px 20px;
+}
+
+.wizard-section--open > .wizard-section__body {
+    display: block;
+}
+
+.wizard-section--open > .wizard-section__header {
+    border-bottom: 1px solid var(--pw-border);
+    margin-bottom: 16px;
+}
+
+.wizard-details-unit {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--pw-text-muted);
+}
+
+.wizard-details-unit .wizard-select {
+    width: auto;
+    min-width: 110px;
+}
+
+@media (max-width: 640px) {
+    .wizard-section__header {
+        padding: 14px 16px;
+    }
+
+    .wizard-section__body {
+        padding: 4px 16px 16px;
+    }
+
+    .wizard-details-unit {
+        justify-content: flex-start;
+    }
+}
+
+.wizard-notice--warning {
+    font-size: 13px;
+    color: #8a5a00;
+    background: #fff6e0;
+    border: 1px solid #f3d9a4;
+    border-radius: 10px;
+    padding: 10px 14px;
+}
