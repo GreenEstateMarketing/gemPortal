@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Support\DbTranslation\DbTranslator;
+use App\Support\DbTranslation\Drivers\ProviderUnavailableException;
 use App\Support\DbTranslation\Drivers\TranslatorDriver;
 use App\Support\DbTranslation\TextSegments;
 use Illuminate\Console\Command;
@@ -94,6 +95,9 @@ class TranslationsProcess extends Command
         $translated = []; // rowId => [unitIndex => text]
         $failedRows = [];
         $sent = 0;
+        // Keeps each run (one a minute) under the provider's per-minute
+        // throttle; whatever doesn't fit is picked up by the next run.
+        $perRun = (int) config('db-translation.max_chars_per_run', 30000);
 
         foreach ($groups as $groupKey => $items) {
             [$locale, $html] = explode('|', $groupKey);
@@ -113,8 +117,19 @@ class TranslationsProcess extends Command
                     break 2;
                 }
 
+                if ($sent > 0 && $sent + $chars > $perRun) {
+                    break 2; // per-minute limit: the rest goes in the next run
+                }
+
                 try {
                     $result = $driver->translate(array_column($batch, 2), $source, $locale, (bool) $html);
+                } catch (ProviderUnavailableException $exception) {
+                    // Key, rate-limit or outage problem, not the text's fault:
+                    // leave everything pending without using up attempts.
+                    report($exception);
+                    $this->error($exception->getMessage());
+
+                    break 2;
                 } catch (Throwable $exception) {
                     report($exception);
                     $this->error($exception->getMessage());

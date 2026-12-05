@@ -35,12 +35,22 @@ class AzureDriver implements TranslatorDriver
             'textType' => $html ? 'html' : 'plain',
         ]);
 
-        $response = Http::timeout(60)
-            ->withHeaders($headers)
-            ->post(self::ENDPOINT . '?' . $query, array_map(fn ($text) => ['Text' => $text], array_values($texts)));
+        try {
+            $response = Http::timeout(60)
+                ->withHeaders($headers)
+                ->post(self::ENDPOINT . '?' . $query, array_map(fn ($text) => ['Text' => $text], array_values($texts)));
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            throw new ProviderUnavailableException('Azure Translator unreachable: ' . $exception->getMessage(), 0, $exception);
+        }
 
         if (!$response->successful()) {
-            throw new RuntimeException('Azure Translator HTTP ' . $response->status() . ': ' . mb_substr($response->body(), 0, 500));
+            $message = 'Azure Translator HTTP ' . $response->status() . ': ' . mb_substr($response->body(), 0, 500);
+
+            if (ProviderUnavailableException::isUnavailableStatus($response->status())) {
+                throw new ProviderUnavailableException($message);
+            }
+
+            throw new RuntimeException($message);
         }
 
         $results = $response->json();
@@ -76,6 +86,8 @@ class AzureDriver implements TranslatorDriver
 
     public function maxChars(): int
     {
-        return 45000; // documented limit is 50,000 per request
+        // Documented limit is 50,000 per request, but the free F0 tier is
+        // throttled to ~33,300 characters per minute (2M/hour spread evenly).
+        return 25000;
     }
 }

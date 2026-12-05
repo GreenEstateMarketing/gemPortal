@@ -29,6 +29,11 @@ return [
     // Rows picked up per translations:process run.
     'batch_rows' => 200,
 
+    // Max characters sent per run. The processor runs once a minute and the
+    // Azure free tier is throttled to ~33,300 characters a minute, so a big
+    // backlog is spread over several minutes instead of being rejected.
+    'max_chars_per_run' => 30000,
+
     // A row is marked "failed" after this many failed provider calls; failed
     // rows are reset and retried once a day.
     'max_attempts' => 5,

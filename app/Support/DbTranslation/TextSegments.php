@@ -138,6 +138,13 @@ class TextSegments
             return false;
         }
 
+        // Already Urdu (or other Arabic-script text), e.g. a name that was
+        // translated through a lang file before reaching db_trans(): there's
+        // nothing to translate, and sending it would only waste characters.
+        if (preg_match('/\p{Arabic}/u', $trimmed)) {
+            return false;
+        }
+
         return static::hasLatinLetter($trimmed);
     }
 

@@ -22,17 +22,27 @@ class GoogleDriver implements TranslatorDriver
     {
         $keys = array_keys($texts);
 
-        $response = Http::timeout(60)
-            ->asJson()
-            ->post(self::ENDPOINT . '?key=' . urlencode((string) $this->key), [
-                'q' => array_values($texts),
-                'source' => $from,
-                'target' => $to,
-                'format' => $html ? 'html' : 'text',
-            ]);
+        try {
+            $response = Http::timeout(60)
+                ->asJson()
+                ->post(self::ENDPOINT . '?key=' . urlencode((string) $this->key), [
+                    'q' => array_values($texts),
+                    'source' => $from,
+                    'target' => $to,
+                    'format' => $html ? 'html' : 'text',
+                ]);
+        } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            throw new ProviderUnavailableException('Google Translate unreachable: ' . $exception->getMessage(), 0, $exception);
+        }
 
         if (!$response->successful()) {
-            throw new RuntimeException('Google Translate HTTP ' . $response->status() . ': ' . mb_substr($response->body(), 0, 500));
+            $message = 'Google Translate HTTP ' . $response->status() . ': ' . mb_substr($response->body(), 0, 500);
+
+            if (ProviderUnavailableException::isUnavailableStatus($response->status())) {
+                throw new ProviderUnavailableException($message);
+            }
+
+            throw new RuntimeException($message);
         }
 
         $results = $response->json('data.translations');
