@@ -1134,3 +1134,32 @@
     font-weight: 500;
     white-space: pre-line;
 }
+
+/* Detail labels often wrap on phones ("Total Building Area") - keep the
+   lines tight and the two columns equal width. */
+.property-detail__details-section .property-detail__summary-item b {
+    line-height: 1.35;
+}
+
+.property-detail__details-section .property-detail__summary-item p {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+    .property-detail__details-section .property-detail__summary-grid,
+    .property-detail__details-section .property-detail__features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .property-detail__details-section .property-detail__summary-item {
+        padding: 12px;
+    }
+
+    .property-detail__details-section .property-detail__feature {
+        padding: 10px 12px;
+        align-items: flex-start;
+        line-height: 1.35;
+    }
+}
