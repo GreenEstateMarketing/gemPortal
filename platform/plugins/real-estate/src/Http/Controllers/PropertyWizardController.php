@@ -30,6 +30,7 @@ use Botble\RealEstate\Services\PropertyImageValidationService;
 use Botble\RealEstate\Supports\FeatureFlag;
 use Botble\RealEstate\Services\PropertySubmissionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Routing\Controller;
 use SeoHelper;
 use Theme;
@@ -105,6 +106,10 @@ class PropertyWizardController extends Controller
             );
         }
 
+        // A brand new listing isn't saved until its first "Save & Continue"
+        // (see resolveForShow()), so until then only Step 1 exists.
+        $isNew = ! $property->exists;
+
         $furthestReachable = $property->isSubmitted() ? 4 : min(4, ((int) $property->wizard_step) + 1);
 
         $activeStep = (int) $request->query('step', $this->defaultStepFor($property));
@@ -114,7 +119,9 @@ class PropertyWizardController extends Controller
             $property = $this->service->markReviewReached($property);
         }
 
-        $showBaseUrl = route($this->routeName($role, 'show'), ['property' => $property->id]);
+        $showBaseUrl = $isNew
+            ? route($this->routeName($role, 'show'))
+            : route($this->routeName($role, 'show'), ['property' => $property->id]);
 
         $data = [
             'role' => $role,
@@ -126,27 +133,34 @@ class PropertyWizardController extends Controller
             'isLocked' => $this->isEditingLocked($property, $role),
             'descriptionEditable' => FeatureFlag::enabled(FeatureFlag::WIZARD_DESCRIPTION_EDITABLE),
             'showBaseUrl' => $showBaseUrl,
-            'stepUrls' => [
+            'stepUrls' => $isNew ? [
+                // Posting Step 1 here is what creates the record.
+                'basics' => route($this->routeName($role, 'basics.create')),
+                'location' => null,
+                'media' => null,
+                'finalize' => null,
+                'description_preview' => route($this->routeName($role, 'description-preview.create')),
+            ] : [
                 'basics' => route($this->routeName($role, 'basics'), ['property' => $property->id]),
                 'location' => route($this->routeName($role, 'location'), ['property' => $property->id]),
                 'media' => route($this->routeName($role, 'media'), ['property' => $property->id]),
                 'finalize' => route($this->routeName($role, 'finalize'), ['property' => $property->id]),
                 'description_preview' => route($this->routeName($role, 'description-preview'), ['property' => $property->id]),
             ],
-            'chooseAgentUrl' => $property->isSubmitted()
+            'chooseAgentUrl' => ! $isNew && $property->isSubmitted()
                 ? route($this->routeName($role, 'choose-agent'), ['property' => $property->id])
                 : null,
-            'adVerificationUrl' => $this->hasAssignedAgent($property)
+            'adVerificationUrl' => ! $isNew && $this->hasAssignedAgent($property)
                 ? route($this->routeName($role, 'ad-verification'), ['property' => $property->id])
                 : null,
-            'signContractUrl' => $this->isFullyVerified($property)
+            'signContractUrl' => ! $isNew && $this->isFullyVerified($property)
                 ? route($this->routeName($role, 'sign-contract'), ['property' => $property->id])
                 : null,
-            'listingPaymentUrl' => $this->isContractFullySigned($property)
+            'listingPaymentUrl' => ! $isNew && $this->isContractFullySigned($property)
                 ? route($this->routeName($role, 'listing-payment'), ['property' => $property->id])
                 : null,
             'payerRole' => $this->payerRoleFor($property),
-            'adListingUrl' => $this->isPaymentComplete($property)
+            'adListingUrl' => ! $isNew && $this->isPaymentComplete($property)
                 ? route($this->routeName($role, 'ad-listing'), ['property' => $property->id])
                 : null,
             'uploadUrl' => $this->uploadUrlFor($role),
@@ -292,19 +306,35 @@ class PropertyWizardController extends Controller
         }
     }
 
-    public function saveBasics(PropertyWizardBasicsStepRequest $request, Property $property)
+    public function saveBasics(PropertyWizardBasicsStepRequest $request, ?Property $property = null)
     {
         $role = $this->currentRole($request);
-        $this->authorizeAccess($role, $property);
 
-        abort_if($this->isEditingLocked($property, $role), 403);
+        if ($property) {
+            $this->authorizeAccess($role, $property);
+
+            abort_if($this->isEditingLocked($property, $role), 403);
+        } elseif ($role === 'admin') {
+            abort_unless(auth()->user() && auth()->user()->hasPermission('property.create'), 403);
+        }
 
         // Whether this property already has a slugs row - checked before
         // saving name changes below, since CreatedContentEvent vs
         // UpdatedContentEvent must reflect the state *before* this save.
-        $hadSlug = (bool) $property->slugable;
+        $hadSlug = $property && $property->slugable;
 
-        $property = $this->service->saveBasics($property, $request->validated());
+        // No property yet = the first "Save & Continue" of a new listing:
+        // the record is only created now (validation has already passed),
+        // in one transaction with the Step 1 data.
+        $property = DB::transaction(function () use ($property, $role, $request) {
+            $property = $property ?: $this->service->startDraft($this->contextFor($role));
+
+            return $this->service->saveBasics($property, $request->validated());
+        });
+
+        if ($role === 'guest') {
+            session(['wizard_draft_id' => $property->id]);
+        }
 
         // The wizard bypasses the old admin CRUD controller entirely, which
         // is what used to fire these - without it, a property never gets a
@@ -332,14 +362,20 @@ class PropertyWizardController extends Controller
      * user has entered so far (nothing is saved). Rendered by the same
      * server-side DescriptionTemplate code that fills it on save.
      */
-    public function previewDescription(Request $request, Property $property)
+    public function previewDescription(Request $request, ?Property $property = null)
     {
         $role = $this->currentRole($request);
-        $this->authorizeAccess($role, $property);
 
-        $draft = $property->replicate();
-        $draft->id = $property->id;
-        $draft->setRelations([]);
+        if ($property) {
+            $this->authorizeAccess($role, $property);
+
+            $draft = $property->replicate();
+            $draft->id = $property->id;
+            $draft->setRelations([]);
+        } else {
+            // New listing, not saved yet.
+            $draft = $this->service->newDraft($this->contextFor($role));
+        }
 
         $this->service->fillBasics($draft, $request->only([
             'name', 'type', 'category_id', 'industry_type', 'project_id', 'price', 'currency_id',
@@ -1551,10 +1587,8 @@ class PropertyWizardController extends Controller
                 return $existing;
             }
 
-            $property = $this->service->startDraft($this->contextFor($role));
-            session(['wizard_draft_id' => $property->id]);
-
-            return $property;
+            // Not saved until the first "Save & Continue" (saveBasics()).
+            return $this->service->newDraft($this->contextFor($role));
         }
 
         if (in_array($role, ['member', 'agent'], true)) {
@@ -1569,7 +1603,8 @@ class PropertyWizardController extends Controller
             }
         }
 
-        return $this->service->startDraft($this->contextFor($role));
+        // Not saved until the first "Save & Continue" (saveBasics()).
+        return $this->service->newDraft($this->contextFor($role));
     }
 
     protected function contextFor(string $role): array

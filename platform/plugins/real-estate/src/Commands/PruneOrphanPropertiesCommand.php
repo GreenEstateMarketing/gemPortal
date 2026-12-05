@@ -7,10 +7,10 @@ use Botble\RealEstate\Models\Property;
 use Illuminate\Console\Command;
 
 /**
- * The "Add Property" wizard creates a Property draft row the moment anyone
- * opens the page (PropertySubmissionService::startDraft()), before they've
- * filled in or submitted anything. Every visitor who bounces off that page
- * without finishing leaves one of these behind, and unlike a real listing
+ * The "Add Property" wizard creates a Property draft row on the first
+ * "Save & Continue" of Step 1 (PropertySubmissionService::startDraft()).
+ * A guest who saves Step 1 and then leaves without signing in or finishing
+ * leaves one of these behind, and unlike a real listing
  * it never has a member or agent attached until someone actually completes
  * the flow - so "draft, no member, no agent" is an unambiguous signal for
  * "abandoned session", not a real listing anyone still cares about.

@@ -15,15 +15,25 @@ use Illuminate\Support\Arr;
 class PropertySubmissionService
 {
     /**
-     * Create the first draft row for a brand new "Submit Ad" journey.
-     *
-     * This early INSERT is what makes per-step persistence, resuming later,
-     * and features()/facilities() syncing possible - those need a real
-     * property id, and a user can otherwise abandon the wizard after any step.
+     * Create the draft row for a brand new "Submit Ad" journey. Called on
+     * the first "Save & Continue" of Step 1 (not when the wizard is merely
+     * opened), so abandoned visits never leave empty rows behind.
      */
     public function startDraft(array $context): Property
     {
-        return Property::create([
+        $property = $this->newDraft($context);
+        $property->save();
+
+        return $property;
+    }
+
+    /**
+     * An unsaved draft with the same defaults, used to render Step 1 (and
+     * its description preview) before the record exists.
+     */
+    public function newDraft(array $context): Property
+    {
+        return new Property([
             'name' => 'Untitled draft',
             'type' => 'sale',
             'status' => 'selling',
@@ -40,9 +50,6 @@ class PropertySubmissionService
         ]);
     }
 
-    /**
-     * Save the "Basics & Price" step (sub-step 1).
-     */
     /**
      * Apply the Step 1 ("Basics & Price") fields to a property without saving
      * it - shared by saveBasics() and the live description preview.
