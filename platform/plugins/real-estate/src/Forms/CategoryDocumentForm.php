@@ -36,7 +36,8 @@ class CategoryDocumentForm extends FormAbstract
         Assets::addScripts(['input-mask']);
 
         $documents = $this->documentRepo->pluck('documents.name', 'documents.id');
-        $categories = Category::where('parent_id', '!=', '0')->pluck('re_categories.name', 're_categories.id')->toArray();
+        // Only the fixed property types (SCRUM-116) - not retired categories.
+        $categories = CategoryDocument::categoryChoices();
 
         $this
             ->setupModel(new CategoryDocument())
@@ -53,7 +54,7 @@ class CategoryDocumentForm extends FormAbstract
                 ],
                 'choices' => $documents,
             ])->add('category_id', 'customSelect', [
-                'label' => 'Category',
+                'label' => 'Property type',
                 'label_attr' => ['class' => 'control-label'],
                 'wrapper' => [
                     'class' => 'form-group col-md-6',

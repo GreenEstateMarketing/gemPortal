@@ -34,12 +34,8 @@ class CategoryDocumentTable extends TableAbstract
         $data = $this->table
             ->eloquent($this->query())
             ->editColumn('category_id', function ($item) {
-                if ($item->category) {
-                    return $item->category->name;
-                }
-
-                return '';
-
+                return \Botble\RealEstate\Models\CategoryDocument::categoryChoices()[$item->category_id]
+                    ?? optional($item->category)->name;
             })
             ->editColumn('document_id', function ($item) {
                 return $item->document->name;
