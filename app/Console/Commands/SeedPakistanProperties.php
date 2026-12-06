@@ -26,12 +26,16 @@ use SlugHelper;
  *   php artisan properties:seed-pakistan            (1000 listings)
  *   php artisan properties:seed-pakistan --count=200
  *   php artisan properties:seed-pakistan --remove   (deletes the recorded listings)
+ *
+ * Refuses to run when APP_ENV is production unless --force is given (and
+ * then still asks for confirmation) - for dev servers configured as production.
  */
 class SeedPakistanProperties extends Command
 {
     protected $signature = 'properties:seed-pakistan
         {--count=1000 : Number of listings to create}
-        {--remove : Delete the listings created by earlier runs instead}';
+        {--remove : Delete the listings created by earlier runs instead}
+        {--force : Allow running when APP_ENV is production (e.g. a dev server configured as production)}';
 
     protected $description = 'Create realistic property listings across Pakistani cities (local data)';
 
@@ -45,9 +49,14 @@ class SeedPakistanProperties extends Command
 
     public function handle(): int
     {
-        if (app()->environment('production')) {
-            $this->error('Refusing to run in production.');
+        if (app()->environment('production') && ! $this->option('force')) {
+            $this->error('APP_ENV is production - refusing to run. If this is a dev/staging server, re-run with --force.');
 
+            return self::FAILURE;
+        }
+
+        if (app()->environment('production')
+            && ! $this->confirm('APP_ENV is production on ' . config('app.url') . '. Continue?', false)) {
             return self::FAILURE;
         }
 
