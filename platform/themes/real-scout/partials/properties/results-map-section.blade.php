@@ -1,0 +1,40 @@
+{{--
+    /properties results: scrolling list of matching properties on the left,
+    clustered map on the right (Green Properties redesign, phase 3).
+
+    Both are filled client-side by js/new-home-page/properties-map.js from
+    the same public.ajax.properties ("mapsearch") response. The divider
+    between them can be dragged (or moved with the arrow keys) to widen
+    the list; the chosen width is remembered per browser.
+--}}
+<section class="properties-split" id="properties-split">
+    <div class="properties-split__list" id="properties-split-list">
+        <div id="properties-search-results" class="properties-split__results" aria-live="polite">
+            <p class="properties-split__empty">{{ __('Loading properties...') }}</p>
+        </div>
+
+        {{-- Shown only when a search comes back empty: the same search
+             progressively broadened (area, then city removed) by
+             FlexHomeController::ajaxGetProperties. --}}
+        <div id="properties-search-suggestions" class="properties-split__suggestions" style="display:none">
+            <h3 class="properties-split__suggestions-heading">{{ __('You might also be interested in') }}</h3>
+            <p class="properties-highlights__suggestions-text properties-split__suggestions-text"></p>
+            <div class="properties-highlights__grid properties-split__results"></div>
+        </div>
+    </div>
+
+    <div class="properties-split__resizer" id="properties-split-resizer" role="separator"
+        aria-orientation="vertical" aria-controls="properties-split-list" tabindex="0"
+        aria-label="{{ __('Resize results list') }}">
+        <span class="properties-split__grip" aria-hidden="true"></span>
+    </div>
+
+    <div class="properties-split__map">
+        <div id="properties-map-canvas" class="properties-map-canvas"
+            data-ajax-url="{{ route('public.ajax.properties') }}"
+            data-login-url="{{ url('/member-login') }}"
+            data-visitor-lat="{{ session('visitor_location.lat') }}"
+            data-visitor-lng="{{ session('visitor_location.lng') }}"
+            data-visitor-source="{{ session('visitor_location.source') }}"></div>
+    </div>
+</section>

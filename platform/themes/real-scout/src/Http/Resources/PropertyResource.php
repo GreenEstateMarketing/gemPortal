@@ -49,6 +49,9 @@ class PropertyResource extends JsonResource
             'location'        => $this->city
                 ? $this->city->name . ($this->city->state ? ', ' . $this->city->state->name : '')
                 : null,
+            // Street address as entered on the listing (the "location" key
+            // above is the city/state line).
+            'address'         => $this->location,
             'number_bedroom'  => $this->number_bedroom,
             'number_bathroom' => $this->number_bathroom,
             'square'          => $this->square,

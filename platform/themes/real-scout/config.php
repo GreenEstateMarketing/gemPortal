@@ -154,6 +154,10 @@ return [
             if (Route::current() && Route::current()->getName() === 'public.properties') {
                 $theme->asset()->add('leaflet-css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', [], []);
                 $theme->asset()->container('footer')->add('leaflet-js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', [], []);
+                // Pin clustering: nearby properties merge into one count pin
+                // when zoomed out and split back apart when zoomed in.
+                $theme->asset()->add('markercluster-css', 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css', [], []);
+                $theme->asset()->container('footer')->add('markercluster-js', 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js', ['leaflet-js'], []);
                 // header.css: shared .home-page-new/:root bits the properties-*.css
                 // files still lean on (normally only linked from the home hero).
                 $theme->asset()->usePath()->add('home-page-header-css', 'css/home-page-new/header.css', [], [], $version);
@@ -161,7 +165,7 @@ return [
                 $theme->asset()->usePath()->add('properties-map-css', 'css/home-page-new/properties-map.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-highlights-css', 'css/home-page-new/properties-highlights.css', [], [], $version);
                 $theme->asset()->add('properties-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], []);
-                $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js'], [], $version);
+                $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js', 'markercluster-js'], [], $version);
             }
 
             // "How It Works" (Buyer) standalone page - same stable-route-name

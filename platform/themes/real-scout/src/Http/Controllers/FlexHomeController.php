@@ -366,6 +366,7 @@ class FlexHomeController extends PublicController
         $properties = [];
         $links = [];
         $suggestions = null;
+        $favouriteIds = [];
         switch ($request->input('type')) {
             case 'related':
                 $properties = app(PropertyInterface::class)
@@ -433,13 +434,40 @@ class FlexHomeController extends PublicController
                 if ($properties->total() === 0) {
                     $suggestions = $this->buildEmptyResultSuggestions($filters);
                 }
+
+                // Which of these the signed-in member/agent has favourited,
+                // so the /properties list can show filled hearts (one query).
+                $favouriteIds = $this->getFavouriteIdsFor(collect($properties->items())->pluck('id')->all());
                 break;
         }
 
         return $response
-            ->setAdditional(['suggestions' => $suggestions])
+            ->setAdditional(['suggestions' => $suggestions, 'favourite_ids' => $favouriteIds])
             ->setData(PropertyResource::collection($properties))
             ->toApiResponse();
+    }
+
+    /**
+     * Favourite property ids (out of $propertyIds) for the signed-in member,
+     * or agent - same user/user_type pairing as
+     * GeneralPropertyController::toggleFavouriteProperty(). Guests get [].
+     */
+    private function getFavouriteIdsFor(array $propertyIds): array
+    {
+        if (!$propertyIds) {
+            return [];
+        }
+
+        if ($user = auth('member')->user()) {
+            $userType = 'member';
+        } elseif ($user = auth('account')->user()) {
+            $userType = 'agent';
+        } else {
+            return [];
+        }
+
+        return array_map('intval', app(FavouritePropertyInterface::class)
+            ->getFavouritePropertyIds($propertyIds, $user->getAuthIdentifier(), $userType));
     }
 
     /**

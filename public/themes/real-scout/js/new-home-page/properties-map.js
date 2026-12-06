@@ -63,16 +63,23 @@
     }
 
     var ajaxUrl = canvas.getAttribute('data-ajax-url');
+    var loginUrl = canvas.getAttribute('data-login-url') || '/member-login';
     var visitorLat = parseFloat(canvas.getAttribute('data-visitor-lat'));
     var visitorLng = parseFloat(canvas.getAttribute('data-visitor-lng'));
     var visitorSource = canvas.getAttribute('data-visitor-source');
-    var countBadge = document.getElementById('properties-map-count');
     var searchForm = document.getElementById('properties-search-form');
-    var locationBtn = document.getElementById('propertiesMyLocationBtn');
-    var resultsGrid = document.getElementById('properties-search-results');
+    var split = document.getElementById('properties-split');
+    var listPane = document.getElementById('properties-split-list');
+    var resizer = document.getElementById('properties-split-resizer');
+    var resultsList = document.getElementById('properties-search-results');
     var suggestionsSection = document.getElementById('properties-search-suggestions');
-    var suggestionsGrid = suggestionsSection ? suggestionsSection.querySelector('.properties-highlights__grid') : null;
-    var suggestionsText = suggestionsSection ? suggestionsSection.querySelector('.properties-highlights__suggestions-text') : null;
+    var suggestionsList = suggestionsSection ? suggestionsSection.querySelector('.properties-split__results') : null;
+    var suggestionsText = suggestionsSection ? suggestionsSection.querySelector('.properties-split__suggestions-text') : null;
+    var isRtl = document.documentElement.dir === 'rtl' || document.body.dir === 'rtl';
+
+    // ---------------------------------------------------------------
+    // Map
+    // ---------------------------------------------------------------
 
     // Pakistan-wide fallback, used whenever the visitor's location couldn't be
     // resolved to anything better than the app's hardcoded default (source "default").
@@ -94,15 +101,44 @@
         maxZoom: 19
     }).addTo(map);
 
-    var markersLayer = L.layerGroup().addTo(map);
+    // Teardrop pins (dark slate, white count) - a rotated rounded square
+    // whose sharp corner is the tip. Its tip sits ~1.21x its side below the
+    // icon's top-left, hence the anchor maths.
+    function pinIcon(size, html, extraClass) {
+        return L.divIcon({
+            className: 'gp-pin-wrapper',
+            html: '<div class="gp-pin ' + extraClass + '" style="width:' + size + 'px;height:' + size + 'px">' + html + '</div>',
+            iconSize: [size, size],
+            iconAnchor: [size / 2, Math.round(size * 1.21)],
+            popupAnchor: [0, -Math.round(size * 1.21)]
+        });
+    }
 
-    var goldPinIcon = L.divIcon({
-        className: 'properties-map-pin-wrapper',
-        html: '<div class="properties-map-pin"><span>G</span></div>',
-        iconSize: [34, 34],
-        iconAnchor: [17, 34],
-        popupAnchor: [0, -34]
-    });
+    var singleIcon = pinIcon(26, '<span class="gp-pin__dot"></span>', 'gp-pin--single');
+    var singleIconActive = pinIcon(30, '<span class="gp-pin__dot"></span>', 'gp-pin--single is-active');
+
+    function clusterIcon(cluster) {
+        var count = cluster.getChildCount();
+        var size = count < 10 ? 38 : (count < 100 ? 44 : 52);
+        var tier = count < 10 ? 'sm' : (count < 100 ? 'md' : 'lg');
+        return pinIcon(size, '<span class="gp-pin__count">' + count + '</span>', 'gp-pin--cluster gp-pin--' + tier);
+    }
+
+    // Nearby properties merge into one count pin when zoomed out and split
+    // apart again as you zoom in; identical coordinates fan out
+    // ("spiderfy") when clicked at the deepest zoom.
+    var clusterGroup = (typeof L.markerClusterGroup === 'function')
+        ? L.markerClusterGroup({
+            showCoverageOnHover: false,
+            spiderfyOnMaxZoom: true,
+            maxClusterRadius: 60,
+            iconCreateFunction: clusterIcon
+        })
+        : L.featureGroup();
+    clusterGroup.addTo(map);
+
+    var markersById = {};
+    var activeId = null;
 
     function escapeHtml(value) {
         var div = document.createElement('div');
@@ -130,8 +166,9 @@
             ? '<img class="properties-map-popup__image" src="' + escapeHtml(property.image) + '" alt="' + escapeHtml(property.name) + '">'
             : '';
 
-        var location = property.location
-            ? '<p class="properties-map-popup__location"><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(property.location) + '</p>'
+        var place = property.address || property.location;
+        var location = place
+            ? '<p class="properties-map-popup__location"><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(place) + '</p>'
             : '';
 
         var meta = '';
@@ -150,8 +187,7 @@
             '<div class="properties-map-popup">' +
             image +
             // A <p> here collides with Leaflet's own ".leaflet-popup-content p"
-            // base rule (margin: 18px 0), which outranks a single-class
-            // selector on specificity - using <div> avoids fighting that.
+            // base rule (margin: 18px 0) - a <div> avoids fighting that.
             '<div class="properties-map-popup__price"><span' + priceTooltipAttrs(property) + '>' + escapeHtml(property.price) + '</span></div>' +
             '<a class="properties-map-popup__title" href="' + escapeHtml(property.url) + '">' +
             '<span class="properties-map-popup__title-text">' + escapeHtml(property.name_short || property.name) + '</span>' +
@@ -163,85 +199,89 @@
         );
     }
 
-    // Keyed by Botble\RealEstate\Enums\PropertyStatusEnum values - selling/
-    // renting/building keep the plain "For Sale"/"For Rent" phrasing (the
-    // common case, unchanged from before), but a property that's moved on to
-    // sold/rented/closed needs the card to say so instead of still reading
-    // "For Sale" forever once nothing about its type has changed.
+    // ---------------------------------------------------------------
+    // Result cards (left list)
+    // ---------------------------------------------------------------
+
+    // Keyed by PropertyStatusEnum values - a property that's moved on to
+    // sold/rented/closed says so instead of still reading "For Sale".
     var STATUS_BADGES = {
         sold: 'Sold',
         rented: 'Rented',
         closed: 'Closed'
     };
 
-    // Statuses with a matching --modifier color in properties-highlights.css,
-    // resolved to the same colors as the detail page's status-label badge
-    // (PropertyStatusEnum::toHtml()) - anything else (no valid status, or one
-    // this page can never actually show) just keeps the default gold badge.
-    var STATUS_BADGE_COLOR_CLASSES = ['selling', 'renting', 'sold', 'rented', 'building', 'closed', 'unpublished'];
+    var favouriteIds = {};
+
+    var ICONS = {
+        bed: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a1 1 0 0 1 2 0v6h6V8h7a3 3 0 0 1 3 3v7a1 1 0 0 1-2 0v-2H5v2a1 1 0 0 1-2 0V6zm4 1.5A2 2 0 1 1 7 11.5a2 2 0 0 1 0-4z"/></svg>',
+        bath: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4a2 2 0 0 0-2 2v5H3v2c0 2.2 1.3 4.1 3.2 4.8L5.5 20h2l.6-2h7.8l.6 2h2l-.7-2.2A5.1 5.1 0 0 0 21 13v-2H7V6h2V5a1 1 0 0 0-1-1H7z"/></svg>',
+        area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+        heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 4.5 6.2 4.5c2.2 0 3.6 1.2 4.3 2.4h3c.7-1.2 2.1-2.4 4.3-2.4 3.9 0 5.8 4.1 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>'
+    };
 
     function buildResultCardHtml(property) {
+        var id = escapeHtml(property.id);
         var image = property.image
-            ? '<img src="' + escapeHtml(property.image) + '" alt="' + escapeHtml(property.name) + '" class="properties-highlights__card-image" loading="lazy">'
+            ? '<img src="' + escapeHtml(property.image) + '" alt="" loading="lazy">'
             : '';
         var badge = STATUS_BADGES[property.status] || (property.type === 'rent' ? 'For Rent' : 'For Sale');
-        var badgeColorClass = STATUS_BADGE_COLOR_CLASSES.indexOf(property.status) !== -1
-            ? ' properties-highlights__card-badge--' + property.status
-            : '';
+        var badgeMod = STATUS_BADGES[property.status] ? ' property-row__badge--closed' : '';
+        var address = property.address || property.location || property.name;
 
         var meta = '';
         if (property.number_bedroom) {
-            meta += '<span><i class="fas fa-bed"></i> ' + escapeHtml(property.number_bedroom) + ' Beds</span>';
+            meta += '<span title="Bedrooms">' + ICONS.bed + escapeHtml(property.number_bedroom) + '</span>';
         }
         if (property.number_bathroom) {
-            meta += '<span><i class="fas fa-bath"></i> ' + escapeHtml(property.number_bathroom) + ' Baths</span>';
+            meta += '<span title="Bathrooms">' + ICONS.bath + escapeHtml(property.number_bathroom) + '</span>';
         }
         if (property.square_text) {
-            meta += '<span><i class="fas fa-ruler-combined"></i> ' + escapeHtml(property.square_text) + '</span>';
+            meta += '<span title="Area">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
         }
 
-        var location = property.location
-            ? '<p class="properties-highlights__card-location"><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(property.location) + '</p>'
-            : '';
+        var isFav = !!favouriteIds[property.id];
 
         return (
-            '<a href="' + escapeHtml(property.url) + '" title="' + escapeHtml(property.name) + '" class="properties-highlights__card">' +
-            '<div class="properties-highlights__card-image-wrap">' + image +
-            '<span class="properties-highlights__card-badge' + badgeColorClass + '">' + badge + '</span>' +
-            '</div>' +
-            '<div class="properties-highlights__card-body">' +
-            '<p class="properties-highlights__card-price"><span' + priceTooltipAttrs(property) + '>' + escapeHtml(property.price) + '</span></p>' +
-            '<h3 class="properties-highlights__card-title">' + escapeHtml(property.name_short || property.name) + '</h3>' +
-            location +
-            '<div class="properties-highlights__card-meta">' + meta + '</div>' +
-            '</div>' +
-            '</a>'
+            '<article class="property-row" data-id="' + id + '">' +
+            '<a class="property-row__link" href="' + escapeHtml(property.url) + '" title="' + escapeHtml(property.name) + '">' +
+            '<span class="property-row__thumb">' + image + '</span>' +
+            '<span class="property-row__body">' +
+            '<span class="property-row__badge' + badgeMod + '">' + badge + '</span>' +
+            '<span class="property-row__price"><span' + priceTooltipAttrs(property) + '>' + escapeHtml(property.price) + '</span></span>' +
+            '<span class="property-row__address">' + escapeHtml(address) + '</span>' +
+            (meta ? '<span class="property-row__meta">' + meta + '</span>' : '') +
+            '</span>' +
+            '</a>' +
+            '<button type="button" class="property-row__fav' + (isFav ? ' is-active' : '') + '" data-id="' + id + '"' +
+            ' aria-pressed="' + (isFav ? 'true' : 'false') + '" aria-label="Save to wishlist">' + ICONS.heart + '</button>' +
+            '</article>'
         );
     }
 
-    function renderResultsGrid(properties, suggestions) {
-        if (!resultsGrid) {
+    function showListMessage(text) {
+        if (resultsList) {
+            resultsList.innerHTML = '<p class="properties-split__empty">' + escapeHtml(text) + '</p>';
+        }
+    }
+
+    function renderResultsList(properties, suggestions) {
+        if (!resultsList) {
             return;
         }
 
         if (!properties.length) {
-            resultsGrid.innerHTML = '<p class="properties-highlights__empty">No properties found matching your search criteria.</p>';
+            showListMessage('No properties found matching your search criteria.');
             renderSuggestions(suggestions);
             return;
         }
 
-        resultsGrid.innerHTML = properties.map(buildResultCardHtml).join('');
-        // Only ever relevant as a "nothing matched, here's something close"
-        // fallback - hide it the moment there IS a real result set, even if
-        // the response happened to carry suggestions from an earlier filter
-        // state.
+        resultsList.innerHTML = properties.map(buildResultCardHtml).join('');
         renderSuggestions(null);
     }
 
-    // "suggestions" (added by FlexHomeController::ajaxGetProperties's
-    // mapsearch branch) is the progressively-broadened result set - area
-    // removed, then city removed too - used only when the exact search came
-    // back empty, so the visitor isn't just left looking at "no properties".
+    // "suggestions" is the progressively-broadened result set the server
+    // sends only when the exact search came back empty.
     function renderSuggestions(suggestions) {
         if (!suggestionsSection) {
             return;
@@ -255,25 +295,67 @@
         if (suggestionsText) {
             suggestionsText.textContent = suggestions.text;
         }
-        if (suggestionsGrid) {
-            suggestionsGrid.innerHTML = suggestions.data.map(buildResultCardHtml).join('');
+        if (suggestionsList) {
+            suggestionsList.innerHTML = suggestions.data.map(buildResultCardHtml).join('');
         }
 
         suggestionsSection.style.display = '';
     }
 
+    // ---------------------------------------------------------------
+    // Pins <-> cards
+    // ---------------------------------------------------------------
+
+    function cardFor(id) {
+        return listPane ? listPane.querySelector('.property-row[data-id="' + id + '"]') : null;
+    }
+
+    function setPinActive(id, on) {
+        var marker = markersById[id];
+        if (marker) {
+            marker.setIcon(on ? singleIconActive : singleIcon);
+            marker.setZIndexOffset(on ? 1000 : 0);
+        }
+    }
+
+    function setActive(id, scrollIntoView) {
+        if (activeId !== null && activeId !== id) {
+            setPinActive(activeId, false);
+            var previous = cardFor(activeId);
+            if (previous) {
+                previous.classList.remove('is-active');
+            }
+        }
+
+        activeId = id;
+        setPinActive(id, true);
+
+        var card = cardFor(id);
+        if (card) {
+            card.classList.add('is-active');
+            if (scrollIntoView && listPane) {
+                // Scroll the list pane only (not the page).
+                var top = Math.max(0, listPane.scrollTop + card.getBoundingClientRect().top - listPane.getBoundingClientRect().top - 12);
+                var startTop = listPane.scrollTop;
+                listPane.scrollTo({ top: top, behavior: 'smooth' });
+                // Some browsers/settings skip smooth scrolling entirely -
+                // jump there if it hasn't started moving.
+                setTimeout(function () {
+                    if (listPane.scrollTop === startTop && startTop !== top) {
+                        listPane.scrollTop = top;
+                    }
+                }, 400);
+            }
+        }
+    }
+
     function renderPins(properties) {
-        markersLayer.clearLayers();
+        clusterGroup.clearLayers();
+        markersById = {};
+        activeId = null;
 
-        var bounds = [];
-        var coordGroups = {};
+        var markers = [];
 
-        // Some listings share identical lat/lng (e.g. several properties
-        // saved against the same unvalidated city-center point) - stacking
-        // them exactly on top of each other makes the map show fewer
-        // visible pins than there are search results. Group by coordinate
-        // and nudge duplicates into a small ring around the shared point so
-        // every result still gets its own, clickable marker.
         (properties || []).forEach(function (property) {
             var lat = parseFloat(property.latitude);
             var lng = parseFloat(property.longitude);
@@ -282,55 +364,107 @@
                 return;
             }
 
-            var key = lat.toFixed(5) + ',' + lng.toFixed(5);
-            (coordGroups[key] = coordGroups[key] || []).push({ property: property, lat: lat, lng: lng });
-        });
+            var marker = L.marker([lat, lng], { icon: singleIcon, keyboard: true, title: property.name || '' })
+                .bindPopup(buildPopupHtml(property), {
+                    minWidth: 230,
+                    maxWidth: 230,
+                    // Scopes the popup-width override in properties-map.css
+                    // (style.css forces a global .leaflet-popup width).
+                    className: 'properties-map-popup-leaflet'
+                });
 
-        Object.keys(coordGroups).forEach(function (key) {
-            var group = coordGroups[key];
-
-            group.forEach(function (entry, index) {
-                var lat = entry.lat;
-                var lng = entry.lng;
-
-                if (group.length > 1) {
-                    var angle = (2 * Math.PI * index) / group.length;
-                    var radius = 0.0004; // ~40m - enough to visually separate pins at typical zoom
-                    lat += radius * Math.cos(angle);
-                    lng += (radius * Math.sin(angle)) / Math.cos((lat * Math.PI) / 180);
-                }
-
-                var marker = L.marker([lat, lng], { icon: goldPinIcon })
-                    .bindPopup(buildPopupHtml(entry.property), {
-                        minWidth: 230,
-                        maxWidth: 230,
-                        // style.css has a pre-existing global
-                        // ".leaflet-popup-content-wrapper/-content { width: ... !important }"
-                        // rule (left over from another map elsewhere in the
-                        // theme) that overrides minWidth/maxWidth site-wide.
-                        // This className scopes a matching-specificity
-                        // override in properties-map.css to just this popup.
-                        className: 'properties-map-popup-leaflet'
-                    });
-                markersLayer.addLayer(marker);
-                bounds.push([lat, lng]);
+            marker.on('click', function () {
+                setActive(property.id, true);
             });
+
+            markersById[property.id] = marker;
+            markers.push(marker);
         });
 
-        if (countBadge) {
-            countBadge.textContent = bounds.length + (bounds.length === 1 ? ' Property Found' : ' Properties Found');
+        if (clusterGroup.addLayers) {
+            clusterGroup.addLayers(markers);
+        } else {
+            markers.forEach(function (m) { clusterGroup.addLayer(m); });
         }
 
-        if (bounds.length > 0) {
-            map.fitBounds(bounds, { maxZoom: 13, padding: [40, 40] });
+        if (markers.length > 0) {
+            map.fitBounds(clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
         }
+    }
+
+    if (listPane) {
+        // Hovering a card lights up its pin (only visible if that pin isn't
+        // currently merged into a cluster - no auto-zoom).
+        listPane.addEventListener('mouseover', function (event) {
+            var card = event.target.closest('.property-row');
+            if (!card || (event.relatedTarget && card.contains(event.relatedTarget))) {
+                return;
+            }
+            card.classList.add('is-hover');
+            setPinActive(card.getAttribute('data-id'), true);
+        });
+
+        listPane.addEventListener('mouseout', function (event) {
+            var card = event.target.closest('.property-row');
+            if (!card || (event.relatedTarget && card.contains(event.relatedTarget))) {
+                return;
+            }
+            card.classList.remove('is-hover');
+            var id = card.getAttribute('data-id');
+            if (String(activeId) !== id) {
+                setPinActive(id, false);
+            }
+        });
+
+        // Wishlist hearts - same endpoint/contract as the property detail
+        // page's handler (property.blade.php).
+        listPane.addEventListener('click', function (event) {
+            var button = event.target.closest('.property-row__fav');
+            if (!button || button.dataset.loading) {
+                return;
+            }
+            event.preventDefault();
+
+            var id = button.getAttribute('data-id');
+            var newState = !button.classList.contains('is-active');
+            button.dataset.loading = '1';
+
+            fetch('/ajax/toggle-favourite-property/' + encodeURIComponent(id) + '?is_favourite=' + newState, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (json) {
+                    if (json && json.error && json.message === 'UserNotAuthenticated') {
+                        window.location.href = loginUrl;
+                        return;
+                    }
+                    if (json && json.error) {
+                        return;
+                    }
+                    if (newState) {
+                        favouriteIds[id] = true;
+                    } else {
+                        delete favouriteIds[id];
+                    }
+                    listPane.querySelectorAll('.property-row__fav[data-id="' + id + '"]').forEach(function (el) {
+                        el.classList.toggle('is-active', newState);
+                        el.setAttribute('aria-pressed', newState ? 'true' : 'false');
+                    });
+                })
+                .catch(function () {})
+                .then(function () {
+                    delete button.dataset.loading;
+                });
+        });
     }
 
     function fetchAndRenderPins(params) {
         var query = new URLSearchParams(params);
 
-        if (resultsGrid) {
-            resultsGrid.innerHTML = '<p class="properties-highlights__empty">Searching...</p>';
+        showListMessage('Searching...');
+        if (suggestionsSection) {
+            suggestionsSection.style.display = 'none';
         }
 
         fetch(ajaxUrl + '?' + query.toString(), {
@@ -339,16 +473,148 @@
             .then(function (res) { return res.json(); })
             .then(function (json) {
                 var data = json && Array.isArray(json.data) ? json.data : [];
+                favouriteIds = {};
+                ((json && json.favourite_ids) || []).forEach(function (fid) {
+                    favouriteIds[fid] = true;
+                });
+                renderResultsList(data, json && json.suggestions);
                 renderPins(data);
-                renderResultsGrid(data, json && json.suggestions);
+                if (listPane) {
+                    listPane.scrollTop = 0;
+                }
             })
             .catch(function () {
-                if (countBadge) {
-                    countBadge.textContent = '0 Properties Found';
-                }
-                renderResultsGrid([]);
+                renderResultsList([]);
+                renderPins([]);
             });
     }
+
+    // ---------------------------------------------------------------
+    // Drag-to-resize the list
+    // ---------------------------------------------------------------
+    (function initResizer() {
+        if (!split || !listPane || !resizer) {
+            return;
+        }
+
+        var STORAGE_KEY = 'gp.propertiesListWidth';
+        var MIN_WIDTH = 320;
+        var desktop = window.matchMedia('(min-width: 992px)');
+        var frame = null;
+        var dragging = false;
+        var startX = 0;
+        var startWidth = 0;
+
+        function maxWidth() {
+            return Math.max(MIN_WIDTH, Math.round(split.clientWidth * 0.65));
+        }
+
+        function refreshMap() {
+            if (frame) {
+                return;
+            }
+            frame = window.requestAnimationFrame(function () {
+                frame = null;
+                map.invalidateSize({ pan: false });
+            });
+        }
+
+        function apply(width, save) {
+            var clamped = Math.max(MIN_WIDTH, Math.min(maxWidth(), Math.round(width)));
+            split.style.setProperty('--list-width', clamped + 'px');
+            resizer.setAttribute('aria-valuenow', clamped);
+            resizer.setAttribute('aria-valuemin', MIN_WIDTH);
+            resizer.setAttribute('aria-valuemax', maxWidth());
+            refreshMap();
+            if (save) {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, String(clamped));
+                } catch (e) { /* storage unavailable - width just isn't remembered */ }
+            }
+            return clamped;
+        }
+
+        function currentWidth() {
+            return listPane.getBoundingClientRect().width;
+        }
+
+        var saved = null;
+        try {
+            saved = parseInt(window.localStorage.getItem(STORAGE_KEY), 10);
+        } catch (e) { /* ignore */ }
+        apply(saved > 0 ? saved : currentWidth(), false);
+
+        resizer.addEventListener('pointerdown', function (event) {
+            if (!desktop.matches || (event.pointerType === 'mouse' && event.button !== 0)) {
+                return;
+            }
+            event.preventDefault();
+            dragging = true;
+            startX = event.clientX;
+            startWidth = currentWidth();
+            resizer.setPointerCapture(event.pointerId);
+            split.classList.add('is-resizing');
+        });
+
+        resizer.addEventListener('pointermove', function (event) {
+            if (!dragging) {
+                return;
+            }
+            // In RTL the list sits on the right, so dragging left widens it.
+            var delta = isRtl ? startX - event.clientX : event.clientX - startX;
+            apply(startWidth + delta, false);
+        });
+
+        function endDrag(event) {
+            if (!dragging) {
+                return;
+            }
+            dragging = false;
+            if (resizer.hasPointerCapture(event.pointerId)) {
+                resizer.releasePointerCapture(event.pointerId);
+            }
+            split.classList.remove('is-resizing');
+            apply(currentWidth(), true);
+            map.invalidateSize({ pan: false });
+        }
+
+        resizer.addEventListener('pointerup', endDrag);
+        resizer.addEventListener('pointercancel', endDrag);
+
+        resizer.addEventListener('keydown', function (event) {
+            var step = 24;
+            var grow = isRtl ? 'ArrowLeft' : 'ArrowRight';
+            var shrink = isRtl ? 'ArrowRight' : 'ArrowLeft';
+            var width = currentWidth();
+
+            if (event.key === grow) {
+                width += step;
+            } else if (event.key === shrink) {
+                width -= step;
+            } else if (event.key === 'Home') {
+                width = MIN_WIDTH;
+            } else if (event.key === 'End') {
+                width = maxWidth();
+            } else {
+                return;
+            }
+            event.preventDefault();
+            apply(width, true);
+        });
+
+        // Keep the saved width inside the limits when the window changes size.
+        window.addEventListener('resize', function () {
+            if (desktop.matches) {
+                apply(currentWidth(), false);
+            } else {
+                refreshMap();
+            }
+        });
+    })();
+
+    // ---------------------------------------------------------------
+    // Search
+    // ---------------------------------------------------------------
 
     // The "Area" range inputs/hidden field use different names AND a
     // different value format than what PropertyRepository::getPropertiesByMap()
@@ -437,24 +703,6 @@
             history.replaceState(null, '', newUrl);
 
             fetchAndRenderPins(buildSearchParams(searchForm));
-        });
-    }
-
-    if (locationBtn) {
-        locationBtn.addEventListener('click', function () {
-            if (!navigator.geolocation) {
-                alert('Geolocation is not supported by your browser.');
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition(
-                function (position) {
-                    map.setView([position.coords.latitude, position.coords.longitude], 13);
-                },
-                function () {
-                    alert('Unable to retrieve your location.');
-                }
-            );
         });
     }
 })();
