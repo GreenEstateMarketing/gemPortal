@@ -273,8 +273,16 @@
 }
 
 @media (max-width: 640px) {
+    .properties-suggestions {
+        padding-top: 28px;
+    }
+
     .properties-suggestions__inner {
         padding: 0 16px;
+    }
+
+    .properties-suggestions__heading {
+        font-size: 21px;
     }
 
     .properties-suggestions__grid {

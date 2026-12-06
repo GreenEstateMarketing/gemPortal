@@ -301,8 +301,67 @@ body.properties-filters-open {
         flex: 1 1 120px;
     }
 
+    /* "Transaction Type" is the longest label - keep it readable. */
+    .properties-search__select:first-child {
+        flex-basis: 170px;
+    }
+
     .properties-search__select select {
         width: 100%;
+        max-width: none;
+    }
+}
+
+/* Tablets / small laptops: location + Search + Filters on the first row,
+   the five dropdowns evenly across the second. */
+@media (min-width: 641px) and (max-width: 1100px) {
+    .properties-search__bar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 8px;
+    }
+
+    .properties-search__controls {
+        display: contents;
+    }
+
+    .properties-search__location {
+        order: 1;
+        flex: 1 1 0;
+    }
+
+    .properties-search__bar .properties-search__submit {
+        order: 2;
+        height: 50px;
+    }
+
+    .properties-search__filters {
+        order: 3;
+        height: 50px;
+    }
+
+    /* Forces the dropdowns onto their own row. */
+    .properties-search__bar::after {
+        content: "";
+        order: 4;
+        flex-basis: 100%;
+        height: 0;
+    }
+
+    .properties-search__select {
+        order: 5;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .properties-search__select:first-child {
+        flex: 1.6 1 0;
+    }
+
+    .properties-search__select select {
+        width: 100%;
+        min-width: 0;
         max-width: none;
     }
 }

@@ -491,7 +491,46 @@ a.top-bar__item:hover {
     margin: 0;
 }
 
-@media (max-width: 991px) {
+/* Compact menu for 1200-1365px: the full pill menu plus the wordmark
+   only fits comfortably from ~1366px up. */
+@media (max-width: 1365px) {
+    .gem-header__links {
+        gap: 2px;
+    }
+
+    .gem-header__links > li > a {
+        padding: 9px 12px;
+        font-size: 14px;
+        gap: 6px;
+    }
+
+    .gem-header__icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    .gem-header__auth {
+        gap: 8px;
+        margin-left: 8px;
+    }
+
+    .gem-header__links > li > a.gem-header__register,
+    .gem-header__links > li > a.gem-header__login {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+
+    .gem-header__brand-name {
+        font-size: 21px;
+    }
+
+    .gem-header__brand {
+        gap: 12px;
+    }
+}
+
+/* Below 1200px the menu collapses behind the hamburger. */
+@media (max-width: 1199px) {
     .gem-header__toggle {
         display: inline-flex;
     }
@@ -566,6 +605,24 @@ a.top-bar__item:hover {
     }
 }
 
+/* Tablets: the opened menu is a compact card on the right rather than
+   full-width pills stretched across the screen. */
+@media (min-width: 577px) and (max-width: 1199px) {
+    .gem-header__nav {
+        left: auto;
+        right: 16px;
+        width: 340px;
+        border: 1px solid var(--gem-header-line);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    [dir="rtl"] .gem-header__nav {
+        right: auto;
+        left: 16px;
+    }
+}
+
 /* Top bar + wordmark on smaller screens */
 @media (max-width: 860px) {
     .top-bar__left {
@@ -627,7 +684,21 @@ a.top-bar__item:hover {
     }
 }
 
-@media (max-width: 340px) {
+@media (max-width: 360px) {
+    .gem-header__brand-name {
+        font-size: 15px;
+    }
+
+    .gem-header__brand {
+        gap: 8px;
+    }
+
+    .gem-header__brand img {
+        height: 32px;
+    }
+}
+
+@media (max-width: 299px) {
     .gem-header__brand-divider,
     .gem-header__brand-name {
         display: none;
