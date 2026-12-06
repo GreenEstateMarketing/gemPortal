@@ -700,16 +700,32 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
         if ($filters['city_id']) {
             $this->model = $this->model->where('re_properties.city_id', $filters['city_id']);
         } elseif ($filters['location']) {
-            $locationData = explode(',', $filters['location']);
-            if (count($locationData) > 1) {
-                $this->model = $this->model
-                    ->join('cities', 'cities.id', '=', 're_properties.city_id')
-                    ->where('cities.name', 'LIKE', '%' . trim($locationData[0]) . '%');
-            } else {
-                $this->model = $this->model
-                    ->join('cities', 'cities.id', '=', 're_properties.city_id')
-                    ->where('cities.name', 'LIKE', '%' . $filters['location'] . '%');
-            }
+            // Free-text location box ("City, Neighborhood, Address or MLS
+            // Number"): match the city name, the city-area (neighbourhood)
+            // name, the address, or the GEM listing number. Text after the
+            // first comma (e.g. "Lahore, Punjab") is ignored, as before.
+            // Subqueries rather than joins so rows never duplicate and
+            // properties without a city can still match by address/number.
+            $term = trim(explode(',', $filters['location'])[0]);
+            $like = '%' . addcslashes($term, '%_\\') . '%';
+
+            $this->model = $this->model->where(function ($query) use ($like, $term) {
+                // gem_listing_number isn't populated yet, so a bare number
+                // also matches the property id as a stand-in listing number.
+                if (ctype_digit($term)) {
+                    $query->orWhere('re_properties.id', (int) $term);
+                }
+
+                $query
+                    ->orWhereIn('re_properties.city_id', function ($sub) use ($like) {
+                        $sub->select('id')->from('cities')->where('name', 'LIKE', $like);
+                    })
+                    ->orWhereIn('re_properties.city_area_id', function ($sub) use ($like) {
+                        $sub->select('id')->from('city_area')->where('city_area_name', 'LIKE', $like);
+                    })
+                    ->orWhere('re_properties.location', 'LIKE', $like)
+                    ->orWhere('re_properties.gem_listing_number', 'LIKE', $like);
+            });
         } elseif ($filters['country_id']) {
             // Coarser country-wide fallback used when there's no city-level
             // match for the visitor's resolved location (see

@@ -44,62 +44,8 @@
 .icon-arrow-right::before { content: "\2192"; }
 .icon-logo::before     { content: "\1F3E1"; }
 
-/* =========================================================
-   HOME PAGE OVERRIDE OF THE SHARED NAV (.gem-header)
-
-   The home page renders the exact same partials/site-header.blade.php
-   markup/items as every other page (partials/site-header.blade.php +
-   public/css/site-header.css) - these rules don't touch that markup or
-   its item list, they only restyle it for this page's larger, more
-   premium hero treatment. Scoped under body.home-page-new so every
-   other page keeps site-header.css's own look untouched.
-
-   The nav floats transparently over the hero image here (only the
-   top-bar above it stays solid) - it's taken out of document flow
-   (position:absolute) rather than given a negative margin to match,
-   so it doesn't need to track the hero's height at every breakpoint.
-   Per product decision, it scrolls away with the hero instead of
-   staying pinned - no scroll-to-solid JS exists in this codebase to
-   keep a transparent nav readable once you scroll past the image.
-   ========================================================= */
-.home-page-new header.site-header {
-    position: relative;
-}
-
-.home-page-new .gem-header {
-    position: absolute;
-    top: 42px; /* .top-bar's fixed height (site-header.css), constant across breakpoints */
-    left: 0;
-    right: 0;
-    background: transparent;
-    /* css/style.css has a global `header { z-index: 5 !important; }` rule
-       that outranks this otherwise - only this value needs to win against
-       it, not every other z-index in this file. */
-    z-index: 50 !important;
-}
-
-.home-page-new .gem-header__inner {
-    max-width: var(--header-max-width);
-    height: 92px;
-}
-
-.home-page-new .gem-header__brand img {
-    height: 50px;
-}
-
-.home-page-new .gem-header__links {
-    gap: 40px;
-}
-
-.home-page-new .gem-header__links > li > a {
-    font-family: var(--header-font-body);
-    font-size: 15px;
-    letter-spacing: 0.2px;
-}
-
-.home-page-new .gem-header__register {
-    padding: 10px 24px;
-}
+/* The home page uses the same white sticky navbar as every other page
+   (css/site-header.css) - no transparent-over-hero override any more. */
 
 /* =========================================================
    HERO SECTION
@@ -264,14 +210,6 @@
 @media (max-width: 480px) {
     .site-header .container {
         padding: 0 18px;
-    }
-
-    .home-page-new .gem-header__inner {
-        height: 76px;
-    }
-
-    .home-page-new .gem-header__brand img {
-        height: 40px;
     }
 
     .hero__heading {

@@ -40,18 +40,36 @@
 
         <nav class="gem-header__nav" id="gemHeaderNav">
             <ul class="gem-header__links">
-                <li><a href="{{ route('public.projects') }}">{{ __('Projects') }}</a></li>
-                <li><a href="{{ route('public.properties') }}">{{ __('Properties') }}</a></li>
-                <li><a href="/agents">{{ __('Agents') }}</a></li>
+                @php
+                    $gemNavActive = fn (...$patterns) => request()->routeIs(...$patterns) ? 'is-active' : '';
+                @endphp
                 <li>
-                    <a href="{{ auth('member')->check() ? route('public.member.properties.wizard.show') : (auth('account')->check() ? route('public.account.properties.wizard.show') : route('general-property-wizard.show')) }}">
-                        <svg class="gem-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                    <a href="{{ route('public.projects') }}" class="{{ $gemNavActive('public.projects', 'public.project.*', 'public.project-by-city') }}">
+                        <svg class="gem-header__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v4h5a1 1 0 0 1 1 1v11h-2v-2h-3v2h-3v-2H9v2H4zm3-13v2h2V8H7zm4 0v2h2V8h-2zm-4 4v2h2v-2H7zm4 0v2h2v-2h-2zm5 0v2h2v-2h-2z"/></svg>
+                        {{ __('Projects') }}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('public.properties') }}" class="{{ $gemNavActive('public.properties', 'public.properties-by-city', 'public.property.*', 'public.property-category') }}">
+                        <svg class="gem-header__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg>
+                        {{ __('Properties') }}
+                    </a>
+                </li>
+                <li>
+                    <a href="/agents" class="{{ $gemNavActive('public.agent', 'public.agent.*', 'public.agent-application.*') }}">
+                        <svg class="gem-header__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1v-1zm17 1v-1c0-1.7-.6-3.2-1.7-4.4C20.3 15.9 23 17.7 23 20v1h-5z"/></svg>
+                        {{ __('Agents') }}
+                    </a>
+                </li>
+                <li>
+                    <a class="gem-header__cta" href="{{ auth('member')->check() ? route('public.member.properties.wizard.show') : (auth('account')->check() ? route('public.account.properties.wizard.show') : route('general-property-wizard.show')) }}">
+                        <svg class="gem-header__icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 14h-2v-3H8v-2h3V8h2v3h3v2h-3v3z"/></svg>
                         {{ __('Add Property') }}
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('wanted') }}">
-                        <svg class="gem-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    <a href="{{ route('wanted') }}" class="{{ $gemNavActive('wanted') }}">
+                        <svg class="gem-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>
                         {{ __('Wanted') }}
                     </a>
                 </li>
@@ -84,11 +102,8 @@
                     </li>
                 @else
                     <li class="gem-header__auth">
-                        <a class="gem-header__login" href="{{ route('member.login') }}">
-                            <svg class="gem-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
-                            {{ __('Login') }}
-                        </a>
                         <a class="gem-header__register" href="{{ route('member.register') }}">{{ __('Register') }}</a>
+                        <a class="gem-header__login" href="{{ route('member.login') }}">{{ __('Login') }}</a>
                     </li>
                 @endif
             </ul>

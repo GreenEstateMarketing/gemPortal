@@ -6,30 +6,24 @@ body[dir='rtl'] {
         text-align: right !important;
     }
 
-    .gem-header__auth,
-    .gem-header__locale,
+    .gem-header__auth {
+        margin-left: 0;
+        margin-right: 14px;
+    }
+
     .gem-header__account {
         margin-left: 0;
         margin-right: 8px;
         padding-left: 0;
-        padding-right: 20px;
+        padding-right: 16px;
         border-left: 0;
-        border-right: 1px solid rgba(255, 255, 255, 0.18);
+        border-right: 1px solid #e3e6e9;
     }
 
     .gem-header__account-menu,
     .gem-header__currency-menu {
         right: auto;
         left: 0;
-    }
-
-    .gem-header__currency {
-        margin-left: 0;
-        margin-right: 8px;
-        padding-left: 0;
-        padding-right: 16px;
-        border-left: 0;
-        border-right: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .gem-header__currency-menu a {
@@ -69,8 +63,6 @@ body[dir='rtl'] {
 @media (max-width: 991px) {
     body[dir='rtl'] {
         .gem-header__auth,
-        .gem-header__locale,
-        .gem-header__currency,
         .gem-header__account {
             margin-right: 0;
             padding-right: 0;

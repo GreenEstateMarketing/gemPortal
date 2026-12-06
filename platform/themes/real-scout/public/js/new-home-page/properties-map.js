@@ -3,11 +3,57 @@
     Loaded via:    config.php's beforeRenderTheme, gated on route name "public.properties"
                     (footer container, after the Leaflet CDN script).
 
-    No-ops entirely on any page where #properties-map-canvas doesn't exist
-    (e.g. the home page, which renders the identical #frmhomesearch search
-    bar markup but must keep its normal full-page-navigation submit behavior
-    untouched).
+    Drives the /properties search bar (partials/properties/search-section.blade.php,
+    #properties-search-form): AJAX search against public.ajax.properties
+    ("mapsearch"), map pins and the results grid. Also opens/closes the
+    (for now empty) Filters modal.
 */
+
+// Filters modal - independent of the map so it still works if Leaflet
+// fails to load.
+(function () {
+    'use strict';
+
+    var modal = document.getElementById('properties-filters-modal');
+    var openBtn = document.getElementById('properties-filters-open');
+    if (!modal || !openBtn) {
+        return;
+    }
+
+    var dialog = modal.querySelector('[role="dialog"]');
+
+    function openModal() {
+        modal.hidden = false;
+        document.body.classList.add('properties-filters-open');
+        openBtn.setAttribute('aria-expanded', 'true');
+        if (dialog) {
+            dialog.focus();
+        }
+    }
+
+    function closeModal() {
+        if (modal.hidden) {
+            return;
+        }
+        modal.hidden = true;
+        document.body.classList.remove('properties-filters-open');
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus();
+    }
+
+    openBtn.addEventListener('click', openModal);
+
+    modal.querySelectorAll('[data-filters-close]').forEach(function (el) {
+        el.addEventListener('click', closeModal);
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+})();
+
 (function () {
     'use strict';
 
@@ -21,33 +67,12 @@
     var visitorLng = parseFloat(canvas.getAttribute('data-visitor-lng'));
     var visitorSource = canvas.getAttribute('data-visitor-source');
     var countBadge = document.getElementById('properties-map-count');
-    var searchForm = document.getElementById('frmhomesearch');
+    var searchForm = document.getElementById('properties-search-form');
     var locationBtn = document.getElementById('propertiesMyLocationBtn');
-    var typeField = document.getElementById('txttypesearch');
     var resultsGrid = document.getElementById('properties-search-results');
     var suggestionsSection = document.getElementById('properties-search-suggestions');
     var suggestionsGrid = suggestionsSection ? suggestionsSection.querySelector('.properties-highlights__grid') : null;
     var suggestionsText = suggestionsSection ? suggestionsSection.querySelector('.properties-highlights__suggestions-text') : null;
-
-    // The search bar's own Buy/Rent/Projects tab-switching used to be broken
-    // site-wide (a duplicate jQuery include in config.php wiped out the
-    // owlCarousel plugin and crashed app.js's ready handler before it reached
-    // the tab-click binding - now fixed at the source). Kept this redundant,
-    // idempotent handler anyway so this page's search still doesn't depend on
-    // that global script succeeding.
-    // The tabs are rendered as siblings of #frmhomesearch, not inside it
-    // (see search-bar.blade.php), so they must be queried from the document,
-    // not scoped to the form - scoping to the form here always finds none.
-    var tabs = document.querySelectorAll('.hero-search-card__tab');
-    tabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-            tabs.forEach(function (t) { t.classList.remove('active'); });
-            tab.classList.add('active');
-            if (typeField && tab.getAttribute('rel') !== 'project') {
-                typeField.value = tab.getAttribute('rel');
-            }
-        });
-    });
 
     // Pakistan-wide fallback, used whenever the visitor's location couldn't be
     // resolved to anything better than the app's hardcoded default (source "default").
@@ -354,192 +379,32 @@
         var params = new URLSearchParams();
 
         formData.forEach(function (value, key) {
-            if (key === 'type') {
-                return; // remapped below
+            if (value === '') {
+                return;
             }
-            var realKey = FIELD_REMAP[key] || key;
+            // The form's "type" is the sale/rent choice; the endpoint wants
+            // it as property_type, with type=mapsearch picking the branch.
+            var realKey = key === 'type' ? 'property_type' : (FIELD_REMAP[key] || key);
             if (realKey === 'unit') {
                 value = UNIT_LABEL_TO_CODE[value] || value;
             }
-            if (value !== '') {
-                params.append(realKey, value);
-            }
+            params.append(realKey, value);
         });
 
-        var propertyType = form.querySelector('#txttypesearch');
-        params.set('property_type', propertyType ? propertyType.value : 'sale');
         params.set('type', 'mapsearch');
         params.set('per_page', 300);
 
         return params;
     }
 
-    // When arriving here with a query string (e.g. from the home page's own
-    // copy of this same search form, submitted as a plain GET), reflect
-    // those values back into the form's fields - and the separate label
-    // spans that mirror hidden/range fields but don't listen for this kind
-    // of programmatic update - so the UI shows what was actually searched.
-    function populateFormFromQuery(form) {
-        if (!form) {
-            return false;
-        }
-
-        var query = new URLSearchParams(window.location.search);
-        var hasFilters = false;
-
-        query.forEach(function (value, key) {
-            if (!value) {
-                return;
-            }
-            if (key.slice(-2) === '[]') {
-                // Array-style fields (currently just the area/neighborhood
-                // "keyword[]" chips) aren't plain single-value fields with a
-                // fixed set of elements to write into - homechoosen.js's
-                // own restoreAreaChipsFromQuery() rebuilds those chips (and
-                // their hidden inputs) from the same query string already,
-                // so this generic single-value setter must leave them alone:
-                // it would otherwise stamp every matching hidden input with
-                // whichever value it last saw, losing all but one chip.
-                hasFilters = true;
-                return;
-            }
-            var fields = form.querySelectorAll('[name="' + key + '"]');
-            if (!fields.length) {
-                return;
-            }
-            fields.forEach(function (field) {
-                var changed = field.value !== value;
-                field.value = value;
-                // #city_id is wrapped in select2 (homechoosen.js) - it only
-                // redraws its own fake widget in response to a jQuery
-                // "change" event, so a plain DOM .value assignment leaves
-                // the correct option selected under the hood but the
-                // visible label stuck on whatever it showed before. Only
-                // fire that when the value is actually changing though:
-                // homechoosen.js's own change handler clears every area
-                // chip on a city change (correctly, for a real change) -
-                // triggering it here when city_id already had this exact
-                // value (the common case, since the blade template now
-                // also restores it server-side) would wipe out the area
-                // chips restoreAreaChipsFromQuery() just finished adding.
-                if (changed && field.tagName === 'SELECT' && window.jQuery) {
-                    window.jQuery(field).trigger('change');
-                }
-            });
-            hasFilters = true;
-        });
-
-        if (!hasFilters) {
-            return false;
-        }
-
-        tabs.forEach(function (tab) {
-            tab.classList.toggle('active', !!typeField && tab.getAttribute('rel') === typeField.value);
-        });
-
-        var categoryId = query.get('category_id');
-        var categoryLabel = categoryId &&
-            form.querySelector('.p-category[data-id="' + categoryId + '"], .category-li-item[data-id="' + categoryId + '"]');
-        if (categoryLabel) {
-            form.querySelectorAll('.category_id_text').forEach(function (el) {
-                el.textContent = categoryLabel.textContent.trim();
-            });
-        }
-
-        var textMirrors = {
-            min_price: '.min_price_text',
-            max_price: '.max_price_text',
-            min_unit: '.min_unit_text',
-            max_unit: '.max_unit_text'
-        };
-        Object.keys(textMirrors).forEach(function (key) {
-            var value = query.get(key);
-            if (value) {
-                form.querySelectorAll(textMirrors[key]).forEach(function (el) {
-                    el.textContent = value;
-                });
-            }
-        });
-
-        return true;
-    }
-
-    var initialQuery = new URLSearchParams(window.location.search);
-    var hasQueryFilters = false;
-    initialQuery.forEach(function (value, key) {
-        if (value && searchForm && searchForm.querySelector('[name="' + key + '"]')) {
-            hasQueryFilters = true;
-        }
-    });
-
-    if (!hasQueryFilters) {
-        // Initial, unfiltered load (reuses the server's location-default fallback).
-        fetchAndRenderPins({ type: 'mapsearch', per_page: 300 });
-    } else if (searchForm) {
-        if (resultsGrid) {
-            resultsGrid.innerHTML = '<p class="properties-highlights__empty">Searching...</p>';
-        }
-
-        // scripts.js's "Property Type" popover init (loaded further down the
-        // page) unconditionally resets the category field/label to the first
-        // category on every load, inside a jQuery $(document).ready callback
-        // - which, being deferred, runs after this plain script regardless of
-        // tag order, clobbering any category restored here synchronously.
-        // `load` reliably fires after that deferred callback has already run.
-        window.addEventListener('load', function () {
-            populateFormFromQuery(searchForm);
-
-            // homechoosen.js's own restoreAreaChipsFromQuery() (its city-areas
-            // ajax call is sent with jQuery's async:false) rebuilds the area
-            // chips' hidden "keyword[]" inputs from this same query string -
-            // in practice that doesn't reliably finish before `load` fires,
-            // so fetching immediately here can race it and search without
-            // the area filter the URL actually asked for. Poll briefly for
-            // those hidden inputs to show up before searching; give up and
-            // search without them rather than hang if something's wrong.
-            var expectedAreaIds = initialQuery.getAll('keyword[]');
-            var waited = 0;
-
-            (function waitForAreaChipsThenFetch() {
-                var restored = expectedAreaIds.every(function (id) {
-                    return !!searchForm.querySelector('input[name="keyword[]"][value="' + id + '"]');
-                });
-
-                if (restored || waited >= 2000) {
-                    fetchAndRenderPins(buildSearchParams(searchForm));
-                    return;
-                }
-
-                waited += 100;
-                setTimeout(waitForAreaChipsThenFetch, 100);
-            })();
-        });
-    }
-
-    // Raw (un-remapped) form values, matching exactly the query-string shape
-    // populateFormFromQuery() above reads back - buildSearchParams()'s output
-    // can't be reused here as-is: it's remapped/padded for the ajax endpoint
-    // (min_square/max_square/unit, property_type, type=mapsearch, per_page),
-    // which would both look wrong in the address bar and fail to round-trip
-    // through populateFormFromQuery on a later reload.
+    // Same field names as the page's own GET query (and the home page's
+    // search form), so the URL round-trips on reload/share.
     function buildRawQueryParams(form) {
-        var formData = new FormData(form);
         var params = new URLSearchParams();
 
-        formData.forEach(function (value, key) {
-            if (value === '') {
-                return;
-            }
-            // "keyword[]" (area chips) legitimately repeats once per chip -
-            // .set() would keep only the last one. Every other field only
-            // ever repeats as an exact duplicate of itself (the same price/
-            // area inputs appear in more than one category-dependent block
-            // of the form), where de-duping via .set() is what keeps the
-            // URL readable.
-            if (key.slice(-2) === '[]') {
+        new FormData(form).forEach(function (value, key) {
+            if (value !== '') {
                 params.append(key, value);
-            } else {
-                params.set(key, value);
             }
         });
 
@@ -547,16 +412,26 @@
     }
 
     if (searchForm) {
+        // The form is prefilled server-side from the query string, so the
+        // first load is just a normal search with whatever it holds (no
+        // filters = the server's visitor-location default, as before).
+        fetchAndRenderPins(buildSearchParams(searchForm));
+
+        // A city/area handed over from the home page sits in hidden inputs
+        // and would win over anything typed (city_id beats location in the
+        // backend) - drop them as soon as the visitor edits the location.
+        var locationInput = searchForm.querySelector('[name="location"]');
+        if (locationInput) {
+            locationInput.addEventListener('input', function () {
+                searchForm.querySelectorAll('[data-passthrough="city_id"], [data-passthrough="keyword"]').forEach(function (el) {
+                    el.remove();
+                });
+            });
+        }
+
         searchForm.addEventListener('submit', function (event) {
-            var activeTab = searchForm.querySelector('.hero-search-card__tab.active');
-            if (activeTab && activeTab.getAttribute('rel') === 'project') {
-                return; // let it navigate normally to public.projects
-            }
             event.preventDefault();
 
-            // Keep the address bar in sync with whatever was just searched,
-            // so reloading (or sharing/bookmarking the URL) reproduces the
-            // same results instead of whatever was in it on first arrival.
             var rawParams = buildRawQueryParams(searchForm);
             var newUrl = window.location.pathname + (rawParams.toString() ? '?' + rawParams.toString() : '');
             history.replaceState(null, '', newUrl);

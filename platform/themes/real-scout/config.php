@@ -154,27 +154,14 @@ return [
             if (Route::current() && Route::current()->getName() === 'public.properties') {
                 $theme->asset()->add('leaflet-css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', [], []);
                 $theme->asset()->container('footer')->add('leaflet-js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', [], []);
-                // The reused search bar (partials/home-page-new/search-bar.blade.php)
-                // is styled entirely by header.css's .hero-search-card* rules.
-                // header.css is normally only pulled in via an inline <link> inside
-                // partials/home-page-new/header.blade.php (the homepage's hero),
-                // which this page doesn't include - load it directly here instead.
+                // header.css: shared .home-page-new/:root bits the properties-*.css
+                // files still lean on (normally only linked from the home hero).
                 $theme->asset()->usePath()->add('home-page-header-css', 'css/home-page-new/header.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-search-css', 'css/home-page-new/properties-search.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-map-css', 'css/home-page-new/properties-map.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-highlights-css', 'css/home-page-new/properties-highlights.css', [], [], $version);
                 $theme->asset()->add('properties-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], []);
                 $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js'], [], $version);
-                // Same reason as header.css above: this page reuses the search
-                // bar but not its usual parent partial (home-page-new/header.blade.php),
-                // which is the only place js/new-home-page/header.js is normally
-                // enqueued. That script is what forwards a click anywhere on the
-                // "Property Type" trigger to the actual (zero-size, empty)
-                // #propertydropdownMenuLink element scripts.js listens on -
-                // without it the visible label/arrow aren't clickable, only
-                // that exact empty span is. Plain vanilla JS, no jQuery
-                // dependency, safe to load standalone here.
-                $theme->asset()->container('footer')->usePath()->add('home-page-header-js', 'js/new-home-page/header.js', [], [], $version);
             }
 
             // "How It Works" (Buyer) standalone page - same stable-route-name
