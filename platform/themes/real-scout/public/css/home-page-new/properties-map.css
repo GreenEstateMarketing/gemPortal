@@ -38,16 +38,171 @@
     box-sizing: border-box;
 }
 
+/* List pane = scrolling cards + pager pinned underneath. */
 .properties-split__list {
     flex: 0 0 var(--list-width);
     width: var(--list-width);
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #f6f7f8;
+}
+
+.properties-split__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 10px 8px 16px 10px;
-    background: #f6f7f8;
     scrollbar-width: thin;
     scrollbar-color: #c5cad0 transparent;
+}
+
+/* =========================================================
+   PAGER (under the list)
+   ========================================================= */
+.properties-pager[hidden] {
+    display: none;
+}
+
+.properties-pager {
+    container-type: inline-size;
+    flex-shrink: 0;
+    padding: 10px 12px 12px;
+    background: #ffffff;
+    border-top: 1px solid var(--gp-line);
+    box-shadow: 0 -4px 12px rgba(16, 24, 32, 0.05);
+}
+
+.properties-pager__summary {
+    margin: 0 0 8px;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.properties-pager__summary strong {
+    color: var(--gp-text);
+    font-weight: 700;
+}
+
+.properties-pager__controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.properties-pager__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--gp-line);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--gp-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.properties-pager__btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.properties-pager__btn:hover:not(:disabled):not([aria-current]),
+.properties-pager__btn:focus-visible {
+    border-color: var(--gp-green);
+    color: var(--gp-green);
+    outline: none;
+}
+
+.properties-pager__btn[aria-current="page"] {
+    background: var(--gp-green);
+    border-color: var(--gp-green);
+    color: #ffffff;
+    cursor: default;
+}
+
+.properties-pager__btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.properties-pager__gap {
+    min-width: 18px;
+    color: #9ca3af;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* "Go to page [select] of N" */
+.properties-pager__jump {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    color: #6b7280;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.properties-pager__jump label {
+    margin: 0;
+    font-weight: 600;
+}
+
+.properties-pager__select {
+    height: 30px;
+    min-width: 64px;
+    padding: 0 26px 0 10px;
+    border: 1px solid var(--gp-line);
+    border-radius: 8px;
+    background: #f3f4f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 12px;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    color: var(--gp-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.properties-pager__select:focus {
+    outline: none;
+    border-color: var(--gp-green);
+    box-shadow: 0 0 0 3px rgba(46, 139, 34, 0.15);
+}
+
+[dir="rtl"] .properties-pager__select {
+    padding: 0 10px 0 26px;
+    background-position: left 8px center;
+}
+
+/* Narrow list (or phone): drop the number buttons - Prev/Next plus the
+   "Go to page" dropdown still reach every page. */
+@container (max-width: 360px) {
+    .properties-pager__num,
+    .properties-pager__gap {
+        display: none;
+    }
+}
+
+[dir="rtl"] .properties-pager__btn svg {
+    transform: scaleX(-1);
 }
 
 .properties-split__results {
@@ -378,6 +533,13 @@
     font-family: var(--header-font-body);
 }
 
+.properties-map-popup--loading {
+    padding: 18px 0;
+    color: #6b7280;
+    font-size: 13px;
+    text-align: center;
+}
+
 .properties-map-popup__image {
     display: block;
     width: 100%;
@@ -518,7 +680,18 @@
         flex: none;
         width: 100%;
         overflow: visible;
-        padding: 12px 16px 24px;
+    }
+
+    .properties-split__scroll {
+        overflow: visible;
+        padding: 12px 16px 16px;
+    }
+
+    .properties-pager {
+        box-shadow: none;
+        border-top: 0;
+        background: transparent;
+        padding: 0 16px 24px;
     }
 
     .properties-split__map {
@@ -550,6 +723,6 @@
     padding-left: 26px;
 }
 
-[dir="rtl"] .properties-split__list {
+[dir="rtl"] .properties-split__scroll {
     padding: 10px 10px 16px 8px;
 }

@@ -9,18 +9,29 @@
 --}}
 <section class="properties-split" id="properties-split">
     <div class="properties-split__list" id="properties-split-list">
-        <div id="properties-search-results" class="properties-split__results" aria-live="polite">
-            <p class="properties-split__empty">{{ __('Loading properties...') }}</p>
+        <div class="properties-split__scroll" id="properties-split-scroll">
+            <div id="properties-search-results" class="properties-split__results" aria-live="polite">
+                <p class="properties-split__empty">{{ __('Loading properties...') }}</p>
+            </div>
+
+            {{-- Shown only when a search comes back empty: the same search
+                 progressively broadened (area, then city removed) by
+                 FlexHomeController::ajaxGetProperties. --}}
+            <div id="properties-search-suggestions" class="properties-split__suggestions" style="display:none">
+                <h3 class="properties-split__suggestions-heading">{{ __('You might also be interested in') }}</h3>
+                <p class="properties-highlights__suggestions-text properties-split__suggestions-text"></p>
+                <div class="properties-highlights__grid properties-split__results"></div>
+            </div>
         </div>
 
-        {{-- Shown only when a search comes back empty: the same search
-             progressively broadened (area, then city removed) by
-             FlexHomeController::ajaxGetProperties. --}}
-        <div id="properties-search-suggestions" class="properties-split__suggestions" style="display:none">
-            <h3 class="properties-split__suggestions-heading">{{ __('You might also be interested in') }}</h3>
-            <p class="properties-highlights__suggestions-text properties-split__suggestions-text"></p>
-            <div class="properties-highlights__grid properties-split__results"></div>
-        </div>
+        {{-- Pager for the list (10 per page) - filled by properties-map.js.
+             The map always shows every matching property regardless. --}}
+        <nav class="properties-pager" id="properties-pager" aria-label="{{ __('Results pages') }}" hidden
+            data-label-prev="{{ __('Prev') }}" data-label-next="{{ __('Next') }}"
+            data-label-page="{{ __('Page :current of :last') }}"
+            data-label-summary="{{ __('Showing :from–:to of :total properties') }}"
+            data-label-summary-one="{{ __('Showing 1 property') }}"
+            data-label-jump="{{ __('Go to page') }}" data-label-of="{{ __('of :last') }}"></nav>
     </div>
 
     <div class="properties-split__resizer" id="properties-split-resizer" role="separator"

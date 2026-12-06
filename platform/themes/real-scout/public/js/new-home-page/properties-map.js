@@ -70,6 +70,8 @@
     var searchForm = document.getElementById('properties-search-form');
     var split = document.getElementById('properties-split');
     var listPane = document.getElementById('properties-split-list');
+    var scrollPane = document.getElementById('properties-split-scroll') || listPane;
+    var pager = document.getElementById('properties-pager');
     var resizer = document.getElementById('properties-split-resizer');
     var resultsList = document.getElementById('properties-search-results');
     var suggestionsSection = document.getElementById('properties-search-suggestions');
@@ -277,6 +279,12 @@
         }
 
         resultsList.innerHTML = properties.map(buildResultCardHtml).join('');
+        if (activeId !== null) {
+            var activeCard = cardFor(activeId);
+            if (activeCard) {
+                activeCard.classList.add('is-active');
+            }
+        }
         renderSuggestions(null);
     }
 
@@ -333,26 +341,69 @@
         var card = cardFor(id);
         if (card) {
             card.classList.add('is-active');
-            if (scrollIntoView && listPane) {
+            if (scrollIntoView && scrollPane) {
                 // Scroll the list pane only (not the page).
-                var top = Math.max(0, listPane.scrollTop + card.getBoundingClientRect().top - listPane.getBoundingClientRect().top - 12);
-                var startTop = listPane.scrollTop;
-                listPane.scrollTo({ top: top, behavior: 'smooth' });
+                var top = Math.max(0, scrollPane.scrollTop + card.getBoundingClientRect().top - scrollPane.getBoundingClientRect().top - 12);
+                var startTop = scrollPane.scrollTop;
+                scrollPane.scrollTo({ top: top, behavior: 'smooth' });
                 // Some browsers/settings skip smooth scrolling entirely -
                 // jump there if it hasn't started moving.
                 setTimeout(function () {
-                    if (listPane.scrollTop === startTop && startTop !== top) {
-                        listPane.scrollTop = top;
+                    if (scrollPane.scrollTop === startTop && startTop !== top) {
+                        scrollPane.scrollTop = top;
                     }
                 }, 400);
             }
         }
     }
 
+    var POPUP_LOADING_HTML = '<div class="properties-map-popup properties-map-popup--loading">Loading...</div>';
+    var pinDetailsCache = {};
+
+    function loadPinDetails(id, popup) {
+        var cached = pinDetailsCache[id];
+
+        if (cached && cached.data) {
+            popup.setContent(buildPopupHtml(cached.data));
+            popup.update();
+            return;
+        }
+
+        if (!cached) {
+            pinDetailsCache[id] = cached = {
+                request: getJson(new URLSearchParams({ type: 'map-pin', id: id }))
+                    .then(function (json) {
+                        if (!json || json.error || !json.data) {
+                            throw new Error('not found');
+                        }
+                        cached.data = json.data;
+                        return json.data;
+                    })
+            };
+        }
+
+        cached.request
+            .then(function (data) {
+                if (popup.isOpen()) {
+                    popup.setContent(buildPopupHtml(data));
+                    popup.update();
+                }
+            })
+            .catch(function () {
+                delete pinDetailsCache[id];
+                if (popup.isOpen()) {
+                    popup.setContent('<div class="properties-map-popup properties-map-popup--loading">Details unavailable.</div>');
+                }
+            });
+    }
+
     function renderPins(properties) {
         clusterGroup.clearLayers();
         markersById = {};
         activeId = null;
+        // Same order as the list pages (shared filters + sort), so a pin's
+        // position tells us which page its card is on.
+        pinOrder = (properties || []).map(function (property) { return String(property.id); });
 
         var markers = [];
 
@@ -364,8 +415,10 @@
                 return;
             }
 
-            var marker = L.marker([lat, lng], { icon: singleIcon, keyboard: true, title: property.name || '' })
-                .bindPopup(buildPopupHtml(property), {
+            // Pins arrive as just id + coordinates; the popup's details
+            // are fetched the first time it opens (see loadPinDetails).
+            var marker = L.marker([lat, lng], { icon: singleIcon, keyboard: true })
+                .bindPopup(POPUP_LOADING_HTML, {
                     minWidth: 230,
                     maxWidth: 230,
                     // Scopes the popup-width override in properties-map.css
@@ -374,7 +427,11 @@
                 });
 
             marker.on('click', function () {
-                setActive(property.id, true);
+                showCardFor(property.id);
+            });
+
+            marker.on('popupopen', function (event) {
+                loadPinDetails(property.id, event.popup);
             });
 
             markersById[property.id] = marker;
@@ -459,34 +516,230 @@
         });
     }
 
-    function fetchAndRenderPins(params) {
-        var query = new URLSearchParams(params);
+    // ---------------------------------------------------------------
+    // Fetching: one page of cards for the list, every match for the map
+    // ---------------------------------------------------------------
+    var PER_PAGE = 10;
+    var currentParams = null;   // filters of the last search (URLSearchParams)
+    var currentPage = 1;
+    var lastPage = 1;
+    var pinOrder = [];
+    var listRequestId = 0;
+
+    function getJson(params) {
+        return fetch(ajaxUrl + '?' + params.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+            credentials: 'same-origin'
+        }).then(function (res) { return res.json(); });
+    }
+
+    function withParams(extra) {
+        var params = new URLSearchParams(currentParams);
+        Object.keys(extra).forEach(function (key) {
+            params.set(key, extra[key]);
+        });
+        return params;
+    }
+
+    // Reflect the list page in the address bar (dropped for page 1) so a
+    // reload or shared link opens the same page.
+    function syncPageInUrl(page) {
+        var query = new URLSearchParams(window.location.search);
+        if (page > 1) {
+            query.set('page', page);
+        } else {
+            query.delete('page');
+        }
+        var qs = query.toString();
+        history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+    }
+
+    function loadPage(page) {
+        var requestId = ++listRequestId;
 
         showListMessage('Searching...');
         if (suggestionsSection) {
             suggestionsSection.style.display = 'none';
         }
 
-        fetch(ajaxUrl + '?' + query.toString(), {
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-            .then(function (res) { return res.json(); })
+        return getJson(withParams({ page: page, per_page: PER_PAGE }))
             .then(function (json) {
+                if (requestId !== listRequestId) {
+                    return null; // a newer page/search was requested meanwhile
+                }
+
+                var meta = (json && json.meta) || {};
+
+                // Asked for a page past the end (e.g. an old ?page= link):
+                // fall back to the last real page.
+                if (meta.last_page && page > meta.last_page && meta.total > 0) {
+                    return loadPage(meta.last_page);
+                }
+
                 var data = json && Array.isArray(json.data) ? json.data : [];
                 favouriteIds = {};
                 ((json && json.favourite_ids) || []).forEach(function (fid) {
                     favouriteIds[fid] = true;
                 });
+
+                currentPage = meta.current_page || page;
+                lastPage = meta.last_page || 1;
+
                 renderResultsList(data, json && json.suggestions);
-                renderPins(data);
-                if (listPane) {
-                    listPane.scrollTop = 0;
+                renderPager(meta);
+                syncPageInUrl(data.length ? currentPage : 1);
+                if (scrollPane) {
+                    scrollPane.scrollTop = 0;
                 }
+                return json;
             })
             .catch(function () {
-                renderResultsList([]);
+                if (requestId === listRequestId) {
+                    renderResultsList([]);
+                    renderPager(null);
+                }
+                return null;
+            });
+    }
+
+    function loadPins() {
+        return getJson(withParams({ pins: 1 }))
+            .then(function (json) {
+                renderPins(json && Array.isArray(json.data) ? json.data : []);
+            })
+            .catch(function () {
                 renderPins([]);
             });
+    }
+
+    function runSearch(params, page) {
+        currentParams = new URLSearchParams(params);
+        currentParams.delete('page');
+        currentParams.delete('per_page');
+        currentParams.delete('pins');
+        loadPins();
+        return loadPage(page || 1);
+    }
+
+    // Pin clicked: highlight its card, switching to the card's page first
+    // when it isn't on the page being shown.
+    function showCardFor(id) {
+        var index = pinOrder.indexOf(String(id));
+        var page = index === -1 ? currentPage : Math.floor(index / PER_PAGE) + 1;
+
+        if (page === currentPage || cardFor(id)) {
+            setActive(id, true);
+            return;
+        }
+
+        activeId = null;
+        loadPage(page).then(function () {
+            setActive(id, true);
+        });
+    }
+
+    // ---------------------------------------------------------------
+    // Pager
+    // ---------------------------------------------------------------
+    var CHEVRON_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+    var CHEVRON_RIGHT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+    function label(key, replacements) {
+        var text = (pager && pager.getAttribute('data-label-' + key)) || '';
+        Object.keys(replacements || {}).forEach(function (name) {
+            text = text.replace(':' + name, replacements[name]);
+        });
+        return escapeHtml(text);
+    }
+
+    // First, last, current ±1, with "…" for the gaps: 1 … 4 [5] 6 … 13
+    function pageList(current, last) {
+        var pages = [];
+        for (var p = 1; p <= last; p++) {
+            if (p === 1 || p === last || Math.abs(p - current) <= 1) {
+                pages.push(p);
+            } else if (pages[pages.length - 1] !== '…') {
+                pages.push('…');
+            }
+        }
+        return pages;
+    }
+
+    // "Go to page [select] of N" - jump straight to any page.
+    function jumpHtml(current, last) {
+        if (last < 2) {
+            return '';
+        }
+        var options = '';
+        for (var p = 1; p <= last; p++) {
+            options += '<option value="' + p + '"' + (p === current ? ' selected' : '') + '>' + p + '</option>';
+        }
+        return '<div class="properties-pager__jump">' +
+            '<label for="properties-pager-select">' + label('jump') + '</label>' +
+            '<select id="properties-pager-select" class="properties-pager__select">' + options + '</select>' +
+            '<span>' + label('of', { last: last }) + '</span>' +
+            '</div>';
+    }
+
+    function renderPager(meta) {
+        if (!pager) {
+            return;
+        }
+
+        if (!meta || !meta.total) {
+            pager.hidden = true;
+            pager.innerHTML = '';
+            return;
+        }
+
+        var current = meta.current_page || 1;
+        var last = meta.last_page || 1;
+
+        var numbers = pageList(current, last).map(function (p) {
+            if (p === '…') {
+                return '<span class="properties-pager__gap" aria-hidden="true">…</span>';
+            }
+            return '<button type="button" class="properties-pager__btn properties-pager__num" data-page="' + p + '"' +
+                (p === current ? ' aria-current="page"' : ' aria-label="Page ' + p + '"') + '>' + p + '</button>';
+        }).join('');
+
+        pager.innerHTML =
+            '<p class="properties-pager__summary">' +
+            (meta.total === 1 ? label('summary-one') : label('summary', { from: meta.from || 0, to: meta.to || 0, total: meta.total })) +
+            ' &middot; <strong>' + label('page', { current: current, last: last }) + '</strong>' +
+            '</p>' +
+            '<div class="properties-pager__controls">' +
+            '<button type="button" class="properties-pager__btn properties-pager__prev" data-page="' + (current - 1) + '"' +
+            (current <= 1 ? ' disabled' : '') + '>' + CHEVRON_LEFT + label('prev') + '</button>' +
+            numbers +
+            '<button type="button" class="properties-pager__btn properties-pager__next" data-page="' + (current + 1) + '"' +
+            (current >= last ? ' disabled' : '') + '>' + label('next') + CHEVRON_RIGHT + '</button>' +
+            '</div>' +
+            jumpHtml(current, last);
+        pager.hidden = false;
+    }
+
+    if (pager) {
+        pager.addEventListener('click', function (event) {
+            var button = event.target.closest('button[data-page]');
+            if (!button || button.disabled || button.hasAttribute('aria-current')) {
+                return;
+            }
+            var page = parseInt(button.getAttribute('data-page'), 10);
+            if (page >= 1 && page <= lastPage && currentParams) {
+                loadPage(page);
+            }
+        });
+
+        pager.addEventListener('change', function (event) {
+            if (!event.target.matches('.properties-pager__select')) {
+                return;
+            }
+            var page = parseInt(event.target.value, 10);
+            if (page >= 1 && page <= lastPage && page !== currentPage && currentParams) {
+                loadPage(page);
+            }
+        });
     }
 
     // ---------------------------------------------------------------
@@ -658,7 +911,10 @@
         });
 
         params.set('type', 'mapsearch');
-        params.set('per_page', 300);
+        // The location box says exactly what's searched (the visitor's city
+        // is prefilled there server-side) - so an empty box means everywhere,
+        // not the session's detected city.
+        params.set('no_location_default', 1);
 
         return params;
     }
@@ -681,7 +937,8 @@
         // The form is prefilled server-side from the query string, so the
         // first load is just a normal search with whatever it holds (no
         // filters = the server's visitor-location default, as before).
-        fetchAndRenderPins(buildSearchParams(searchForm));
+        var initialPage = parseInt(new URLSearchParams(window.location.search).get('page'), 10);
+        runSearch(buildSearchParams(searchForm), initialPage > 0 ? initialPage : 1);
 
         // A city/area handed over from the home page sits in hidden inputs
         // and would win over anything typed (city_id beats location in the
@@ -702,7 +959,8 @@
             var newUrl = window.location.pathname + (rawParams.toString() ? '?' + rawParams.toString() : '');
             history.replaceState(null, '', newUrl);
 
-            fetchAndRenderPins(buildSearchParams(searchForm));
+            // A new search always starts from page 1.
+            runSearch(buildSearchParams(searchForm), 1);
         });
     }
 })();

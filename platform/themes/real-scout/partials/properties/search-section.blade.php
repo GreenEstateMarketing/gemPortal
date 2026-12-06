@@ -28,6 +28,26 @@
             ->value('name');
     }
 
+    // Fresh visit with no location in the URL: start from the visitor's
+    // detected city (session visitor_location, from browser/IP) - shown in
+    // the box so it's clear what's being filtered, and clearing the box
+    // searches all properties. Only when that city actually has listings,
+    // so nobody lands on an empty page.
+    if ($locationValue === '' && ! request()->hasAny(['location', 'city_id', 'keyword'])) {
+        $visitorLocation = session('visitor_location', []);
+        $visitorCityId = ($visitorLocation['source'] ?? 'default') !== 'default' ? ($visitorLocation['city_id'] ?? null) : null;
+
+        if ($visitorCityId) {
+            $hasListings = app(\Botble\RealEstate\Repositories\Interfaces\PropertyInterface::class)
+                ->getPropertiesByMap(['city_id' => $visitorCityId], ['paginate' => ['per_page' => 1, 'current_paged' => 1]])
+                ->total() > 0;
+
+            if ($hasListings) {
+                $locationValue = (string) \Illuminate\Support\Facades\DB::table('cities')->where('id', $visitorCityId)->value('name');
+            }
+        }
+    }
+
     // Price steps in USD, converted to the visitor's currency and rounded
     // to two significant figures so they read as round numbers.
     $currency = function_exists('get_application_currency') ? get_application_currency() : null;

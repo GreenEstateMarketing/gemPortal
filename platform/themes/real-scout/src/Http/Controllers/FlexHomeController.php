@@ -36,6 +36,7 @@ use Theme;
 use Theme\FlexHome\Http\Resources\AgentSearchResource;
 use Theme\FlexHome\Http\Resources\PostResource;
 use Theme\FlexHome\Http\Resources\PropertyResource;
+use Theme\FlexHome\Http\Resources\PropertyPinResource;
 use App\Models\area;
 use DB;
 use Theme\FlexHome\Http\Resources\ProjectResource;
@@ -199,9 +200,15 @@ class FlexHomeController extends PublicController
      */
     private function getMapSearchPropertiesWithLocationDefault(array $filters, array $params)
     {
+        // The /properties page shows the visitor's city in its location box
+        // instead (see properties/search-section.blade.php), so its requests
+        // opt out of this hidden scoping: an empty box means everywhere.
+        $skipDefault = !empty($filters['no_location_default']);
+        unset($filters['no_location_default']);
+
         $userSuppliedLocation = !empty($filters['city_id']) || !empty($filters['location']);
 
-        if ($userSuppliedLocation) {
+        if ($userSuppliedLocation || $skipDefault) {
             return app(PropertyInterface::class)->getPropertiesByMap($filters, $params);
         }
 
@@ -418,18 +425,39 @@ class FlexHomeController extends PublicController
 
                 $request['type'] = $request['property_type'];
                 unset($request['property_type']);
+                $pinsOnly = $request->boolean('pins');
+                unset($request['pins']);
                 $filters = $request->input();
+
+                // pins=1: every match, slim fields, for the /properties map.
+                // Otherwise one page of full cards for the results list.
+                $perPage = $pinsOnly
+                    ? 5000
+                    : max(1, min(50, (int) $request->input('per_page', theme_option('number_of_properties_per_page', 10)) ?: 10));
+
                 $params = [
                     'paginate' => [
-                        'per_page' => $request->input('per_page') ? (int) $request->input('per_page') : (int) theme_option(
-                            'number_of_properties_per_page',
-                            10
-                        ),
-                        'current_paged' => $request->input('page', 1),
+                        'per_page' => $perPage,
+                        'current_paged' => $pinsOnly ? 1 : max(1, (int) $request->input('page', 1)),
                     ],
                     'order_by' => ['re_properties.created_at' => 'DESC'],
                 ];
+
+                if ($pinsOnly) {
+                    // Pins need only their id and coordinates - no relations,
+                    // no full rows. Popup details load per pin on click
+                    // (type=map-pin below).
+                    $params['select'] = ['re_properties.id', 're_properties.latitude', 're_properties.longitude'];
+                    $params['with'] = [];
+                }
+
                 $properties = $this->getMapSearchPropertiesWithLocationDefault($filters, $params);
+
+                if ($pinsOnly) {
+                    return $response
+                        ->setData(PropertyPinResource::collection($properties))
+                        ->toApiResponse();
+                }
 
                 if ($properties->total() === 0) {
                     $suggestions = $this->buildEmptyResultSuggestions($filters);
@@ -439,6 +467,25 @@ class FlexHomeController extends PublicController
                 // so the /properties list can show filled hearts (one query).
                 $favouriteIds = $this->getFavouriteIdsFor(collect($properties->items())->pluck('id')->all());
                 break;
+
+            case 'map-pin':
+                // One property's popup details for a clicked /properties map
+                // pin - same visibility rules as the map search itself.
+                $property = Property::query()
+                    ->notExpired()
+                    ->notDisabled()
+                    ->where('re_properties.id', (int) $request->input('id'))
+                    ->where('re_properties.moderation_status', ModerationStatusEnum::APPROVED)
+                    ->where('re_properties.status', '!=', PropertyStatusEnum::UNPUBLISHED)
+                    ->where('re_properties.date_published', '>=', Property::publishWindowCutoff())
+                    ->with(['currency', 'city.state', 'category'])
+                    ->first();
+
+                if (!$property) {
+                    return $response->setError()->setCode(404)->setMessage(__('Property not found.'));
+                }
+
+                return $response->setData(new PropertyPinResource($property));
         }
 
         return $response

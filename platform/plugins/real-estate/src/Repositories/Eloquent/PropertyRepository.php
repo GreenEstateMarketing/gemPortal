@@ -472,6 +472,11 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                 break;
         }
 
+        // Tie-breaker so rows sharing the sort value keep one fixed order -
+        // the /properties list pages and its map-pin request must agree on
+        // which property sits on which page.
+        $orderBy['re_properties.id'] = 'desc';
+
         $params = array_merge([
             'condition' => [
                 ['re_properties.status', 'NOT_IN', [PropertyStatusEnum::UNPUBLISHED]],
