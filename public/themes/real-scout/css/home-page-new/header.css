@@ -31,49 +31,8 @@
     padding: 0 24px;
 }
 
-/* =========================================================
-   TOP UTILITY BAR
-   ========================================================= */
-.top-bar {
-    background: var(--header-navy);
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 13px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.top-bar__inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 42px;
-}
-
-.top-bar__left,
-.top-bar__right {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-}
-
-.top-bar__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: rgba(255, 255, 255, 0.75);
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color 0.2s ease;
-}
-
-.top-bar__item:hover {
-    color: var(--header-gold);
-}
-
-.top-bar__item i {
-    color: var(--header-gold);
-    font-size: 13px;
-    line-height: 1;
-}
+/* Top utility bar (.top-bar) now lives in css/site-header.css -
+   it renders on every page via partials/top-bar.blade.php. */
 
 /* Simple icon fallbacks if you're not using an icon font yet.
    Replace the .icon-* classes with your icon font (e.g. IcoMoon, FontAwesome)
@@ -109,7 +68,7 @@
 
 .home-page-new .gem-header {
     position: absolute;
-    top: 42px; /* .top-bar__inner's fixed height, constant across breakpoints */
+    top: 42px; /* .top-bar's fixed height (site-header.css), constant across breakpoints */
     left: 0;
     right: 0;
     background: transparent;
@@ -279,14 +238,6 @@
 
 /* Mobile nav breakpoint */
 @media (max-width: 860px) {
-    .top-bar__left {
-        display: none;
-    }
-
-    .top-bar__inner {
-        justify-content: center;
-    }
-
     .hero {
         padding-top: 40px;
         min-height: 560px;
@@ -313,11 +264,6 @@
 @media (max-width: 480px) {
     .site-header .container {
         padding: 0 18px;
-    }
-
-    .top-bar__right {
-        gap: 14px;
-        font-size: 11px;
     }
 
     .home-page-new .gem-header__inner {
