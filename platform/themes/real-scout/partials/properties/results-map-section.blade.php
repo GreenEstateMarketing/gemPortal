@@ -14,14 +14,6 @@
                 <p class="properties-split__empty">{{ __('Loading properties...') }}</p>
             </div>
 
-            {{-- Shown only when a search comes back empty: the same search
-                 progressively broadened (area, then city removed) by
-                 FlexHomeController::ajaxGetProperties. --}}
-            <div id="properties-search-suggestions" class="properties-split__suggestions" style="display:none">
-                <h3 class="properties-split__suggestions-heading">{{ __('You might also be interested in') }}</h3>
-                <p class="properties-highlights__suggestions-text properties-split__suggestions-text"></p>
-                <div class="properties-highlights__grid properties-split__results"></div>
-            </div>
         </div>
 
         {{-- Pager for the list (10 per page) - filled by properties-map.js.
@@ -47,5 +39,17 @@
             data-visitor-lat="{{ session('visitor_location.lat') }}"
             data-visitor-lng="{{ session('visitor_location.lng') }}"
             data-visitor-source="{{ session('visitor_location.source') }}"></div>
+    </div>
+</section>
+
+{{-- "You might also be interested in" - full width under the map, shown
+     only when a search comes back empty: the same search progressively
+     broadened (area, then city removed) by FlexHomeController::ajaxGetProperties. --}}
+<section class="properties-suggestions" id="properties-search-suggestions" style="display:none"
+    aria-labelledby="properties-suggestions-heading">
+    <div class="properties-suggestions__inner">
+        <h2 class="properties-suggestions__heading" id="properties-suggestions-heading">{{ __('You might also be interested in') }}</h2>
+        <p class="properties-suggestions__text"></p>
+        <div class="properties-suggestions__grid"></div>
     </div>
 </section>

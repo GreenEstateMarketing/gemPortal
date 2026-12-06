@@ -75,8 +75,8 @@
     var resizer = document.getElementById('properties-split-resizer');
     var resultsList = document.getElementById('properties-search-results');
     var suggestionsSection = document.getElementById('properties-search-suggestions');
-    var suggestionsList = suggestionsSection ? suggestionsSection.querySelector('.properties-split__results') : null;
-    var suggestionsText = suggestionsSection ? suggestionsSection.querySelector('.properties-split__suggestions-text') : null;
+    var suggestionsList = suggestionsSection ? suggestionsSection.querySelector('.properties-suggestions__grid') : null;
+    var suggestionsText = suggestionsSection ? suggestionsSection.querySelector('.properties-suggestions__text') : null;
     var isRtl = document.documentElement.dir === 'rtl' || document.body.dir === 'rtl';
 
     // ---------------------------------------------------------------
@@ -274,7 +274,13 @@
 
         if (!properties.length) {
             showListMessage('No properties found matching your search criteria.');
-            renderSuggestions(suggestions);
+            // Similar listings are shown full width under the map, not in
+            // this list - point there when there are any.
+            if (renderSuggestions(suggestions)) {
+                resultsList.insertAdjacentHTML('beforeend',
+                    '<button type="button" class="properties-split__see-similar" data-scroll-suggestions>' +
+                    'See similar properties below</button>');
+            }
             return;
         }
 
@@ -292,12 +298,12 @@
     // sends only when the exact search came back empty.
     function renderSuggestions(suggestions) {
         if (!suggestionsSection) {
-            return;
+            return false;
         }
 
         if (!suggestions || !suggestions.data || !suggestions.data.length) {
             suggestionsSection.style.display = 'none';
-            return;
+            return false;
         }
 
         if (suggestionsText) {
@@ -308,6 +314,7 @@
         }
 
         suggestionsSection.style.display = '';
+        return true;
     }
 
     // ---------------------------------------------------------------
@@ -475,7 +482,7 @@
 
         // Wishlist hearts - same endpoint/contract as the property detail
         // page's handler (property.blade.php).
-        listPane.addEventListener('click', function (event) {
+        var onFavClick = function (event) {
             var button = event.target.closest('.property-row__fav');
             if (!button || button.dataset.loading) {
                 return;
@@ -504,7 +511,7 @@
                     } else {
                         delete favouriteIds[id];
                     }
-                    listPane.querySelectorAll('.property-row__fav[data-id="' + id + '"]').forEach(function (el) {
+                    document.querySelectorAll('.property-row__fav[data-id="' + id + '"]').forEach(function (el) {
                         el.classList.toggle('is-active', newState);
                         el.setAttribute('aria-pressed', newState ? 'true' : 'false');
                     });
@@ -513,6 +520,18 @@
                 .then(function () {
                     delete button.dataset.loading;
                 });
+        };
+
+        listPane.addEventListener('click', onFavClick);
+        if (suggestionsSection) {
+            suggestionsSection.addEventListener('click', onFavClick);
+        }
+
+        // "See similar properties below" in an empty list.
+        listPane.addEventListener('click', function (event) {
+            if (event.target.closest('[data-scroll-suggestions]') && suggestionsSection) {
+                suggestionsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         });
     }
 
