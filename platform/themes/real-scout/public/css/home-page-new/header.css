@@ -320,38 +320,8 @@
     margin: 10px 0;
 }
 
-/* Location field */
-.hero-search-card__location-input {
-    position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
-}
 
-/* The old sitewide style.css still ships a rule - .keyword-input { width:
-   calc(50% - 98px) !important } - sized for the wide old search form. It
-   still matches #parentChipContainer here (same class, kept for the
-   autocomplete JS) and collapses it to a couple of px in this compact
-   card, which in turn collapses the actual text input to ~2px wide -
-   nothing typed into it is visible and the suggestions dropdown renders
-   at that same near-zero width. Override it back to fill the field. */
-.hero-search-card__field--location .keyword-input {
-    width: 100% !important;
-}
 
-/* css/chosen.min.css also ships a bare #chipContainer rule (position:
-   absolute; top:18%; z-index:9; background:white; padding-left:10px)
-   built for the old banner overlay. #chipContainer is the JS-required
-   wrapper around the actual text input, so it can't be renamed - but
-   left absolute here it's pulled out of flow entirely, collapsing its
-   0-height parent and dropping the input ~18px below the Property
-   Type/Price fields it should line up with. Put it back in normal flow. */
-.hero-search-card__field--location #chipContainer {
-    position: static;
-    top: auto;
-    z-index: auto;
-    background: transparent;
-    padding-left: 0;
-}
 
 .hero-search-card__input {
     /* css/style.css: input[type="text"] { width:100%; border:1px solid
@@ -367,93 +337,94 @@
     background: transparent;
 }
 
-.hero-search-card__input--ghost {
-    /* The ghost input previews the autocomplete hint text behind what
-       you're typing (a11y/UX pattern from the plugin). It's a plain
-       sibling <input> in the markup, so with no positioning it just
-       stacks below the real input as a second empty-looking box - stack
-       it exactly on top instead so only one is ever visible at a time. */
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    color: #9ca3af;
-}
-
-/* Location field: area/keyword input + City dropdown side by side, same
-   two-part layout as realscouthomepage. The native <select id="city_id">
-   itself stays invisible - homechoosen.js's select2() call hides it via
-   its own .select2-hidden-accessible rule (clip/position, in css/
-   select2-custom.min.css) and renders the actual visible widget as a
-   separate <span class="select2-container"> right after it, which is
-   what everything below actually styles. */
+/* Location field: a single free-text box (see the location-text rule below). */
 .hero-search-card__location-row {
     display: flex;
     align-items: center;
     /* NOT height:100% - that's 100% of the field's whole content box,
        which also has to fit the "LOCATION" label above this row. Sizing
        the row to the full box while the label already takes some of it
-       pushed the row (input, divider, city dropdown - everything)
-       past the field's own bottom edge. Let it size to its own content
+       pushed the row past the field's own bottom edge. Let it size to its own content
        instead, same as every other field's trigger row does. */
 }
 
-.hero-search-card__location-divider {
-    width: 1px;
-    align-self: stretch;
-    background: #e5e7eb;
-    margin: 0 10px;
-    flex-shrink: 0;
+/* Free-text location box (same as the /properties search bar). */
+.hero-search-card__location-text {
+    height: 24px;
 }
 
-.hero-search-card__field--location .select2-container {
-    flex: 0 0 42%;
-    min-width: 0;
-    font-size: 14px;
+.hero-search-card__location-text::placeholder {
+    color: #9ca3af;
 }
 
-.hero-search-card__field--location .select2-selection--single {
-    background: transparent !important;
-    border: none !important;
-    height: auto !important;
+/* ---- Basic filters row: Min/Max Price, Beds, Baths (+ Area Unit link) ----
+   Same option lists as the /properties bar (theme functions.php). Boxes
+   reuse the card's existing select--arrow look. */
+.hero-search-card__basic {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.hero-search-card__basic-field {
     position: relative;
-    display: flex;
-    align-items: center;
-    padding: 0 18px 0 0 !important;
+    margin: 0;
+    min-width: 0;
 }
 
-.hero-search-card__field--location .select2-selection__rendered {
-    padding: 0 !important;
-    line-height: normal !important;
-    color: var(--header-navy) !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.hero-search-card__basic-field .form-control {
+    width: 100%;
+    height: 40px;
+    padding: 0 30px 0 12px;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--header-navy);
+    font-size: 13px;
+    font-weight: 500;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    cursor: pointer;
 }
 
-.hero-search-card__field--location .select2-selection__placeholder {
-    color: var(--header-navy) !important;
+.hero-search-card__basic-field .form-control:focus {
+    border-color: var(--header-gold) !important;
+    box-shadow: none;
+    outline: none;
 }
 
-/* select2's own arrow (.select2-selection__arrow b) has a hardcoded
-   margin-top:12px baked in for the old, taller default select2 height -
-   in this compact row that pushes the triangle out below the input
-   entirely instead of centering it. Hide it and draw the same chevron
-   used by the Property Type / Price triggers elsewhere on this card. */
-.hero-search-card__field--location .select2-selection__arrow {
-    display: none;
-}
-
-.hero-search-card__field--location .select2-selection--single::after {
-    content: "";
+.hero-search-card__basic-field i {
     position: absolute;
-    right: 2px;
     top: 50%;
-    width: 8px;
-    height: 8px;
-    border-right: 2px solid #9ca3af;
-    border-bottom: 2px solid #9ca3af;
-    transform: translateY(-70%) rotate(45deg);
+    right: 12px;
+    transform: translateY(-50%);
+    color: #6b7280;
+    pointer-events: none;
 }
+
+.hero-search-card__area-unit {
+    grid-column: 1 / -1;
+    justify-self: start;
+    font-size: 13px;
+}
+
+[dir="rtl"] .hero-search-card__basic-field .form-control {
+    padding: 0 12px 0 30px;
+}
+
+[dir="rtl"] .hero-search-card__basic-field i {
+    right: auto;
+    left: 12px;
+}
+
+
+
+
+
+
+
 
 /* Property Type / Price triggers */
 .hero-search-card__dropdown-trigger {
@@ -490,18 +461,7 @@
     flex-shrink: 0;
 }
 
-/* ---- More Filters bar (toggle + Price Range + Area Unit + Currency) ---- */
-.hero-search-card__advanced-bar {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 14px;
-}
 
-.hero-search-card__advanced-bar-item {
-    display: inline-flex;
-}
 
 .hero-search-card__advanced-bar-trigger {
     font-size: 13px;
@@ -511,12 +471,6 @@
     white-space: nowrap;
 }
 
-.hero-search-card__advanced-bar-trigger .currency,
-.hero-search-card__advanced-bar-trigger .min_price_text,
-.hero-search-card__advanced-bar-trigger .max_price_text {
-    font-weight: 400;
-    color: #6b7280;
-}
 
 a.hero-search-card__advanced-bar-trigger.area-unit,
 a.hero-search-card__advanced-bar-trigger.currency {
@@ -548,44 +502,9 @@ a.hero-search-card__advanced-bar-trigger.currency {
     background: #000;
 }
 
-/* ---- More Filters (advanced) ---- */
-.hero-search-card__advanced-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--header-navy);
-    text-decoration: none;
-}
 
-/* Visibility is NOT handled here - css/theme-css.css already has
-   .advanced-search-content { display:none } and .advanced-search-
-   content.active { display:block }, driven by js/app.js's own
-   .advanced-search-toggler click handler, which correctly shows only
-   whichever ONE of .property-advanced-search / .project-advanced-search
-   matches the current Buy/Rent/Projects tab. This only adds spacing once
-   theme-css.css has already made a panel visible. */
-.hero-search-card__advanced-panel.active {
-    /* !important needed: the base .hero-search-card__advanced-panel rule
-       (further down, neutralizing theme-css.css's old absolute overlay)
-       sets padding:0 !important, which otherwise wins over this even
-       though .active is more specific, since !important beats specificity. */
-    margin-top: 14px;
-    padding-top: 14px !important;
-    border-top: 1px solid #e5e7eb;
-}
 
-.hero-search-card__advanced-panel .select--arrow,
-.hero-search-card__advanced-panel .price-dropdown {
-    margin-bottom: 12px;
-}
 
-.hero-search-card__advanced-panel select,
-.hero-search-card__advanced-panel .dropdown-toggle {
-    width: 100%;
-    font-size: 13px;
-}
 
 /* ---- Reset-all link + per-field "x" clear buttons ---- */
 .hero-search-card__reset-all {
@@ -616,23 +535,7 @@ a.hero-search-card__advanced-bar-trigger.currency {
     color: var(--header-navy);
 }
 
-/* Bedroom/Bathroom/Floor: the clear button sits inside the same
-   position:relative .select--arrow wrapper as the down-chevron (see
-   style-oldtheme.css's .select--arrow/.select--arrow i), positioned to its
-   left instead of in normal flex flow - the <select> itself fills the row.
-   Scoped to this panel, not the shared .select--arrow class itself, so
-   other pages reusing that class elsewhere are unaffected. */
-.hero-search-card__advanced-panel .select--arrow .hero-search-card__field-clear--select {
-    position: absolute;
-    top: 50%;
-    right: 28px;
-    transform: translateY(-50%);
-    margin-left: 0;
-}
 
-.hero-search-card__advanced-panel .select--arrow .form-control {
-    padding-right: 48px;
-}
 
 
 /* =========================================================
@@ -668,8 +571,7 @@ a.hero-search-card__advanced-bar-trigger.currency {
    ~180px-wide field is ~108px, nowhere near enough for the two-column
    category/subcategory list. Same popover is reused for the Buy/Rent
    "Property Type" field and the Sell tab's project category picker. */
-.hero-search-card__field--type .property-category-search-dropdown,
-.hero-search-card__advanced-panel .project-category-search-dropdown {
+.hero-search-card__field--type .property-category-search-dropdown {
     width: 340px !important;
 }
 
@@ -704,37 +606,7 @@ a.hero-search-card__advanced-bar-trigger.currency {
     width: 100% !important;
 }
 
-/* css/theme-css.css: .advanced-search .advanced-search-content sets
-   position:absolute, top:34px, left/right:-27px, width:calc(100% + 54px)
-   and a 70%-opacity white background - an overlay tuned for the old
-   full-width bar. Here it fights the new panel's intended in-flow
-   "push down below the field row" layout (margin-top/padding-top/
-   border-top above), so put it back in normal flow. */
-.hero-search-card__advanced-panel {
-    position: static !important;
-    top: auto !important;
-    left: auto !important;
-    right: auto !important;
-    width: 100% !important;
-    background-color: transparent !important;
-    animation: none !important;
-    justify-content: flex-start !important;
-    padding: 0 !important;
-}
 
-/* css/style.css: .price-from-to / .unit-from-to { position:relative;
-   top:-28px; padding-left:13px } - a "0 to Any" summary line the plugin
-   overlaps *upward* onto its trigger button by 28px, sized for the old
-   wide bar's taller trigger. In this panel's tighter spacing it lands on
-   top of the "Area (marla)" label text above it instead. Let it sit in
-   normal flow, right under the trigger, like every other row here. */
-.hero-search-card__advanced-panel .price-from-to,
-.hero-search-card__advanced-panel .unit-from-to {
-    position: static !important;
-    top: auto !important;
-    padding-left: 0 !important;
-    margin-top: 4px;
-}
 
 /* =========================================================
    RESPONSIVE - hero + search card
@@ -805,5 +677,12 @@ a.hero-search-card__advanced-bar-trigger.currency {
     .hero-search-card__search-label {
         margin-left: 0;
         margin-top: 8px;
+    }
+}
+
+/* Phones: the basic filters row goes 2 x 2. */
+@media (max-width: 576px) {
+    .hero-search-card__basic {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

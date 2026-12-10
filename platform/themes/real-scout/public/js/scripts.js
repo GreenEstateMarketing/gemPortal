@@ -624,6 +624,9 @@
         // file's own `$(document).ready(...)` call closes a few lines below
         // and everything after that - including the tab click handler - runs
         // in a sibling scope that a plain declaration here wouldn't reach.
+        // This load handler can run before the document-ready block at the
+        // top of this file has created the namespace - make sure it exists.
+        window.GEMlisting = window.GEMlisting || {};
         window.GEMlisting.filterPropertyCategoryDropdownByType = function (activeRel) {
             var propertyCategoryItems = $(".property-category-search-dropdown .p-category, .property-category-search-dropdown .category-li-item");
             if (activeRel === 'sale' || activeRel === 'rent') {
@@ -705,7 +708,20 @@
 
             });
 
+            // The auto-click only fills the sub-category grid for the first
+            // tab - it mustn't also pick that category for the visitor, or
+            // every search silently filters to it. Put the field back to
+            // what it was ("Any Type" unless a category was already chosen).
+            var $categoryTriggers = $("#projectdropdownMenuLink, #propertydropdownMenuLink");
+            var initialCategoryId = $("#propertydropdownMenuLink").siblings(".category_id").val() || '';
+            var initialCategoryText = $("#propertydropdownMenuLink").siblings(".category_id_text").html();
+
             $(".category-parent-active").trigger("click");
+
+            $categoryTriggers.siblings(".category_id").val(initialCategoryId);
+            if (initialCategoryText !== undefined) {
+                $categoryTriggers.siblings(".category_id_text").html(initialCategoryText);
+            }
         })();
 
     });

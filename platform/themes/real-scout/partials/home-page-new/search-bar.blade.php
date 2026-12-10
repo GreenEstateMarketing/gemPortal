@@ -3,11 +3,12 @@
     Rendered via:   {!! Theme::partial('home-page-new/search-bar') !!}
     Included from:  home-page-new/header.blade.php, inside the hero section
 
-    IMPORTANT: This ports the working search form from the old header file.
-    All functional attributes (id, name, form action, data-* attributes) are
-    left UNCHANGED so any existing JS (autocomplete, category popover, price
-    range lists, area unit lists, currency/area modals) keeps working exactly
-    as before. Only wrapper markup and classes were added/changed for styling.
+    Fields match the /properties search bar's basic filters (free-text
+    location, Min/Max Price, Beds, Baths - shared option lists in theme
+    functions.php) plus this card's own Buy/Rent/Projects tabs and Property
+    Type picker. The tabs and the Property Type popover keep their original
+    ids/classes because app.js / scripts.js drive them (tab switching,
+    Projects routing the form to /projects, category filtering by type).
 --}}
 @if (is_plugin_active('real-estate'))
     <div class="hero-search-card">
@@ -32,61 +33,20 @@
         </div>
 
         <form action="{{ route('public.properties') }}" method="GET" id="frmhomesearch" class="hero-search-card__form">
-            <input type="hidden" id="selected-unit" name="selected-unit"
-                value="{{ getDefaultAreaByUnitForNextPage() }}" />
             <input type="hidden" name="type" value="sale" id="txttypesearch">
 
             <div class="hero-search-card__fields">
 
-                {{-- ============ LOCATION ============ --}}
+                {{-- ============ LOCATION ============
+                     Same free-text box as the /properties search bar: matches a
+                     city, neighbourhood, address or listing number there. --}}
                 <div class="hero-search-card__field hero-search-card__field--location">
                     <span class="hero-search-card__field-label">{{ __('Location') }}</span>
-
-                    {{-- Matches the old realscouthomepage layout: an area/keyword text
-                         input side by side with a City dropdown. The city select is
-                         auto-populated by scripts.js's geolocation lookup (browser
-                         geolocation -> Google reverse-geocode -> city name written into
-                         the hidden #city-name-from-map -> homechoosen.js matches it to
-                         an <option> here and selects it) - that logic already runs
-                         unconditionally on "/", it was just never visible before since
-                         this field used to hide the select entirely. --}}
                     <div class="hero-search-card__location-row">
-                        <div id="parentChipContainer" class="keyword-input hero-search-card__location-input">
-                            <div id="chipContainer">
-                                <div class="position-relative input-field-container">
-                                    <input placeholder="{{ __('Area') }}" class="hero-search-card__input"
-                                        type="text" name="" id="autocomplete-ajax" autocomplete="off" />
-                                    <input class="hero-search-card__input hero-search-card__input--ghost" type="text"
-                                        name="" id="autocomplete-ajax-x" disabled="disabled" />
-                                </div>
-                                <div id="chipViewMore" class="chip" style="display:none">
-                                    <div class="chip-content"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="hero-search-card__location-divider"></div>
-
-                        <input id="city-name-from-map" type="hidden" class="select-city-state" autocomplete="off" />
-                        @php
-                            $visitorLocation = session('visitor_location', []);
-                            // A city_id already in the query string (e.g. carried over from
-                            // this same form's own submission on another page) reflects what
-                            // was actually searched for and must win over the session's
-                            // geo-detected visitor city, which is only a first-visit default.
-                            $selectedCityId = request()->input('city_id', $visitorLocation['city_id'] ?? null);
-                        @endphp
-                        <select class="hero-search-card__city-select" id="city_id" name="city_id">
-                            <option value="0">{{ __('Select city...') }}</option>
-                            @foreach (theme_search_cities($visitorLocation['country_id'] ?? 166) as $city)
-                                <option value={{ $city->id }}
-                                    @if ($selectedCityId == $city->id) selected @endif>
-                                    {{ $city->label }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <button type="button" class="hero-search-card__field-clear" data-clear-target="city"
-                            title="{{ __('Clear city') }}" aria-label="{{ __('Clear city') }}">&times;</button>
+                        <input type="text" name="location" class="hero-search-card__input hero-search-card__location-text"
+                            value="{{ request('location') }}" autocomplete="off"
+                            placeholder="{{ __('City, Neighborhood, Address or MLS Number') }}"
+                            aria-label="{{ __('Location') }}">
                     </div>
                 </div>
 
@@ -169,347 +129,37 @@
                 </div>
             </div>
 
-            {{-- ============ MORE FILTERS (formerly "Advanced") ============
-                 Price Range / Area Unit / Change Currency sit in the same bar
-                 as the "More Filters" toggle (not inside its collapsible
-                 panel) so they stay reachable without expanding it, and so
-                 Location/Property Type above don't need a 4th squeezed field
-                 for them. --}}
-            <div class="advanced-search hero-search-card__advanced">
-                <div class="hero-search-card__advanced-bar">
-                    <a href="#" class="advanced-search-toggler hero-search-card__advanced-toggle">
-                        {{ __('More Filters') }} <i class="fas fa-caret-down"></i>
-                    </a>
+            {{-- ============ BASIC FILTERS ============
+                 The same basic filters as the /properties search bar, with the
+                 same option values (theme functions.php), so a search started
+                 here arrives on /properties with them preselected. --}}
+            @php
+                $priceOptions = gem_search_price_options();
+                $basicFilters = [
+                    'min_price' => [__('Min Price'), $priceOptions],
+                    'max_price' => [__('Max Price'), $priceOptions],
+                    'bedroom' => [__('Beds'), gem_search_room_options('bed')],
+                    'bathroom' => [__('Baths'), gem_search_room_options('bath')],
+                ];
+            @endphp
+            <div class="hero-search-card__basic">
+                @foreach ($basicFilters as $name => [$label, $options])
+                    <label class="select--arrow hero-search-card__basic-field">
+                        <span class="sr-only">{{ $label }}</span>
+                        <select name="{{ $name }}" class="form-control">
+                            <option value="">{{ $label }}</option>
+                            @foreach ($options as $value => $optionLabel)
+                                <option value="{{ $value }}" @selected((string) request($name) === (string) $value)>{{ $optionLabel }}</option>
+                            @endforeach
+                        </select>
+                        <i class="fas fa-angle-down" aria-hidden="true"></i>
+                    </label>
+                @endforeach
 
-                    <div class="price-dropdown home-price-dp hero-search-card__advanced-bar-item">
-                        <div class="dropdown">
-                            <a id="min-max-price-range" class="hero-search-card__advanced-bar-trigger dropdown-toggle"
-                                href="#" data-toggle="dropdown">
-                                {{ __('Price Range') }}:
-                                <span class="min_price_text">0</span> - <span class="max_price_text">{{ __('Any') }}</span>
-                                <span class="currency">{{ CurrentCurrency()->title }}</span>
-                                <button type="button" class="hero-search-card__field-clear" data-clear-target="price"
-                                    title="{{ __('Clear price range') }}" aria-label="{{ __('Clear price range') }}">&times;</button>
-                            </a>
-                            <div class="dropdown-menu" style="padding:10px;width:100%">
-                                <div class="row justify-content-center">
-                                    <div class="col-6">
-                                        <input class="form-control price-label"
-                                            style="border:1px solid #a0a0a0 !important;" name="min_price"
-                                            placeholder="Min" data-dropdown-id="price-min" />
-                                    </div>
-                                    <div class="col-6">
-                                        <input class="form-control price-label"
-                                            style="border:1px solid #a0a0a0 !important;" name="max_price"
-                                            placeholder="Max" data-dropdown-id="price-max" />
-                                    </div>
-                                </div>
-                                <div class="clearfix"></div>
-                                <div class="row mt-2 justify-content-center">
-                                    <div class="col-md-6">
-                                        <ul class="price-range col-md-12 price-min-ul list-unstyled"
-                                            style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                            {!! getPriceLists() !!}
-                                        </ul>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <ul class="price-range col-md-12 price-max-ul list-unstyled"
-                                            style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                            {!! getPriceLists() !!}
-                                        </ul>
-                                    </div>
-                                </div>
-                                <button type="button" class="btn btn-reset-price"
-                                    style="margin:10px;height:35px !important;">{{ __('Reset') }}</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <a href="#" class="hero-search-card__advanced-bar-trigger area-unit" id="changeAreaUnitlabel"
-                        data-toggle="modal" data-target="#area_modal">{{ __('Area Unit') }}</a>
-                </div>
-
-                <div class="advanced-search-content property-advanced-search hero-search-card__advanced-panel"
-                    id="propertysearch">
-                    <div class="form-group">
-                        <div class="row">
-                            <div class="col-md-4 bedrooms">
-                                <div class="select--arrow">
-                                    <select name="bedroom" id="select-bedroom" class="form-control">
-                                        <option value="">{{ __('Bedrooms') }}</option>
-                                        @for ($i = 1; $i < 5; $i++)
-                                            <option value="{{ $i }}"
-                                                @if (request()->input('bedroom') == $i) selected @endif>
-                                                {{ $i }} {{ $i == 1 ? __('room') : __('rooms') }}</option>
-                                        @endfor
-                                        <option value="5" @if (request()->input('bedroom') == 5) selected @endif>
-                                            {{ __('5+ rooms') }}</option>
-                                    </select>
-                                    <button type="button" class="hero-search-card__field-clear hero-search-card__field-clear--select"
-                                        data-clear-target="bedroom" title="{{ __('Clear bedrooms') }}" aria-label="{{ __('Clear bedrooms') }}">&times;</button>
-                                    <i class="fas fa-angle-down"></i>
-                                </div>
-                            </div>
-                            <div class="col-md-4 bathrooms">
-                                <div class="select--arrow">
-                                    <select name="bathroom" id="select-bathroom" class="form-control">
-                                        <option value="">{{ __('Bathrooms') }}</option>
-                                        @for ($i = 1; $i < 5; $i++)
-                                            <option value="{{ $i }}"
-                                                @if (request()->input('bathroom') == $i) selected @endif>
-                                                {{ $i }} {{ $i == 1 ? __('room') : __('rooms') }}</option>
-                                        @endfor
-                                        <option value="5" @if (request()->input('bathroom') == 5) selected @endif>
-                                            {{ __('5+ rooms') }}</option>
-                                    </select>
-                                    <button type="button" class="hero-search-card__field-clear hero-search-card__field-clear--select"
-                                        data-clear-target="bathroom" title="{{ __('Clear bathrooms') }}" aria-label="{{ __('Clear bathrooms') }}">&times;</button>
-                                    <i class="fas fa-angle-down"></i>
-                                </div>
-                            </div>
-                            <div class="col-md-4 floors home-floors">
-                                <div class="select--arrow">
-                                    <select name="floor" id="select-floor" class="form-control">
-                                        <option value="">{{ __('Floors') }}</option>
-                                        @for ($i = 1; $i < 5; $i++)
-                                            <option value="{{ $i }}"
-                                                @if (request()->input('floor') == $i) selected @endif>
-                                                {{ $i }} {{ $i == 1 ? __('floor') : __('floors') }}</option>
-                                        @endfor
-                                        <option value="5" @if (request()->input('floor') == 5) selected @endif>
-                                            {{ __('5+ floors') }}</option>
-                                    </select>
-                                    <button type="button" class="hero-search-card__field-clear hero-search-card__field-clear--select"
-                                        data-clear-target="floor" title="{{ __('Clear floors') }}" aria-label="{{ __('Clear floors') }}">&times;</button>
-                                    <i class="fas fa-angle-down"></i>
-                                </div>
-                            </div>
-                            <div class="col-md-4 floors commerical-floors d-none">
-                                <div class="select--arrow">
-                                    <select name="floor" id="select-floor" class="form-control">
-                                        <option value="">{{ __('Floors') }}</option>
-                                        @for ($i = 1; $i < 5; $i++)
-                                            <option value="{{ $i }}"
-                                                @if (request()->input('floor') == $i) selected @endif>
-                                                {{ $i }} {{ $i == 1 ? __('floor') : __('floors') }}</option>
-                                        @endfor
-                                        <option value="5" @if (request()->input('floor') == 5) selected @endif>
-                                            {{ __('5+ floors') }}</option>
-                                    </select>
-                                    <button type="button" class="hero-search-card__field-clear hero-search-card__field-clear--select"
-                                        data-clear-target="floor" title="{{ __('Clear floors') }}" aria-label="{{ __('Clear floors') }}">&times;</button>
-                                    <i class="fas fa-angle-down"></i>
-                                </div>
-                            </div>
-                            {{-- Plot/commercial price block -- kept for category-based JS toggling.
-                                 Shares id="min-max-price-range" with the visible price field above,
-                                 same as the original code; only one is ever un-hidden at a time. --}}
-                            <div class="col-md-4 plot-price-dp d-none">
-                                <div class="price-dropdown">
-                                    <div class="dropdown">
-                                        <a id="min-max-price-range" class="form-control price-select dropdown-toggle"
-                                            href="#" data-toggle="dropdown">{{ __('Price') }}
-                                            <span class="currency">{{ CurrentCurrency()->title }}</span>
-                                            <strong class="caret"></strong>
-                                            <button type="button" class="hero-search-card__field-clear" data-clear-target="price"
-                                                title="{{ __('Clear price range') }}" aria-label="{{ __('Clear price range') }}">&times;</button>
-                                        </a>
-                                        <div class="row price-from-to">
-                                            <div class="col-md-4"><span class="min_price_text">0</span></div>
-                                            <div class="col-md-1">to</div>
-                                            <div class="col-md-4"><span class="max_price_text">Any</span></div>
-                                        </div>
-                                        <div class="dropdown-menu" style="padding:10px;width:100%">
-                                            <div class="row justify-content-center">
-                                                <div class="col-6">
-                                                    <input class="form-control price-label"
-                                                        style="border:1px solid #a0a0a0 !important;" name="min_price"
-                                                        placeholder="Min" data-dropdown-id="price-min" />
-                                                </div>
-                                                <div class="col-6">
-                                                    <input class="form-control price-label"
-                                                        style="border:1px solid #a0a0a0 !important;" name="max_price"
-                                                        placeholder="Max" data-dropdown-id="price-max" />
-                                                </div>
-                                            </div>
-                                            <div class="clearfix"></div>
-                                            <div class="row mt-2 justify-content-center">
-                                                <div class="col-md-6">
-                                                    <ul class="price-range col-md-12 price-min-ul list-unstyled"
-                                                        style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                                        {!! getPriceLists() !!}
-                                                    </ul>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <ul class="price-range col-md-12 price-max-ul list-unstyled"
-                                                        style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                                        {!! getPriceLists() !!}
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            <button type="button" class="btn btn-reset-price"
-                                                style="margin:10px;height:35px !important;">{{ __('Reset') }}</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- Area/unit dropdown -- shares the old "home-price-dp" class name from the
-                             original markup (a naming quirk carried over as-is). --}}
-                        <div class="row second-row">
-                            <div class="col-md-4 home-price-dp">
-                                <div class="price-dropdown">
-                                    <div class="dropdown">
-                                        <a id="min-max-unit-range" class="form-control dropdown-toggle" href="#"
-                                            data-toggle="dropdown">{{ __('Area') }}
-                                            <span class="currency">({{ getDefaultAreaUnit() }})</span>
-                                            <strong class="caret"></strong>
-                                            <button type="button" class="hero-search-card__field-clear" data-clear-target="unit"
-                                                title="{{ __('Clear area range') }}" aria-label="{{ __('Clear area range') }}">&times;</button>
-                                        </a>
-                                        <div class="row unit-from-to">
-                                            <div class="col-md-4"><span class="min_unit_text">0</span></div>
-                                            <div class="col-md-2">to</div>
-                                            <div class="col-md-4"><span class="max_unit_text">Any</span></div>
-                                        </div>
-                                        <div class="dropdown-menu" style="padding:10px;width:100%">
-                                            <div class="row justify-content-center">
-                                                <div class="col-6">
-                                                    <input class="form-control" style="border:1px solid #a0a0a0 !important;"
-                                                        name="min_unit" placeholder="Min" id="input_min_unit"
-                                                        data-dropdown-id="unit-min" />
-                                                </div>
-                                                <div class="col-6">
-                                                    <input class="form-control" style="border:1px solid #a0a0a0 !important;"
-                                                        name="max_unit" placeholder="Max" data-dropdown-id="unit-max"
-                                                        id="input_max_unit" />
-                                                </div>
-                                            </div>
-                                            <div class="clearfix"></div>
-                                            <div class="row mt-2 justify-content-center">
-                                                <div class="col-md-6 unit-list">
-                                                    <ul class="units-range col-md-12 unit-min-ul list-unstyled"
-                                                        style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                                        @foreach (getAreaLists() as $unit)
-                                                            <li class="unit-li-item" data-value="{{ $unit }}">
-                                                                {{ $unit }}</li>
-                                                        @endforeach
-                                                    </ul>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <ul class="units-range col-md-12 unit-max-ul list-unstyled"
-                                                        style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                                        @foreach (getAreaLists() as $unit)
-                                                            <li class="unit-li-item" data-value="{{ $unit }}">
-                                                                {{ $unit }}</li>
-                                                        @endforeach
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            <button type="button" class="btn btn btn-reset-unit">{{ __('Reset') }}</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Project (sell/projects tab) advanced content -- kept, unchanged --}}
-                <div class="advanced-search-content project-advanced-search hero-search-card__advanced-panel"
-                    id="projectysearch">
-                    <div class="form-group">
-                        <div class="row">
-                            <div class="col-md-5">
-                                <div class="price-dropdown">
-                                    <div class="dropdown">
-                                        <a id="min-max-price-range" class="form-control dropdown-toggle" href="#"
-                                            data-toggle="dropdown">{{ __('Price') }}
-                                            <span class="currency">{{ CurrentCurrency()->title }}</span>
-                                            <strong class="caret"></strong>
-                                            <button type="button" class="hero-search-card__field-clear" data-clear-target="price"
-                                                title="{{ __('Clear price range') }}" aria-label="{{ __('Clear price range') }}">&times;</button>
-                                        </a>
-                                        <div class="row price-from-to">
-                                            <div class="col-md-4"><span class="min_price_text">0</span></div>
-                                            <div class="col-md-2">to</div>
-                                            <div class="col-md-4"><span class="max_price_text">Any</span></div>
-                                        </div>
-                                        <div class="dropdown-menu" style="padding:10px;width:100%">
-                                            <div class="row justify-content-center">
-                                                <div class="col-6">
-                                                    <input class="form-control price-label"
-                                                        style="border:1px solid #a0a0a0 !important" name="min_price"
-                                                        placeholder="Min" data-dropdown-id="price-min" />
-                                                </div>
-                                                <div class="col-6">
-                                                    <input class="form-control price-label"
-                                                        style="border:1px solid #a0a0a0 !important" name="max_price"
-                                                        placeholder="Max" data-dropdown-id="price-max" />
-                                                </div>
-                                            </div>
-                                            <div class="clearfix"></div>
-                                            <div class="row mt-2 justify-content-center">
-                                                <div class="col-md-6">
-                                                    <ul class="price-range col-md-12 price-min-ul list-unstyled"
-                                                        style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                                        {!! getPriceLists() !!}
-                                                    </ul>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <ul class="price-range col-md-12 price-max-ul list-unstyled"
-                                                        style="width:250px;height:150px;overflow-y:auto;overflow-x:hidden">
-                                                        {!! getPriceLists() !!}
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                            <button type="button" class="btn btn-primary btn-reset-price"
-                                                style="margin:10px;height:35px !important;">{{ __('Reset') }}</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="project-category-search-dropdown" style="display:none">
-                        <div class="category-search-list" role="listbox">
-                            <div>
-                                <div>
-                                    <ul class="category-ul" name="Category picker">
-                                        <div>
-                                            @foreach (collect(theme_search_category_tree())->pluck('name', 'id') as $categoryId => $categoryName)
-                                                @if ($loop->index == 0)
-                                                    <li class="category-parent-active p-category"
-                                                        data-id="{{ $categoryId }}">{{ __($categoryName) }}</li>
-                                                @else
-                                                    <li class="category-parent-inactive p-category"
-                                                        data-id="{{ $categoryId }}">{{ __($categoryName) }}</li>
-                                                @endif
-                                                <div class="p{{ $categoryId }}" style="display:none">
-                                                    <div class="row">
-                                                        @foreach (collect(collect(theme_search_category_tree())->firstWhere('id', $categoryId)->children ?? [])->pluck('name', 'id') as $subcategoryId => $subcategoryName)
-                                                            <div class="@if ($loop->count == 1) col-md-12 @else col-md-6 @endif">
-                                                                <li class="category-li-item"
-                                                                    parent-name="{{ $categoryName }}"
-                                                                    data-id="{{ $subcategoryId }}">
-                                                                    {{ __($subcategoryName) }}</li>
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        <div class="category-li pcateory_data"></div>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="ab3dd470"></div>
-                        </div>
-                    </div>
-                </div>
-
+                {{-- Site-wide display unit for areas (not a search filter) - the only
+                     place visitors can change it, so it stays. --}}
+                <a href="#" class="hero-search-card__advanced-bar-trigger area-unit hero-search-card__area-unit" id="changeAreaUnitlabel"
+                    data-toggle="modal" data-target="#area_modal">{{ __('Area Unit') }}</a>
             </div>
 
             <div class="listsuggest"></div>

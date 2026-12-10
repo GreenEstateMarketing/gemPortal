@@ -357,7 +357,10 @@ return [
             // not route-gated here. select2/wanted.css/wanted.js are no
             // longer used by this page - the redesign uses plain styled
             // <select> elements and its own wanted-page.css/js instead.
-            if (Route::current() && Route::current()->getName() == "public.index" || Route::current() && Route::current()->getName() == "public.properties" || Route::current() && Route::current()->getName() == "public.projects") {
+            // City select2 + area-chip autocomplete (homechoosen.js) - only the
+            // projects search still has those fields; the home card and the
+            // /properties bar now use a plain free-text location box.
+            if (Route::current() && Route::current()->getName() == "public.projects") {
 
                 //$theme->asset()->container('footer')->add('choosen-js', '/js/chosen.jquery.min.js');
                 // $theme->asset()->container('footer')->add('choosen-proto-js', '/js/chosen.proto.min.js');
