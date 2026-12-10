@@ -1,0 +1,231 @@
+{{--
+    /properties advanced Filters modal ("Advanced Search Filters" spec).
+
+    What it shows comes from SearchFilters (plugins/real-estate/.../PropertyAttributes):
+      - a property-type picker (All / Home / Plots / Commercial + subcategory chips)
+        writing the search's category_id,
+      - the common filters (always; Property Status / Ownership only for the
+        types that record them),
+      - the picked subcategory's own filters (every type's section is rendered
+        here and hidden; js/new-home-page/properties-map.js shows the right one).
+
+    Every field carries form="properties-search-form", so it's part of the
+    search form: it goes into the AJAX search and the address bar (f[...]),
+    and is prefilled from the request on reload.
+--}}
+@use('Botble\RealEstate\Supports\PropertyAttributes\PropertySchema')
+@use('Botble\RealEstate\Supports\PropertyAttributes\SearchFilters')
+@use('Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas')
+@php
+    $f = (array) request('f', []);
+    $value = fn (string $name) => is_scalar($f[$name] ?? null) ? (string) $f[$name] : '';
+    $formId = 'properties-search-form';
+
+    $categories = \Illuminate\Support\Facades\DB::table('re_categories')
+        ->whereNotNull('code')
+        ->get(['id', 'code', 'name'])
+        ->keyBy('code');
+
+    $selectedCategoryId = (int) request('category_id');
+    $selectedCode = optional($categories->firstWhere('id', $selectedCategoryId))->code;
+
+    // Which group tab starts active: the picked group, or the group of the picked subcategory.
+    $activeGroup = '';
+    foreach (TypeSchemas::GROUPS as $group => $codes) {
+        if ($selectedCode === $group || in_array($selectedCode, $codes, true)) {
+            $activeGroup = $group;
+        }
+    }
+
+    // Types that record a details-backed common filter (for showing/hiding it).
+    $commonCodes = [];
+    foreach (array_keys(SearchFilters::COMMON) as $key) {
+        $commonCodes[$key] = array_values(array_filter(
+            TypeSchemas::codes(),
+            fn ($code) => isset(PropertySchema::inputFields($code)[$key])
+        ));
+    }
+
+    $areaUnit = array_key_exists($value('area_unit'), PropertySchema::AREA_INPUT_UNITS) ? $value('area_unit') : 'marla';
+    $areaUnits = ['marla' => __('Marla'), 'kanal' => __('Kanal'), 'ft2' => __('Sq Ft'), 'm2' => __('Sq M'), 'yards' => __('Sq Yards')];
+@endphp
+
+<div class="properties-filters-modal" id="properties-filters-modal" hidden>
+    <div class="properties-filters-modal__overlay" data-filters-close></div>
+    <div class="properties-filters-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="properties-filters-title" tabindex="-1">
+        <div class="properties-filters-modal__header">
+            <h2 class="properties-filters-modal__title" id="properties-filters-title">{{ __('Filters') }}</h2>
+            <button type="button" class="properties-filters-modal__close" data-filters-close aria-label="{{ __('Close') }}">&times;</button>
+        </div>
+
+        <div class="properties-filters-modal__body">
+            <input type="hidden" name="category_id" form="{{ $formId }}" id="properties-filter-category" value="{{ $selectedCategoryId ?: '' }}">
+
+            {{-- Property type --}}
+            <section class="pf-group">
+                <h3 class="pf-group__title">{{ __('Property Type') }}</h3>
+                <div class="pf-tabs" role="tablist">
+                    <button type="button" class="pf-tab{{ $activeGroup === '' ? ' is-active' : '' }}" data-group="" role="tab"
+                        aria-selected="{{ $activeGroup === '' ? 'true' : 'false' }}">{{ __('All') }}</button>
+                    @foreach (TypeSchemas::GROUPS as $group => $codes)
+                        @continue(! isset($categories[$group]))
+                        <button type="button" class="pf-tab{{ $activeGroup === $group ? ' is-active' : '' }}" role="tab"
+                            data-group="{{ $group }}" data-category-id="{{ $categories[$group]->id }}"
+                            aria-selected="{{ $activeGroup === $group ? 'true' : 'false' }}">{{ __($categories[$group]->name) }}</button>
+                    @endforeach
+                </div>
+
+                @foreach (TypeSchemas::GROUPS as $group => $codes)
+                    @continue(! isset($categories[$group]))
+                    <div class="pf-chips" data-group-chips="{{ $group }}" @if ($activeGroup !== $group) hidden @endif>
+                        <button type="button" class="pf-chip{{ $selectedCode === $group ? ' is-active' : '' }}"
+                            data-category-id="{{ $categories[$group]->id }}" data-code="{{ $group }}">{{ __('All :type', ['type' => __($categories[$group]->name)]) }}</button>
+                        @foreach ($codes as $code)
+                            @continue(! isset($categories[$code]))
+                            <button type="button" class="pf-chip{{ $selectedCode === $code ? ' is-active' : '' }}"
+                                data-category-id="{{ $categories[$code]->id }}" data-code="{{ $code }}">{{ __($categories[$code]->name) }}</button>
+                        @endforeach
+                    </div>
+                @endforeach
+            </section>
+
+            {{-- Common filters --}}
+            <section class="pf-group">
+                <h3 class="pf-group__title">{{ __('General') }}</h3>
+                <div class="pf-grid">
+                    <label class="pf-field">
+                        <span class="pf-field__label">{{ __('Listed Since') }}</span>
+                        <select name="f[listed_since]" form="{{ $formId }}">
+                            <option value="">{{ __('Any time') }}</option>
+                            @foreach (SearchFilters::LISTED_SINCE as $days => $label)
+                                <option value="{{ $days }}" @selected($value('listed_since') === (string) $days)>{{ __($label) }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+
+                    @foreach (['construction_status', 'ownership_status'] as $key)
+                        <label class="pf-field" data-common-codes="{{ implode(',', $commonCodes[$key]) }}">
+                            <span class="pf-field__label">{{ __(SearchFilters::COMMON[$key][1]) }}</span>
+                            <select name="f[{{ $key }}]" form="{{ $formId }}">
+                                <option value="">{{ __('Any') }}</option>
+                                @foreach (SearchFilters::optionsOf($key) as $option => $label)
+                                    <option value="{{ $option }}" @selected($value($key) === (string) $option)>{{ __($label) }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    @endforeach
+
+                    <label class="pf-field pf-field--wide">
+                        <span class="pf-field__label">{{ __('Keywords') }}</span>
+                        <input type="text" name="f[keywords]" form="{{ $formId }}" value="{{ $value('keywords') }}" maxlength="100"
+                            placeholder="{{ __('e.g. corner, furnished, near park') }}">
+                    </label>
+
+                    <label class="pf-check pf-field--wide">
+                        <input type="checkbox" name="f[open_house]" value="1" form="{{ $formId }}" @checked($value('open_house') === '1')>
+                        <span>{{ __('Open Houses Only') }}</span>
+                    </label>
+                </div>
+            </section>
+
+            {{-- Area unit, shared by every area range below --}}
+            <div class="pf-unit" id="properties-filter-unit" @if (! $selectedCode || ! SearchFilters::forCode($selectedCode)) hidden @endif>
+                <label>
+                    <span class="pf-field__label">{{ __('Area unit') }}</span>
+                    <select name="f[area_unit]" form="{{ $formId }}">
+                        @foreach ($areaUnits as $unit => $label)
+                            <option value="{{ $unit }}" @selected($areaUnit === $unit)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </div>
+
+            {{-- Per-subcategory filters --}}
+            @foreach (SearchFilters::byCode() as $code => $filters)
+                @continue(! isset($categories[$code]))
+                @php
+                    // Only the picked type's section is filled in and enabled;
+                    // the others are disabled so they're never submitted
+                    // (several types share keys such as corner_plot).
+                    $active = $selectedCode === $code;
+                    $typeValue = fn (string $name) => $active ? $value($name) : '';
+                @endphp
+                <section class="pf-group pf-type" data-type-code="{{ $code }}" @if (! $active) hidden @endif>
+                    <h3 class="pf-group__title">{{ __(':type Filters', ['type' => __($categories[$code]->name)]) }}</h3>
+                    <div class="pf-grid">
+                        @foreach ($filters as $key => $spec)
+                            @php
+                                $label = __(SearchFilters::labelOf($key, $spec));
+                                $type = SearchFilters::typeOf($key);
+                                $isArea = $type === 'area';
+                                $suffix = match ($type) {
+                                    'length' => __('ft'),
+                                    'money' => get_application_currency()->title ?? '',
+                                    'decimal' => $key === 'power_load' ? 'kW' : ($key === 'total_acres' ? __('acres') : ''),
+                                    default => '',
+                                };
+                            @endphp
+
+                            @switch($spec[0])
+                                @case('range')
+                                    <div class="pf-field">
+                                        <span class="pf-field__label">{{ $label }}@if ($suffix) <small>({{ $suffix }})</small>@endif @if ($isArea) <small class="pf-unit-label"></small>@endif</span>
+                                        <div class="pf-range">
+                                            <input type="number" min="0" step="any" inputmode="decimal" name="f[{{ $key }}_min]" form="{{ $formId }}" @disabled(! $active)
+                                                value="{{ $typeValue($key . '_min') }}" placeholder="{{ __('Min') }}" aria-label="{{ $label }} {{ __('Min') }}">
+                                            <span class="pf-range__sep" aria-hidden="true">–</span>
+                                            <input type="number" min="0" step="any" inputmode="decimal" name="f[{{ $key }}_max]" form="{{ $formId }}" @disabled(! $active)
+                                                value="{{ $typeValue($key . '_max') }}" placeholder="{{ __('Max') }}" aria-label="{{ $label }} {{ __('Max') }}">
+                                        </div>
+                                    </div>
+                                    @break
+
+                                @case('min')
+                                    <label class="pf-field">
+                                        <span class="pf-field__label">{{ $label }}@if ($suffix) <small>({{ $suffix }})</small>@endif</span>
+                                        <input type="number" min="0" step="any" inputmode="decimal" name="f[{{ $key }}_min]" form="{{ $formId }}" @disabled(! $active)
+                                            value="{{ $typeValue($key . '_min') }}" placeholder="{{ __('At least') }}">
+                                    </label>
+                                    @break
+
+                                @case('select')
+                                    <label class="pf-field">
+                                        <span class="pf-field__label">{{ $label }}</span>
+                                        <select name="f[{{ $key }}]" form="{{ $formId }}" @disabled(! $active)>
+                                            <option value="">{{ __('Any') }}</option>
+                                            @foreach (SearchFilters::optionsOf($key) as $option => $optionLabel)
+                                                <option value="{{ $option }}" @selected($typeValue($key) === (string) $option)>{{ __($optionLabel) }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    @break
+
+                                @case('text')
+                                    <label class="pf-field">
+                                        <span class="pf-field__label">{{ $label }}</span>
+                                        <input type="text" name="f[{{ $key }}]" form="{{ $formId }}" @disabled(! $active) value="{{ $typeValue($key) }}" maxlength="100"
+                                            placeholder="{{ __('Contains...') }}">
+                                    </label>
+                                    @break
+
+                                @case('bool')
+                                    <label class="pf-check">
+                                        <input type="checkbox" name="f[{{ $key }}]" value="1" form="{{ $formId }}" @disabled(! $active) @checked($typeValue($key) === '1')>
+                                        <span>{{ $label }}</span>
+                                    </label>
+                                    @break
+                            @endswitch
+                        @endforeach
+                    </div>
+                </section>
+            @endforeach
+        </div>
+
+        <div class="properties-filters-modal__footer">
+            <button type="button" class="pf-reset" id="properties-filters-reset">{{ __('Reset') }}</button>
+            <button type="button" class="pf-apply" id="properties-filters-apply"
+                data-label="{{ __('Show :count properties') }}" data-label-one="{{ __('Show 1 property') }}"
+                data-label-none="{{ __('No matching properties') }}">{{ __('Show properties') }}</button>
+        </div>
+    </div>
+</div>

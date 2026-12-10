@@ -7,6 +7,9 @@ use Botble\RealEstate\Enums\PropertyStatusEnum;
 use Botble\RealEstate\Enums\PropertyTypeEnum;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Repositories\Interfaces\PropertyInterface;
+use Botble\RealEstate\Supports\PropertyAttributes\PropertySchema;
+use Botble\RealEstate\Supports\PropertyAttributes\SearchFilters;
+use Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas;
 use Botble\Support\Repositories\Eloquent\RepositoriesAbstract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -432,6 +435,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             'latitude' => null,
             'longitude' => null,
             'points' => null,
+            'f' => null,
         ], $filters);
 
         switch ($filters['sort_by']) {
@@ -540,7 +544,12 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             }
         }
 
-        if ($filters['type'] !== null) {
+        if ($filters['type'] === 'sold') {
+            // "Sold" in the search bar's Transaction Type: sale listings
+            // that have been sold.
+            $this->model = $this->model->where('re_properties.type', PropertyTypeEnum::SALE)
+                ->where('re_properties.status', PropertyStatusEnum::SOLD);
+        } elseif ($filters['type'] !== null) {
             if ($filters['type'] == PropertyTypeEnum::SALE) {
                 $this->model = $this->model->where('re_properties.type', $filters['type'])
                     ->where('re_properties.status', PropertyStatusEnum::SELLING);
@@ -702,6 +711,10 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             }
         }
 
+        if (is_array($filters['f']) && $filters['f']) {
+            $this->model = $this->applyAdvancedFilters($this->model, $filters['f'], $filters['category_id']);
+        }
+
         if ($filters['city_id']) {
             $this->model = $this->model->where('re_properties.city_id', $filters['city_id']);
         } elseif ($filters['location']) {
@@ -763,6 +776,157 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
      * @param mixed $maxPrice
      * @return Builder|\Illuminate\Database\Query\Builder
      */
+    /**
+     * /properties advanced filters (`f[...]`), whitelisted by SearchFilters:
+     * the common filters always, plus the picked subcategory's own filters
+     * when exactly one subcategory is selected. Anything else is ignored.
+     */
+    protected function applyAdvancedFilters($query, array $input, $categoryId)
+    {
+        $codes = $this->searchCategoryCodes($categoryId);
+        $areaUnit = array_key_exists((string) ($input['area_unit'] ?? ''), PropertySchema::AREA_INPUT_UNITS)
+            ? $input['area_unit']
+            : 'ft2';
+
+        // --- Common filters -------------------------------------------------
+        $common = SearchFilters::commonFor($codes);
+
+        $days = (string) ($input['listed_since'] ?? '');
+        if (isset($common['listed_since']) && array_key_exists($days, SearchFilters::LISTED_SINCE)) {
+            $query = $query->where('re_properties.date_published', '>=', now()->subDays((int) $days));
+        }
+
+        foreach (['construction_status', 'ownership_status'] as $key) {
+            $value = (string) ($input[$key] ?? '');
+            if (isset($common[$key]) && array_key_exists($value, SearchFilters::optionsOf($key))) {
+                $query = $query->whereRaw($this->detailText($key) . ' = ?', [$value]);
+            }
+        }
+
+        $keywords = trim(mb_substr((string) ($input['keywords'] ?? ''), 0, 100));
+        if (isset($common['keywords']) && $keywords !== '') {
+            $like = '%' . addcslashes($keywords, '%_\\') . '%';
+            $query = $query->where(function ($q) use ($like) {
+                $q->where('re_properties.name', 'LIKE', $like)
+                    ->orWhere('re_properties.description', 'LIKE', $like)
+                    ->orWhere('re_properties.location', 'LIKE', $like);
+            });
+        }
+
+        if (isset($common['open_house']) && filter_var($input['open_house'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $query = $query->whereRaw("JSON_CONTAINS(COALESCE(JSON_EXTRACT(re_properties.details, '$.viewing_options'), JSON_ARRAY()), '\"open_house\"')");
+        }
+
+        // --- Subcategory filters (one subcategory picked) -------------------
+        if (count($codes) !== 1) {
+            return $query;
+        }
+
+        foreach (SearchFilters::forCode($codes[0]) as $key => $spec) {
+            $keys = explode('|', $key);
+            $type = SearchFilters::typeOf($key);
+
+            switch ($spec[0]) {
+                case 'range':
+                case 'min':
+                    foreach (['min' => '>=', 'max' => '<='] as $bound => $operator) {
+                        if ($bound === 'max' && $spec[0] === 'min') {
+                            continue;
+                        }
+
+                        $raw = $input[$key . '_' . $bound] ?? null;
+                        if (! is_numeric($raw) || $raw < 0) {
+                            continue;
+                        }
+
+                        $query = $this->whereNumeric($query, $keys[0], $type, $operator, (float) $raw, $areaUnit);
+                    }
+
+                    break;
+
+                case 'select':
+                    $value = (string) ($input[$key] ?? '');
+                    if (array_key_exists($value, SearchFilters::optionsOf($key))) {
+                        $query = $query->whereRaw($this->detailText($keys[0]) . ' = ?', [$value]);
+                    }
+
+                    break;
+
+                case 'bool':
+                    if (filter_var($input[$key] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                        $query = $query->where(function ($q) use ($keys) {
+                            foreach ($keys as $part) {
+                                $q->orWhereRaw($this->detailText($part) . " = 'true'");
+                            }
+                        });
+                    }
+
+                    break;
+
+                case 'text':
+                    $text = trim(mb_substr((string) ($input[$key] ?? ''), 0, 100));
+                    if ($text !== '') {
+                        $like = '%' . addcslashes($text, '%_\\') . '%';
+                        $query = $query->where(function ($q) use ($keys, $like) {
+                            foreach ($keys as $part) {
+                                $q->orWhereRaw($this->detailText($part) . ' LIKE ?', [$like]);
+                            }
+                        });
+                    }
+
+                    break;
+            }
+        }
+
+        return $query;
+    }
+
+    /** Category codes a category_id covers: itself, or a group's subcategories. */
+    protected function searchCategoryCodes($categoryId): array
+    {
+        if (! $categoryId) {
+            return [];
+        }
+
+        $codes = DB::table('re_categories')
+            ->where('id', (int) $categoryId)
+            ->orWhere('parent_id', (int) $categoryId)
+            ->whereNotNull('code')
+            ->pluck('code')
+            ->all();
+
+        return array_values(array_intersect(TypeSchemas::codes(), $codes));
+    }
+
+    /** SQL for a `details` value as text (keys come from SearchFilters, never the request). */
+    protected function detailText(string $key): string
+    {
+        return "JSON_UNQUOTE(JSON_EXTRACT(re_properties.details, '$.\"" . preg_replace('/[^a-z0-9_]/', '', $key) . "\"'))";
+    }
+
+    protected function whereNumeric($query, string $key, ?string $type, string $operator, float $value, string $areaUnit)
+    {
+        if ($type === 'area') {
+            $value = (float) getSqFeet($value, $areaUnit);
+        }
+
+        $expression = isset(SearchFilters::COLUMNS[$key])
+            ? SearchFilters::COLUMNS[$key]['column']
+            : 'CAST(' . $this->detailText($key) . ' AS DECIMAL(18,2))';
+
+        if ($type === 'money') {
+            // Stored in the listing's own currency; compare in USD like
+            // applyPriceRange() so the visitor's currency is respected.
+            $visitorRate = get_current_exchange_rate();
+            $defaultRate = get_current_exchange_rate(cms_currency()->getDefaultCurrency());
+            $expression = '(' . $expression . ' / COALESCE((SELECT NULLIF(c.exchange_rate, 0) FROM re_currencies c WHERE c.id = re_properties.currency_id), ?))';
+
+            return $query->whereRaw($expression . ' ' . $operator . ' ?', [$defaultRate, $value / $visitorRate]);
+        }
+
+        return $query->whereRaw($expression . ' ' . $operator . ' ?', [$value]);
+    }
+
     protected function applyPriceRange($query, $minPrice, $maxPrice)
     {
         $visitorRate = get_current_exchange_rate();

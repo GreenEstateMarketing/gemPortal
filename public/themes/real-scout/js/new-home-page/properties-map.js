@@ -9,6 +9,65 @@
     (for now empty) Filters modal.
 */
 
+// Shared by the search below and the Filters panel's live count: turns the
+// search form (including Filters-modal fields attached to it with
+// form="properties-search-form") into public.ajax.properties parameters.
+(function () {
+    'use strict';
+
+    // The "Area" range inputs/hidden field use different names AND a
+    // different value format than what PropertyRepository::getPropertiesByMap()
+    // actually reads - the form was never wired to the real filter keys
+    // (min_square/max_square/unit), so selecting e.g. "1 to 15 marla"
+    // silently filtered nothing at all server-side and every property
+    // leaked through regardless of size.
+    var FIELD_REMAP = {
+        'min_unit': 'min_square',
+        'max_unit': 'max_square',
+        'selected-unit': 'unit'
+    };
+
+    // #selected-unit's value is a human label from getDefaultAreaByUnitForNextPage()
+    // ("Marla", "Square feet", ...) - the backend's unit-conversion switch
+    // in getPropertiesByMap() matches on the short codes used by the Area
+    // Unit modal's own <select> (m², ft², marla, yard, kanal) instead.
+    var UNIT_LABEL_TO_CODE = {
+        'Square meter': 'm²',
+        'Square feet': 'ft²',
+        'Marla': 'marla',
+        'Yards': 'yard',
+        'Kanal': 'kanal'
+    };
+
+    function buildSearchParams(form) {
+        var formData = new FormData(form);
+        var params = new URLSearchParams();
+
+        formData.forEach(function (value, key) {
+            if (value === '') {
+                return;
+            }
+            // The form's "type" is the sale/rent choice; the endpoint wants
+            // it as property_type, with type=mapsearch picking the branch.
+            var realKey = key === 'type' ? 'property_type' : (FIELD_REMAP[key] || key);
+            if (realKey === 'unit') {
+                value = UNIT_LABEL_TO_CODE[value] || value;
+            }
+            params.append(realKey, value);
+        });
+
+        params.set('type', 'mapsearch');
+        // The location box says exactly what's searched (the visitor's city
+        // is prefilled there server-side) - so an empty box means everywhere,
+        // not the session's detected city.
+        params.set('no_location_default', 1);
+
+        return params;
+    }
+
+    window.GPPropertySearch = { buildSearchParams: buildSearchParams };
+})();
+
 // Filters modal - independent of the map so it still works if Leaflet
 // fails to load.
 (function () {
@@ -52,6 +111,245 @@
             closeModal();
         }
     });
+})();
+
+// Filters panel (inside the modal): property-type picker, showing the
+// picked type's filters, live "Show N properties" count, Reset/Apply and
+// the active-filter badge on the Filters button. Fields are part of the
+// search form via form="properties-search-form", so applying = submitting.
+(function () {
+    'use strict';
+
+    var modal = document.getElementById('properties-filters-modal');
+    var form = document.getElementById('properties-search-form');
+    if (!modal || !form || !window.GPPropertySearch) {
+        return;
+    }
+
+    var categoryInput = document.getElementById('properties-filter-category');
+    var unitBox = document.getElementById('properties-filter-unit');
+    var unitSelect = unitBox ? unitBox.querySelector('select') : null;
+    var applyBtn = document.getElementById('properties-filters-apply');
+    var resetBtn = document.getElementById('properties-filters-reset');
+    var badge = document.getElementById('properties-filters-badge');
+    var canvas = document.getElementById('properties-map-canvas');
+    var ajaxUrl = (canvas && canvas.getAttribute('data-ajax-url')) || '/ajax/properties';
+
+    var tabs = modal.querySelectorAll('.pf-tab');
+    var chipGroups = modal.querySelectorAll('[data-group-chips]');
+    var chips = modal.querySelectorAll('.pf-chip');
+    var typeSections = modal.querySelectorAll('[data-type-code]');
+    var commonFields = modal.querySelectorAll('[data-common-codes]');
+
+    function setDisabled(container, disabled) {
+        container.querySelectorAll('input, select, textarea').forEach(function (el) {
+            el.disabled = disabled;
+        });
+    }
+
+    // Codes the current pick covers: a subcategory, a group's subcategories, or none (= all).
+    function codesFor(chip) {
+        if (!chip) {
+            return [];
+        }
+        var group = chip.closest('[data-group-chips]');
+        var code = chip.getAttribute('data-code');
+        if (group && code === group.getAttribute('data-group-chips')) {
+            return Array.prototype.map.call(group.querySelectorAll('.pf-chip'), function (c) {
+                return c.getAttribute('data-code');
+            }).filter(function (c) { return c !== code; });
+        }
+        return [code];
+    }
+
+    function select(group, chip) {
+        categoryInput.value = chip ? chip.getAttribute('data-category-id') : '';
+
+        tabs.forEach(function (tab) {
+            var active = tab.getAttribute('data-group') === group;
+            tab.classList.toggle('is-active', active);
+            tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        chipGroups.forEach(function (box) {
+            box.hidden = box.getAttribute('data-group-chips') !== group || !group;
+        });
+        chips.forEach(function (c) {
+            c.classList.toggle('is-active', c === chip);
+            c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+        });
+
+        var codes = codesFor(chip);
+        var typeCode = codes.length === 1 ? codes[0] : null;
+        var hasTypeSection = false;
+
+        typeSections.forEach(function (section) {
+            var active = section.getAttribute('data-type-code') === typeCode;
+            section.hidden = !active;
+            setDisabled(section, !active);
+            hasTypeSection = hasTypeSection || active;
+        });
+
+        if (unitBox) {
+            unitBox.hidden = !hasTypeSection;
+            setDisabled(unitBox, !hasTypeSection);
+        }
+
+        // Property Status / Ownership only where the picked types record them.
+        commonFields.forEach(function (field) {
+            var recordedBy = (field.getAttribute('data-common-codes') || '').split(',');
+            var show = !codes.length || codes.some(function (c) { return recordedBy.indexOf(c) !== -1; });
+            field.hidden = !show;
+            setDisabled(field, !show);
+        });
+
+        scheduleCount();
+    }
+
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            var group = tab.getAttribute('data-group');
+            var groupChip = group ? modal.querySelector('[data-group-chips="' + group + '"] .pf-chip[data-code="' + group + '"]') : null;
+            select(group, groupChip);
+        });
+    });
+
+    chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+            var box = chip.closest('[data-group-chips]');
+            select(box ? box.getAttribute('data-group-chips') : '', chip);
+        });
+    });
+
+    // "(marla)" etc. next to every area range label.
+    function refreshUnitLabels() {
+        var label = unitSelect && unitSelect.selectedOptions[0] ? unitSelect.selectedOptions[0].textContent : '';
+        modal.querySelectorAll('.pf-unit-label').forEach(function (el) {
+            el.textContent = label ? '(' + label + ')' : '';
+        });
+    }
+
+    if (unitSelect) {
+        unitSelect.addEventListener('change', refreshUnitLabels);
+    }
+
+    // Active filters = filled, enabled modal fields (area unit aside) + a picked type.
+    function activeCount() {
+        var count = categoryInput.value ? 1 : 0;
+        modal.querySelectorAll('input[name^="f["], select[name^="f["]').forEach(function (el) {
+            if (el.disabled || el.name === 'f[area_unit]') {
+                return;
+            }
+            if (el.type === 'checkbox' ? el.checked : el.value !== '') {
+                count++;
+            }
+        });
+        return count;
+    }
+
+    function refreshBadge() {
+        if (!badge) {
+            return;
+        }
+        var count = activeCount();
+        badge.textContent = count;
+        badge.hidden = count === 0;
+    }
+
+    // Live "Show N properties" for the current form state.
+    var countTimer = null;
+    var countRequest = 0;
+
+    function setApplyLabel(total) {
+        var key = total === null ? null : (total === 0 ? 'data-label-none' : (total === 1 ? 'data-label-one' : 'data-label'));
+        applyBtn.textContent = key
+            ? applyBtn.getAttribute(key).replace(':count', Number(total).toLocaleString())
+            : applyBtn.getAttribute('data-label').replace(':count', '…');
+    }
+
+    function scheduleCount() {
+        if (modal.hidden) {
+            return;
+        }
+        clearTimeout(countTimer);
+        setApplyLabel(null);
+        countTimer = setTimeout(function () {
+            var id = ++countRequest;
+            var params = window.GPPropertySearch.buildSearchParams(form);
+            params.set('page', 1);
+            params.set('per_page', 1);
+
+            fetch(ajaxUrl + '?' + params.toString(), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (json) {
+                    if (id === countRequest) {
+                        setApplyLabel(json && json.meta ? json.meta.total : 0);
+                    }
+                })
+                .catch(function () {
+                    if (id === countRequest) {
+                        applyBtn.textContent = applyBtn.getAttribute('data-label').replace(':count', '').replace(/\s+/g, ' ').trim();
+                    }
+                });
+        }, 350);
+    }
+
+    modal.addEventListener('input', scheduleCount);
+    modal.addEventListener('change', scheduleCount);
+
+    function apply() {
+        refreshBadge();
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+        } else {
+            form.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+        var close = modal.querySelector('.properties-filters-modal__close');
+        if (close) {
+            close.click();
+        }
+    }
+
+    applyBtn.addEventListener('click', apply);
+
+    // Enter in a modal field applies (instead of searching behind the open modal).
+    modal.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && event.target.matches('input')) {
+            event.preventDefault();
+            apply();
+        }
+    });
+
+    resetBtn.addEventListener('click', function () {
+        modal.querySelectorAll('input[name^="f["], select[name^="f["]').forEach(function (el) {
+            if (el.name === 'f[area_unit]') {
+                return;
+            }
+            if (el.type === 'checkbox') {
+                el.checked = false;
+            } else {
+                el.value = '';
+            }
+        });
+        select('', null);
+    });
+
+    // Opening the modal: refresh the count for what's currently set.
+    var openBtn = document.getElementById('properties-filters-open');
+    if (openBtn) {
+        openBtn.addEventListener('click', function () {
+            setTimeout(scheduleCount, 0);
+        });
+    }
+
+    // Initial state from the server-rendered selection.
+    var initialChip = modal.querySelector('.pf-chip.is-active');
+    var initialBox = initialChip ? initialChip.closest('[data-group-chips]') : null;
+    select(initialBox ? initialBox.getAttribute('data-group-chips') : '', initialChip);
+    refreshUnitLabels();
+    refreshBadge();
 })();
 
 (function () {
@@ -888,55 +1186,7 @@
     // Search
     // ---------------------------------------------------------------
 
-    // The "Area" range inputs/hidden field use different names AND a
-    // different value format than what PropertyRepository::getPropertiesByMap()
-    // actually reads - the form was never wired to the real filter keys
-    // (min_square/max_square/unit), so selecting e.g. "1 to 15 marla"
-    // silently filtered nothing at all server-side and every property
-    // leaked through regardless of size.
-    var FIELD_REMAP = {
-        'min_unit': 'min_square',
-        'max_unit': 'max_square',
-        'selected-unit': 'unit'
-    };
-
-    // #selected-unit's value is a human label from getDefaultAreaByUnitForNextPage()
-    // ("Marla", "Square feet", ...) - the backend's unit-conversion switch
-    // in getPropertiesByMap() matches on the short codes used by the Area
-    // Unit modal's own <select> (m², ft², marla, yard, kanal) instead.
-    var UNIT_LABEL_TO_CODE = {
-        'Square meter': 'm²',
-        'Square feet': 'ft²',
-        'Marla': 'marla',
-        'Yards': 'yard',
-        'Kanal': 'kanal'
-    };
-
-    function buildSearchParams(form) {
-        var formData = new FormData(form);
-        var params = new URLSearchParams();
-
-        formData.forEach(function (value, key) {
-            if (value === '') {
-                return;
-            }
-            // The form's "type" is the sale/rent choice; the endpoint wants
-            // it as property_type, with type=mapsearch picking the branch.
-            var realKey = key === 'type' ? 'property_type' : (FIELD_REMAP[key] || key);
-            if (realKey === 'unit') {
-                value = UNIT_LABEL_TO_CODE[value] || value;
-            }
-            params.append(realKey, value);
-        });
-
-        params.set('type', 'mapsearch');
-        // The location box says exactly what's searched (the visitor's city
-        // is prefilled there server-side) - so an empty box means everywhere,
-        // not the session's detected city.
-        params.set('no_location_default', 1);
-
-        return params;
-    }
+    var buildSearchParams = window.GPPropertySearch.buildSearchParams;
 
     // Same field names as the page's own GET query (and the home page's
     // search form), so the URL round-trips on reload/share.

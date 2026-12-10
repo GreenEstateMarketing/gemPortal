@@ -204,7 +204,7 @@
     outline: none;
 }
 
-/* ---------- Filters modal (empty for now) ---------- */
+/* ---------- Filters modal ---------- */
 .properties-filters-modal[hidden] {
     display: none;
 }
@@ -228,10 +228,12 @@
 
 .properties-filters-modal__dialog {
     position: relative;
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    max-width: 720px;
+    max-width: 760px;
     max-height: 100%;
-    overflow-y: auto;
+    overflow: hidden;
     background: #ffffff;
     border-radius: 14px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
@@ -242,6 +244,7 @@
 }
 
 .properties-filters-modal__header {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -273,8 +276,343 @@
 }
 
 .properties-filters-modal__body {
-    min-height: 240px;
-    padding: 22px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px 22px 22px;
+}
+
+.properties-filters-modal__footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--ps-field-border);
+    background: #ffffff;
+}
+
+/* Filter panel contents (partials/properties/filters-modal.blade.php) */
+.pf-group {
+    padding: 16px 0 4px;
+}
+
+.pf-group + .pf-group,
+.pf-unit + .pf-group {
+    border-top: 1px solid var(--ps-field-border);
+}
+
+.pf-group[hidden],
+.pf-chips[hidden],
+.pf-unit[hidden],
+.pf-field[hidden] {
+    display: none;
+}
+
+.pf-group__title {
+    margin: 0 0 12px;
+    color: var(--ps-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.pf-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    background: var(--ps-field-bg);
+}
+
+.pf-tab {
+    flex: 1 1 auto;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ps-text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pf-tab.is-active {
+    background: #ffffff;
+    color: var(--ps-green);
+    box-shadow: 0 1px 4px rgba(16, 24, 32, 0.12);
+}
+
+.pf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pf-chip {
+    padding: 7px 14px;
+    border: 1px solid var(--ps-field-border);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--ps-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pf-chip:hover {
+    border-color: var(--ps-green);
+}
+
+.pf-chip.is-active {
+    border-color: var(--ps-green);
+    background: var(--ps-green);
+    color: #ffffff;
+}
+
+.pf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+    align-items: end;
+}
+
+.pf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+}
+
+.pf-field--wide {
+    grid-column: 1 / -1;
+}
+
+.pf-field__label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pf-field__label small {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.pf-field input[type="text"],
+.pf-field input[type="number"],
+.pf-field select,
+.pf-unit select,
+.pf-range input {
+    width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--ps-field-border);
+    border-radius: 9px;
+    background: var(--ps-field-bg);
+    color: var(--ps-text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.pf-field select,
+.pf-unit select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+    cursor: pointer;
+}
+
+.pf-field input:focus,
+.pf-field select:focus,
+.pf-unit select:focus,
+.pf-range input:focus {
+    outline: none;
+    border-color: var(--ps-green);
+    box-shadow: 0 0 0 3px rgba(46, 139, 34, 0.15);
+    background-color: #ffffff;
+}
+
+.pf-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pf-range__sep {
+    color: #9ca3af;
+}
+
+.pf-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    margin: 0;
+    padding: 0 12px;
+    border: 1px solid var(--ps-field-border);
+    border-radius: 9px;
+    color: var(--ps-text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pf-check input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--ps-green);
+}
+
+.pf-check:has(input:checked) {
+    border-color: var(--ps-green);
+    background: #eef6ec;
+}
+
+.pf-unit {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 0 0;
+}
+
+.pf-unit label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.pf-unit select {
+    width: auto;
+    min-width: 130px;
+}
+
+.pf-reset {
+    padding: 10px 16px;
+    border: 0;
+    background: transparent;
+    color: var(--ps-text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.pf-apply {
+    min-width: 200px;
+    padding: 12px 22px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--ps-green);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pf-apply:hover,
+.pf-apply:focus-visible {
+    background: var(--ps-green-dark);
+    outline: none;
+}
+
+/* Active-filter count on the Filters button */
+.properties-search__filters-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--ps-green);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.properties-search__filters-badge[hidden] {
+    display: none;
+}
+
+/* Phones: full-height sheet, one column, footer pinned */
+@media (max-width: 640px) {
+    .properties-filters-modal {
+        padding: 0;
+        align-items: stretch;
+    }
+
+    .properties-filters-modal__dialog {
+        max-width: none;
+        height: 100%;
+        border-radius: 0;
+    }
+
+    .properties-filters-modal__header,
+    .properties-filters-modal__footer {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .properties-filters-modal__body {
+        padding: 4px 16px 18px;
+    }
+
+    .pf-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Keep All / Commercial / Home / Plots on one line on small phones. */
+    .pf-tabs {
+        flex-wrap: nowrap;
+        gap: 2px;
+    }
+
+    .pf-tab {
+        padding: 9px 6px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .pf-apply {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+/* Large phones / small tablets in the sheet layout: room for two columns. */
+@media (min-width: 481px) and (max-width: 640px) {
+    .pf-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+[dir="rtl"] .pf-field select,
+[dir="rtl"] .pf-unit select {
+    padding-right: 12px;
+    padding-left: 32px;
+    background-position: left 10px center;
+}
+
+[dir="rtl"] .pf-unit {
+    justify-content: flex-start;
 }
 
 body.properties-filters-open {

@@ -1039,3 +1039,55 @@ if (! function_exists('theme_search_cities')) {
         }, $cities);
     }
 }
+
+if (! function_exists('gem_search_price_options')) {
+    /**
+     * Min/Max Price presets for the property search (home card and
+     * /properties bar), in the visitor's display currency: value => label.
+     * USD steps x the current exchange rate, rounded to two significant
+     * figures so they read as round numbers ("PKR 14M"). Both pages use
+     * this so a home-page search arrives on /properties preselected.
+     */
+    function gem_search_price_options(): array
+    {
+        $currency = function_exists('get_application_currency') ? get_application_currency() : null;
+        $currencyTitle = $currency ? $currency->title : '';
+        $rate = function_exists('get_current_exchange_rate') ? get_current_exchange_rate() : 1;
+
+        $steps = [];
+        foreach ([100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2500000, 5000000] as $usd) {
+            $value = $usd * $rate;
+            $magnitude = 10 ** max(0, (int) floor(log10($value)) - 1);
+            $steps[] = (int) (round($value / $magnitude) * $magnitude);
+        }
+
+        $options = [];
+        foreach (array_unique($steps) as $value) {
+            $label = trim($currencyTitle . ' ' . number_format($value));
+            foreach ([1e9 => 'B', 1e6 => 'M', 1e3 => 'K'] as $size => $suffix) {
+                if ($value >= $size) {
+                    $label = trim($currencyTitle . ' ' . rtrim(rtrim(number_format($value / $size, 1), '0'), '.') . $suffix);
+                    break;
+                }
+            }
+            $options[$value] = $label;
+        }
+
+        return $options;
+    }
+}
+
+if (! function_exists('gem_search_room_options')) {
+    /** Beds / Baths options for the property search: '1' => '1 Bed', ..., '5' => '5+ Beds' (5 = "5 or more"). */
+    function gem_search_room_options(string $kind = 'bed'): array
+    {
+        $options = [];
+        foreach (['1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5+'] as $value => $count) {
+            $options[$value] = $count . ' ' . ($kind === 'bath'
+                ? ($value === '1' ? __('Bath') : __('Baths'))
+                : ($value === '1' ? __('Bed') : __('Beds')));
+        }
+
+        return $options;
+    }
+}

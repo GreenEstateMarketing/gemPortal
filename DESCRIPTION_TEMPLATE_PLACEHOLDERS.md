@@ -175,7 +175,7 @@ These come from the per-type detail fields in wizard Step 2. A placeholder is on
 | `{exhaust_system}` | Exhaust System | Yes/No (label when Yes) | Factory |
 | `{crane_hoist}` | Crane / Hoist | Yes/No (label when Yes) | Factory, Industrial |
 | `{loading_docks}` | Loading Docks | Yes/No (label when Yes) | Factory |
-| `{truck_access}` | Truck Access | Yes/No (label when Yes) | Industrial, Industrial Plot |
+| `{truck_access}` | Truck Access | Yes/No (label when Yes) | Factory, Industrial, Industrial Plot |
 | `{heavy_vehicle_access}` | Heavy Vehicle Access | Yes/No (label when Yes) | Industrial Plot |
 | `{waste_management}` | Waste Management | Yes/No (label when Yes) | Factory |
 | `{drainage_system}` | Drainage System | Yes/No (label when Yes) | Factory, Industrial Plot |

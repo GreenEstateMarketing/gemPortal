@@ -89,7 +89,7 @@ class TypeSchemas
                 'industrial_features' => ['label' => 'Industrial Features', 'fields' => [
                     'production_capacity', 'machinery_available', 'number_of_machines', 'power_load',
                     'three_phase_electricity', 'gas' => 'Gas Connection', 'water_supply',
-                    'ventilation_system', 'exhaust_system', 'crane_hoist', 'loading_docks', 'storage_area',
+                    'ventilation_system', 'exhaust_system', 'crane_hoist', 'loading_docks', 'truck_access', 'storage_area',
                 ]],
                 'building_features' => ['label' => 'Building Features', 'fields' => [
                     'office_rooms', 'staff_rooms', 'number_bathroom' => 'Washrooms', 'fire_safety', 'cctv',

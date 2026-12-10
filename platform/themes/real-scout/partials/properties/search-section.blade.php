@@ -16,7 +16,7 @@
 --}}
 @php
     $searchInput = request()->input();
-    $selectedType = in_array(request('type'), ['sale', 'rent'], true) ? request('type') : '';
+    $selectedType = in_array(request('type'), ['sale', 'rent', 'sold'], true) ? request('type') : '';
 
     // Location box prefill: what the visitor typed, else the city the home
     // page search handed over (city_id stays as a hidden input until the
@@ -48,33 +48,15 @@
         }
     }
 
-    // Price steps in USD, converted to the visitor's currency and rounded
-    // to two significant figures so they read as round numbers.
-    $currency = function_exists('get_application_currency') ? get_application_currency() : null;
-    $currencyTitle = $currency ? $currency->title : '';
-    $rate = function_exists('get_current_exchange_rate') ? get_current_exchange_rate() : 1;
-    $usdSteps = [100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000, 2500000, 5000000];
-    $priceSteps = [];
-    foreach ($usdSteps as $usd) {
-        $value = $usd * $rate;
-        $magnitude = 10 ** max(0, (int) floor(log10($value)) - 1);
-        $priceSteps[] = (int) (round($value / $magnitude) * $magnitude);
-    }
-    $priceSteps = array_values(array_unique($priceSteps));
-    $compactPrice = function ($value) use ($currencyTitle) {
-        foreach ([1e9 => 'B', 1e6 => 'M', 1e3 => 'K'] as $size => $suffix) {
-            if ($value >= $size) {
-                return trim($currencyTitle . ' ' . rtrim(rtrim(number_format($value / $size, 1), '0'), '.') . $suffix);
-            }
-        }
-
-        return trim($currencyTitle . ' ' . number_format($value));
-    };
-
-    $roomOptions = ['1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5+'];
+    // Shared with the home page search card (theme functions.php), so a
+    // search started there arrives here with the same options selected.
+    $priceOptions = gem_search_price_options();
+    $bedOptions = gem_search_room_options('bed');
+    $bathOptions = gem_search_room_options('bath');
 
     // Home-page search fields this bar doesn't show (yet) - passed through.
-    $passThrough = ['city_id', 'category_id', 'floor', 'min_unit', 'max_unit', 'selected-unit'];
+    // category_id lives in the Filters modal (properties/filters-modal).
+    $passThrough = ['city_id', 'floor', 'min_unit', 'max_unit', 'selected-unit'];
 @endphp
 
 <section class="properties-search">
@@ -94,6 +76,7 @@
                         <option value="">{{ __('Transaction Type') }}</option>
                         <option value="sale" @selected($selectedType === 'sale')>{{ __('For Sale') }}</option>
                         <option value="rent" @selected($selectedType === 'rent')>{{ __('For Rent') }}</option>
+                        <option value="sold" @selected($selectedType === 'sold')>{{ __('Sold') }}</option>
                     </select>
                 </label>
 
@@ -101,8 +84,8 @@
                     <span class="sr-only">{{ __('Min Price') }}</span>
                     <select name="min_price">
                         <option value="">{{ __('Min Price') }}</option>
-                        @foreach ($priceSteps as $step)
-                            <option value="{{ $step }}" @selected((string) request('min_price') === (string) $step)>{{ $compactPrice($step) }}</option>
+                        @foreach ($priceOptions as $step => $label)
+                            <option value="{{ $step }}" @selected((string) request('min_price') === (string) $step)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -111,8 +94,8 @@
                     <span class="sr-only">{{ __('Max Price') }}</span>
                     <select name="max_price">
                         <option value="">{{ __('Max Price') }}</option>
-                        @foreach ($priceSteps as $step)
-                            <option value="{{ $step }}" @selected((string) request('max_price') === (string) $step)>{{ $compactPrice($step) }}</option>
+                        @foreach ($priceOptions as $step => $label)
+                            <option value="{{ $step }}" @selected((string) request('max_price') === (string) $step)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -121,8 +104,8 @@
                     <span class="sr-only">{{ __('Beds') }}</span>
                     <select name="bedroom">
                         <option value="">{{ __('Beds') }}</option>
-                        @foreach ($roomOptions as $value => $label)
-                            <option value="{{ $value }}" @selected((string) request('bedroom') === (string) $value)>{{ $label }} {{ (string) $value === '1' ? __('Bed') : __('Beds') }}</option>
+                        @foreach ($bedOptions as $value => $label)
+                            <option value="{{ $value }}" @selected((string) request('bedroom') === (string) $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -131,8 +114,8 @@
                     <span class="sr-only">{{ __('Baths') }}</span>
                     <select name="bathroom">
                         <option value="">{{ __('Baths') }}</option>
-                        @foreach ($roomOptions as $value => $label)
-                            <option value="{{ $value }}" @selected((string) request('bathroom') === (string) $value)>{{ $label }} {{ (string) $value === '1' ? __('Bath') : __('Baths') }}</option>
+                        @foreach ($bathOptions as $value => $label)
+                            <option value="{{ $value }}" @selected((string) request('bathroom') === (string) $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </label>
@@ -145,6 +128,7 @@
                     aria-haspopup="dialog" aria-controls="properties-filters-modal">
                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>
                     {{ __('Filters') }}
+                    <span class="properties-search__filters-badge" id="properties-filters-badge" hidden></span>
                 </button>
             </div>
 
@@ -162,14 +146,4 @@
     </div>
 </section>
 
-{{-- Filters modal - intentionally empty for now (filled in a later phase). --}}
-<div class="properties-filters-modal" id="properties-filters-modal" hidden>
-    <div class="properties-filters-modal__overlay" data-filters-close></div>
-    <div class="properties-filters-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="properties-filters-title" tabindex="-1">
-        <div class="properties-filters-modal__header">
-            <h2 class="properties-filters-modal__title" id="properties-filters-title">{{ __('Filters') }}</h2>
-            <button type="button" class="properties-filters-modal__close" data-filters-close aria-label="{{ __('Close') }}">&times;</button>
-        </div>
-        <div class="properties-filters-modal__body"></div>
-    </div>
-</div>
+{!! Theme::partial('properties/filters-modal') !!}
