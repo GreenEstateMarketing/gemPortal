@@ -169,6 +169,10 @@
 .site-footer__newsletter-input {
     flex: 1 1 0%;
     min-width: 0;
+    /* An <input>'s built-in width (~20 characters) otherwise counts towards
+       the column's minimum width, making the whole page ~367px wide on
+       320px phones; flex: 1 above still fills the row. */
+    width: 0;
     border: none !important;
     outline: none;
     background: transparent;
