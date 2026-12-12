@@ -81,3 +81,6 @@
         @include('plugins/real-estate::account.modals.avatar')
     </div>
 @endsection
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('custom/css/dashboard-home.css') }}?v={{ @filemtime(public_path('custom/css/dashboard-home.css')) }}">
+@endpush

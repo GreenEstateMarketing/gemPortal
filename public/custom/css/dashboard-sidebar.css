@@ -1,0 +1,242 @@
+/*
+    Member + agent dashboard left menu (green theme).
+    Markup: platform/plugins/real-estate/resources/views/{member,account}/dashboard/sidebar.blade.php
+    Toggle: public/custom/js/dashboard-sidebar.js (phones)
+    Loaded after custom/css/agent_style.css, whose legacy rules on
+    .list-group-item (dark #3d3d3d, gold active, white hover - several
+    !important) are overridden here under the #dashboardSidebarMenu id.
+*/
+
+.dashboard-nav {
+    --dn-green: #3c9a3f;
+    --dn-green-dark: #2f7d32;
+    --dn-green-soft: #eaf5ea;
+    --dn-text: #374151;
+    --dn-muted: #8a939c;
+    --dn-border: #e3e6e8;
+    --dn-hover: #f4f7f5;
+    background: #fff;
+    border-right: 1px solid var(--dn-border);
+    /* +15px on the left: the dashboard .row keeps Bootstrap's -15px left
+       margin, so this column starts 15px off-screen. */
+    padding: 20px 12px 24px 27px;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+#dashboardSidebarMenu.dashboard-nav__menu {
+    background: transparent;
+    padding: 0;
+    gap: 2px;
+    position: sticky;
+    top: 16px;
+    align-self: stretch;
+}
+
+/* ---- Items ---- */
+#dashboardSidebarMenu .dashboard-nav__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px !important;
+    margin: 0;
+    border: none !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: var(--dn-text) !important;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+#dashboardSidebarMenu .dashboard-nav__item > i {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: #f2f4f3;
+    color: #6b7280;
+    font-size: 15px;
+    margin: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+#dashboardSidebarMenu .dashboard-nav__label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#dashboardSidebarMenu .dashboard-nav__item:hover,
+#dashboardSidebarMenu .dashboard-nav__item:focus-visible {
+    background: var(--dn-hover) !important;
+    color: var(--dn-green-dark) !important;
+}
+
+#dashboardSidebarMenu .dashboard-nav__item:hover > i,
+#dashboardSidebarMenu .dashboard-nav__item:focus-visible > i {
+    background: var(--dn-green-soft);
+    color: var(--dn-green);
+}
+
+#dashboardSidebarMenu .dashboard-nav__item:focus-visible {
+    outline: 2px solid var(--dn-green);
+    outline-offset: 1px;
+}
+
+/* Active: soft green row, solid green icon tile, accent bar. */
+#dashboardSidebarMenu .dashboard-nav__item.active,
+#dashboardSidebarMenu .dashboard-nav__item.active:hover,
+#dashboardSidebarMenu .dashboard-nav__item.active:focus {
+    background: var(--dn-green-soft) !important;
+    color: var(--dn-green-dark) !important;
+    font-weight: 600;
+    z-index: auto;
+}
+
+#dashboardSidebarMenu .dashboard-nav__item.active > i {
+    background: var(--dn-green);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(60, 154, 63, 0.28);
+}
+
+#dashboardSidebarMenu .dashboard-nav__item.active::before {
+    content: '';
+    position: absolute;
+    left: -12px;
+    top: 8px;
+    bottom: 8px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--dn-green);
+}
+
+/* Count badges (credits, consults) */
+#dashboardSidebarMenu .dashboard-nav__badge {
+    flex: none;
+    margin-left: auto;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: var(--dn-green-soft) !important;
+    color: var(--dn-green-dark) !important;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+#dashboardSidebarMenu .dashboard-nav__item.active .dashboard-nav__badge {
+    background: #fff !important;
+}
+
+/* "Account" group label */
+#dashboardSidebarMenu .dashboard-nav__section {
+    display: block;
+    margin: 18px 10px 6px;
+    padding-top: 14px;
+    border-top: 1px solid var(--dn-border);
+    color: var(--dn-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* ---- Phone toggle ---- */
+.dashboard-nav .dashboard-sidebar__toggle {
+    border-radius: 10px;
+    background: #fff;
+    color: var(--dn-green-dark);
+    border: 1px solid var(--dn-border);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    font-weight: 600;
+    justify-content: flex-start;
+    padding: 12px 14px;
+}
+
+.dashboard-nav .dashboard-sidebar__icon {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: var(--dn-green);
+    color: #fff;
+}
+
+.dashboard-nav .dashboard-sidebar__chevron {
+    margin-left: auto;
+    color: var(--dn-muted);
+    font-size: 13px;
+    transition: transform 0.2s ease;
+}
+
+.dashboard-nav .dashboard-sidebar__toggle[aria-expanded="true"] .dashboard-sidebar__chevron {
+    transform: rotate(180deg);
+}
+
+.dashboard-nav .dashboard-sidebar__toggle:hover,
+.dashboard-nav .dashboard-sidebar__toggle:focus {
+    background: var(--dn-hover);
+    color: var(--dn-green-dark);
+}
+
+/* ---- Tablet: narrow column, tighter items ---- */
+@media (min-width: 768px) and (max-width: 991px) {
+    .dashboard-nav {
+        padding: 16px 8px 16px 23px;
+    }
+
+    #dashboardSidebarMenu .dashboard-nav__item {
+        gap: 9px;
+        padding: 7px 8px !important;
+        font-size: 13px;
+    }
+
+    #dashboardSidebarMenu .dashboard-nav__item > i {
+        width: 30px;
+        height: 30px;
+        font-size: 13px;
+    }
+
+    #dashboardSidebarMenu .dashboard-nav__item.active::before {
+        left: -8px;
+    }
+
+    #dashboardSidebarMenu .dashboard-nav__badge {
+        padding: 2px 6px;
+        font-size: 10px;
+    }
+}
+
+/* ---- Phones: menu collapses under the toggle ---- */
+@media (max-width: 767px) {
+    /* .col-12 in the selector: agent_style.css zeroes this column's right
+       padding with `.col-12.sidebar-layout` on phones. */
+    .col-12.dashboard-nav {
+        border-right: none;
+        border-bottom: 1px solid var(--dn-border);
+        padding: 12px 16px 12px 31px;
+        padding-right: 16px;
+    }
+
+    #dashboardSidebarMenu.dashboard-nav__menu {
+        position: static;
+        margin-top: 10px;
+        padding: 8px;
+        border: 1px solid var(--dn-border);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+    }
+
+    /* Inside the card the soft green row is enough - no edge bar. */
+    #dashboardSidebarMenu .dashboard-nav__item.active::before {
+        content: none;
+    }
+}

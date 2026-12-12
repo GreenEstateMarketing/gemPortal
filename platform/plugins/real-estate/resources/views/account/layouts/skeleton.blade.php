@@ -22,6 +22,7 @@
   <!-- Styles -->
   <link href="{{ asset('vendor/core/plugins/real-estate/css/app.css') }}" rel="stylesheet">
     <link href="{{ asset('custom/css/agent_style.css') }}" rel="stylesheet">
+    <link href="{{ asset('custom/css/dashboard-sidebar.css') }}?v={{ @filemtime(public_path('custom/css/dashboard-sidebar.css')) }}" rel="stylesheet">
     <link href="{{ asset('themes/real-scout/css/site-header.css') }}" rel="stylesheet">
     <link href="{{ asset('themes/real-scout/css/home-page-new/site-footer.css') }}" rel="stylesheet">
   @stack('styles')

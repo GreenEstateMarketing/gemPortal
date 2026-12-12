@@ -1,0 +1,139 @@
+/*
+    Member + agent dashboard home (member/dashboard/index, account/dashboard/index):
+    green theme for the count cards and the Activity Logs panel, matching
+    custom/css/dashboard-sidebar.css. Scoped to the page's .dashboard wrapper
+    so the legacy gold rules in agent_style.css (.agent-primary-text,
+    .card-active, .card-hover:hover, .table-head - all !important) still
+    apply wherever else those classes are used.
+*/
+
+.dashboard {
+    --dh-green: #3c9a3f;
+    --dh-green-dark: #2f7d32;
+    --dh-green-soft: #eaf5ea;
+    --dh-text: #1f2933;
+    --dh-muted: #6b7280;
+    --dh-border: #e3e6e8;
+}
+
+/* ---- Count cards ---- */
+.dashboard .agent-primary-text {
+    color: var(--dh-green) !important;
+}
+
+.dashboard .card-hover {
+    position: relative;
+    background: #fff !important;
+    border: 1px solid var(--dh-border);
+    border-radius: 12px !important;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05) !important;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.dashboard .card-hover .f3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Icon in a soft green tile */
+.dashboard .card-hover .f3 .fw6 {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--dh-green-soft);
+    color: var(--dh-green);
+    font-size: 20px;
+}
+
+/* Count */
+.dashboard .card-hover .f3 .fr {
+    float: none;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--dh-text);
+}
+
+.dashboard .card-hover h5.black-text {
+    margin: 14px 0 0;
+    color: var(--dh-muted) !important;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left !important;
+}
+
+/* Hover: lift + green edge (legacy hover filled the card gold) */
+.dashboard .card-hover:hover {
+    background: #fff !important;
+    border-color: var(--dh-green);
+    box-shadow: 0 10px 24px rgba(60, 154, 63, 0.14) !important;
+    transform: translateY(-2px);
+}
+
+.dashboard .card-hover:hover h5 {
+    color: var(--dh-green-dark) !important;
+}
+
+/* The highlighted card: solid green */
+.dashboard .card-hover.card-active,
+.dashboard .card-hover.card-active:hover {
+    background: linear-gradient(135deg, #3c9a3f 0%, #2f7d32 100%) !important;
+    border-color: transparent;
+}
+
+.dashboard .card-active .f3 .fw6 {
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+}
+
+.dashboard .card-active .f3 .fr,
+.dashboard .card-active h5.black-text,
+.dashboard .card-active:hover h5 {
+    color: #fff !important;
+}
+
+.dashboard .card-hover.card-active:hover {
+    box-shadow: 0 10px 24px rgba(47, 125, 50, 0.3) !important;
+}
+
+/* ---- Activity Logs panel ---- */
+.dashboard .table-head {
+    background: #fff !important;
+    color: var(--dh-text) !important;
+    border-bottom: 1px solid var(--dh-border) !important;
+    padding: 0 16px;
+    border-radius: 12px 12px 0 0;
+}
+
+.dashboard .table-head .nav-item a {
+    position: relative;
+    color: var(--dh-text) !important;
+    font-weight: 600;
+    padding: 10px 0 !important;
+}
+
+.dashboard .table-head .nav-item a.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--dh-green);
+}
+
+.dashboard .table-head + .tab-content,
+.dashboard .bg-white.br2:has(> .table-head) {
+    border-radius: 12px;
+}
+
+.dashboard .bg-white.br2:has(> .table-head) {
+    border: 1px solid var(--dh-border);
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05) !important;
+    overflow: hidden;
+}
