@@ -525,7 +525,12 @@
 
 /* ---- Building card (partials/property-details-sections) ---- */
 .property-detail__building .property-detail__details-section {
-    margin-top: 32px;
+    margin-top: 40px;
+}
+
+/* A little more air between the value grid and the tick-list below it */
+.property-detail__building .property-detail__details-section .property-detail__summary-grid + .property-detail__features-grid {
+    margin-top: 18px;
 }
 
 .property-detail__building .property-detail__details-section:first-of-type {
@@ -537,12 +542,12 @@
 .property-detail .property-detail__building .property-detail__details-section .property-detail__section-title {
     font-family: inherit;
     font-size: 15px;
-    font-weight: 500 !important;
-    color: var(--pd-text) !important;
+    font-weight: 600 !important;
+    color: var(--pd-green-dark) !important;
     padding-top: 0;
     padding-bottom: 8px;
-    margin-bottom: 14px !important;
-    border-bottom: 1px solid var(--pd-border);
+    margin-bottom: 16px !important;
+    border-bottom: 1px solid var(--pd-green-soft);
 }
 
 /* ---- Neighbourhood tab ---- */
