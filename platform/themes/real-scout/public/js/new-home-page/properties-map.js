@@ -526,7 +526,10 @@
             ? '<img src="' + escapeHtml(property.image) + '" alt="" loading="lazy">'
             : '';
         var badge = STATUS_BADGES[property.status] || (property.type === 'rent' ? 'For Rent' : 'For Sale');
-        var badgeMod = STATUS_BADGES[property.status] ? ' property-row__badge--closed' : '';
+        // Green = for sale, black = for rent, grey = no longer available.
+        var badgeMod = STATUS_BADGES[property.status]
+            ? ' property-row__badge--closed'
+            : (property.type === 'rent' ? ' property-row__badge--rent' : ' property-row__badge--sale');
         var address = property.address || property.location || property.name;
 
         var meta = '';

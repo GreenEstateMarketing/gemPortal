@@ -426,6 +426,12 @@
     text-transform: uppercase;
 }
 
+/* For Sale = brand green (default above), For Rent = black, no longer
+   available (sold / rented / closed) = grey. */
+.property-row__badge--rent {
+    background: var(--gp-text);
+}
+
 .property-row__badge--closed {
     background: #6b7280;
 }

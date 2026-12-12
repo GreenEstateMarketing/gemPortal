@@ -49,7 +49,7 @@
                                 @endif
                             </span>
                             <span class="property-row__body">
-                                <span class="property-row__badge{{ isset($closedBadges[$status]) ? ' property-row__badge--closed' : '' }}">{{ $badge }}</span>
+                                <span class="property-row__badge {{ isset($closedBadges[$status]) ? 'property-row__badge--closed' : ($property->type->getValue() === 'rent' ? 'property-row__badge--rent' : 'property-row__badge--sale') }}">{{ $badge }}</span>
                                 <span class="property-row__price"><span {!! price_tooltip_attributes($property->price, $property->currency) !!}>{{ $card['price'] }}</span></span>
                                 <span class="property-row__address">{{ $card['address'] ?: ($card['location'] ?: $card['name']) }}</span>
                                 @if ($card['number_bedroom'] || $card['number_bathroom'] || $card['square_text'])
