@@ -287,14 +287,14 @@
 }
 
 .page-content .dashboard-table td.column-key-name a {
-    color: var(--dt-green-dark);
+    color: #4b5563;
     font-weight: 600;
     text-decoration: none;
     line-height: 1.4;
 }
 
 .page-content .dashboard-table td.column-key-name a:hover {
-    color: var(--dt-green);
+    color: #1f2933;
     text-decoration: underline;
 }
 
