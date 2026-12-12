@@ -6,6 +6,17 @@
 --}}
 @php
     $detailSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::displaySections($property);
+    // Optional: item keys to leave out (the property page shows area/length
+    // items in its own Measurements card instead). Sections left empty drop.
+    $excludeKeys = $excludeKeys ?? [];
+    if ($excludeKeys) {
+        foreach ($detailSections as $slug => $section) {
+            $detailSections[$slug]['items'] = array_values(array_filter($section['items'], fn ($item) => ! in_array($item['key'], $excludeKeys, true)));
+            if (! $detailSections[$slug]['items']) {
+                unset($detailSections[$slug]);
+            }
+        }
+    }
 @endphp
 
 @foreach ($detailSections as $slug => $detailSection)

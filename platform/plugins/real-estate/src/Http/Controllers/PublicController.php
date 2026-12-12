@@ -222,7 +222,7 @@ class PublicController extends Controller
         // own registration of the same font pairing.
         Theme::asset()->style(
             'google-fonts-playfair-poppins',
-            'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap'
+            'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'
         );
         // Dependency on 'style-css' (the theme's legacy stylesheet,
         // registered in config.php) forces Theme::asset()'s dependency sort
@@ -365,7 +365,7 @@ class PublicController extends Controller
         // agent-detail-page registration of the same font pairing.
         Theme::asset()->style(
             'google-fonts-playfair-poppins',
-            'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap'
+            'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'
         );
         // Dependency on 'style-css' (the theme's legacy stylesheet,
         // registered in config.php) forces Theme::asset()'s dependency sort
@@ -374,15 +374,56 @@ class PublicController extends Controller
         // that ties in specificity with an equivalent legacy selector (e.g.
         // two single-class selectors, neither !important) was silently
         // losing to the legacy rule instead of winning.
-        Theme::asset()->add('property-detail-css', '/css/property-detail.css', ['style-css']);
+        // ?v=filemtime so browsers pick up CSS changes instead of a cached copy.
+        // ->style(), not ->add(): add() sniffs the type from the URL extension
+        // and silently drops a query-string CSS URL.
+        Theme::asset()->style(
+            'property-detail-css',
+            asset('css/property-detail.css') . '?v=' . @filemtime(public_path('css/property-detail.css')),
+            ['style-css']
+        );
 
         $propertyRatings = $property->ratings()->where('status', 1);
         $propertyRatingAvg = (clone $propertyRatings)->avg('rating');
         $propertyRatingCount = (clone $propertyRatings)->count();
 
+        // Similar Listings carousel - rendered server-side (not via the
+        // <related> Vue component) so it doesn't depend on the theme's Vue
+        // bundle. Same query the old ajax "related" type used.
+        $similarProperties = collect();
+        if ($property->category_id && $property->city_id) {
+            $similarProperties = app(PropertyInterface::class)->getRelatedProperties([
+                'property_id' => $property->id,
+                'category_id' => $property->category_id,
+                'city_id' => $property->city_id,
+            ], (int) theme_option('number_of_related_properties', 8));
+            $similarProperties->loadMissing(['author', 'currency', 'category', 'slugable']);
+        }
+
+        $favouriteIds = [];
+        if ($user && $similarProperties->isNotEmpty()) {
+            foreach ($similarProperties as $similarProperty) {
+                if ($favouritePropertyRepository->isFavourite($user->id, $similarProperty->id, $userType)) {
+                    $favouriteIds[] = $similarProperty->id;
+                }
+            }
+        }
+
+        $listedAt = $property->date_published ?: $property->created_at;
+        $daysListed = $listedAt ? (int) $listedAt->diffInDays(now()) : null;
+
         return Theme::scope(
             'real-estate.property',
-            compact('property', 'images', 'isFavourite', 'propertyRatingAvg', 'propertyRatingCount')
+            compact(
+                'property',
+                'images',
+                'isFavourite',
+                'propertyRatingAvg',
+                'propertyRatingCount',
+                'similarProperties',
+                'favouriteIds',
+                'daysListed'
+            )
         )->render();
     }
 
