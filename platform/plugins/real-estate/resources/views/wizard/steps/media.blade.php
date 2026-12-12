@@ -30,7 +30,8 @@
         <div class="wizard-field wizard-field--span2">
             <label class="required">{{ __('Photos') }}</label>
             <p class="wizard-hint" style="margin-bottom:10px;">{{ __('Add between 1 and 20 photos of the property. Minimum resolution: :width × :height pixels.', ['width' => \Botble\RealEstate\Services\PropertyImageValidationService::MIN_WIDTH, 'height' => \Botble\RealEstate\Services\PropertyImageValidationService::MIN_HEIGHT]) }} <span data-uploader-count="images"></span></p>
-            <div data-uploader="images">
+            <p class="wizard-hint" style="margin-bottom:10px;"><i class="fas fa-star" style="color:var(--pw-gold);"></i> {{ __('The photo marked Main is the cover shown on listing cards and the property page.') }}</p>
+            <div data-uploader="images" data-main-label="{{ __('Main') }}" data-set-main-label="{{ __('Set as main photo') }}">
                 <div class="wizard-upload">
                     <i class="fas fa-cloud-upload-alt"></i>
                     {{ __('Click or drag photos here to upload') }}

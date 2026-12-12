@@ -825,13 +825,100 @@
                 removeBtn.setAttribute('data-remove-url', url);
             }
             updateCount();
+            refreshMainPhoto();
         }
 
-        items.forEach(renderThumb);
+        // "Main" photo = items[0] (Property::image is Arr::first($images),
+        // which every listing card and the property page cover use). Labels
+        // come from data-* attributes so media.blade.php can translate them.
+        var mainLabel = widget.getAttribute('data-main-label') || 'Main';
+        var setMainLabel = widget.getAttribute('data-set-main-label') || 'Set as main photo';
+
+        // Persisted (successfully uploaded) photo tiles in DOM order -
+        // pending/invalid previews never count and never get the control.
+        function persistedThumbs() {
+            return Array.prototype.filter.call(thumbs.querySelectorAll('.wizard-thumb'), function (wrap) {
+                var removeBtn = wrap.querySelector('.wizard-thumb__remove');
+                return removeBtn && removeBtn.getAttribute('data-remove-url') &&
+                    !wrap.classList.contains('wizard-thumb--pending') &&
+                    !wrap.classList.contains('wizard-thumb--invalid');
+            });
+        }
+
+        // Makes `items` follow the on-screen order of the persisted tiles
+        // (uploads can finish out of order, so items.push() order isn't
+        // necessarily what the user sees), then badges the first tile as
+        // Main and gives every other tile a "Set as main photo" star.
+        function refreshMainPhoto() {
+            if (options.kind !== 'image') {
+                return;
+            }
+            var wraps = persistedThumbs();
+            var order = wraps.map(function (wrap) {
+                return wrap.querySelector('.wizard-thumb__remove').getAttribute('data-remove-url');
+            });
+            var sorted = items.slice().sort(function (a, b) {
+                var ia = order.indexOf(a.url);
+                var ib = order.indexOf(b.url);
+                // Items with no tile (preview removed mid-upload) keep their
+                // relative order at the end.
+                return (ia === -1 ? Infinity : ia) - (ib === -1 ? Infinity : ib);
+            });
+            if (sorted.some(function (item, i) { return item !== items[i]; })) {
+                items = sorted;
+                persist();
+            }
+
+            thumbs.querySelectorAll('.wizard-thumb__main, .wizard-thumb__main-badge').forEach(function (el) {
+                el.remove();
+            });
+            thumbs.querySelectorAll('.wizard-thumb--main').forEach(function (el) {
+                el.classList.remove('wizard-thumb--main');
+            });
+
+            wraps.forEach(function (wrap, index) {
+                if (index === 0) {
+                    wrap.classList.add('wizard-thumb--main');
+                    var badge = document.createElement('span');
+                    badge.className = 'wizard-thumb__main-badge';
+                    badge.innerHTML = '<i class="fas fa-star"></i> ';
+                    badge.appendChild(document.createTextNode(mainLabel));
+                    wrap.appendChild(badge);
+                } else {
+                    var star = document.createElement('button');
+                    star.type = 'button';
+                    star.className = 'wizard-thumb__main';
+                    star.setAttribute('title', setMainLabel);
+                    star.setAttribute('aria-label', setMainLabel);
+                    star.innerHTML = '<i class="far fa-star"></i>';
+                    wrap.appendChild(star);
+                }
+            });
+        }
+
+        items.forEach(function (item) {
+            renderThumb(item);
+        });
+        refreshMainPhoto();
         updateCount();
         onInvalidCountChanged();
 
         thumbs.addEventListener('click', function (event) {
+            var mainBtn = event.target.closest('.wizard-thumb__main');
+            if (mainBtn) {
+                // Locked (approved) listings render inside a disabled
+                // fieldset - never reorder there.
+                var fieldset = mainBtn.closest('fieldset');
+                if (mainBtn.disabled || (fieldset && fieldset.disabled)) {
+                    return;
+                }
+                var mainWrap = mainBtn.closest('.wizard-thumb');
+                if (mainWrap) {
+                    thumbs.insertBefore(mainWrap, thumbs.firstChild);
+                    refreshMainPhoto();
+                }
+                return;
+            }
             var btn = event.target.closest('.wizard-thumb__remove, .wizard-doc-item__remove');
             if (!btn) {
                 return;
@@ -855,6 +942,7 @@
                 hideTooltip();
                 wrap.remove();
             }
+            refreshMainPhoto();
         });
 
         dropzone.addEventListener('click', function () {

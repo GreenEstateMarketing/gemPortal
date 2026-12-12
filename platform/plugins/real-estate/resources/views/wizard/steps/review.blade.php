@@ -56,7 +56,12 @@
         </div>
         <div class="wizard-thumbs">
             @forelse ($imageItems as $image)
-                <div class="wizard-thumb"><img src="{{ RvMedia::getImageUrl($image) }}" alt=""></div>
+                <div class="wizard-thumb {{ $loop->first ? 'wizard-thumb--main' : '' }}">
+                    <img src="{{ RvMedia::getImageUrl($image) }}" alt="">
+                    @if ($loop->first)
+                        <span class="wizard-thumb__main-badge"><i class="fas fa-star"></i> {{ __('Main') }}</span>
+                    @endif
+                </div>
             @empty
                 <p class="wizard-hint">{{ __('No photos added yet.') }}</p>
             @endforelse

@@ -1001,6 +1001,63 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     cursor: help;
 }
 
+/* Main (cover) photo - the first image, which Property::image and every
+   listing card / property page cover use. Badge on the first tile; a star
+   on every other persisted tile moves it to the front (property-wizard.js
+   refreshMainPhoto()). */
+.wizard-thumb--main {
+    border-color: var(--pw-gold);
+    box-shadow: 0 0 0 2px var(--pw-gold) inset;
+}
+
+.wizard-thumb__main-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--pw-gold);
+    color: var(--pw-navy);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    pointer-events: none;
+}
+
+.wizard-thumb__main {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(26, 29, 36, 0.75);
+    color: var(--pw-white);
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.wizard-thumb__main:hover,
+.wizard-thumb__main:focus-visible {
+    background: var(--pw-gold);
+    color: var(--pw-navy);
+}
+
+.wizard-thumb__main:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
 /* Shown/positioned by showTooltip()/hideTooltip() in property-wizard.js -
    appears instantly on hover, unlike a native title="" tooltip which has a
    browser/OS-controlled ~1s delay that can't be shortened from CSS. */
