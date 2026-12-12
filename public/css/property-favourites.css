@@ -228,6 +228,44 @@
     margin-top: 16px;
 }
 
+/* Laravel's Bootstrap paginator, in the page's green (shared by Notes). */
+.property-favs__pagination .pagination {
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+}
+
+.property-favs__pagination .page-link {
+    min-width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--pf-border);
+    border-radius: 6px !important;
+    color: var(--pf-green-dark);
+    background: #fff;
+    font-size: 14px;
+    margin: 0;
+}
+
+.property-favs__pagination .page-link:hover {
+    background: var(--pf-green-soft);
+    border-color: var(--pf-green);
+    color: var(--pf-green-dark);
+}
+
+.property-favs__pagination .page-item.active .page-link {
+    background: var(--pf-green);
+    border-color: var(--pf-green);
+    color: #fff;
+}
+
+.property-favs__pagination .page-item.disabled .page-link {
+    color: #b8bec4;
+    background: #fff;
+}
+
 .property-favs__toast {
     position: fixed;
     left: 50%;

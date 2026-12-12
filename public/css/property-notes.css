@@ -14,104 +14,16 @@
     color: var(--pn-text);
 }
 
-.property-notes__head h4 {
-    margin: 0 0 4px;
-    font-weight: 600;
-}
 
-.property-notes__head p {
-    margin: 0 0 20px;
-    color: var(--pn-muted);
-    font-size: 14px;
-}
-
-.property-notes__table-wrap {
-    background: #fff;
-    border: 1px solid var(--pn-border);
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.property-notes__table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-}
-
-.property-notes__table th {
-    background: #f7f8f9;
-    color: var(--pn-muted);
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    padding: 12px 16px;
-    text-align: left;
-    border-bottom: 1px solid var(--pn-border);
-}
-
-.property-notes__table th.text-right {
-    text-align: right;
-}
-
-.property-notes__table td {
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--pn-border);
-    vertical-align: middle;
-}
-
-.property-notes__table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.property-notes__property {
-    min-width: 200px;
-    font-weight: 500;
-}
-
-.property-notes__property a {
-    color: var(--pn-green-dark);
-    text-decoration: none;
-}
-
-.property-notes__property a:hover {
-    text-decoration: underline;
-}
-
-.property-notes__property a i {
-    font-size: 11px;
-    margin-left: 4px;
-}
-
-.property-notes__gone-name {
-    display: block;
-    color: var(--pn-muted);
-}
-
-.property-notes__gone {
-    display: inline-block;
-    margin-top: 4px;
-    padding: 2px 8px;
-    border-radius: 4px;
-    background: #f1f2f4;
-    color: var(--pn-muted);
-    font-size: 11px;
-    font-weight: 600;
-}
+/* The table, heading, empty state and phone cards come from
+   property-favourites.css (shared layout, dashboard/property-cells partial).
+   Only the note-specific bits live here. */
 
 .property-notes__excerpt {
+    min-width: 180px;
+    max-width: 280px;
     color: var(--pn-muted);
     overflow-wrap: anywhere;
-}
-
-.property-notes__date {
-    white-space: nowrap;
-    color: var(--pn-muted);
-}
-
-.property-notes__actions {
-    white-space: nowrap;
-    text-align: right;
 }
 
 .property-notes__icon {
@@ -124,6 +36,10 @@
     cursor: pointer;
     margin-left: 4px;
     transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.property-notes__icon:first-child {
+    margin-left: 0;
 }
 
 .property-notes__icon:hover {
@@ -140,23 +56,8 @@
     border-color: #e9a8a8;
 }
 
-.property-notes__empty {
-    background: #fff;
-    border: 1px dashed var(--pn-border);
-    border-radius: 8px;
-    padding: 48px 20px;
-    text-align: center;
-}
-
-.property-notes__empty i {
-    font-size: 34px;
+.property-notes__empty > i {
     color: var(--pn-green);
-    margin-bottom: 12px;
-}
-
-.property-notes__empty p {
-    font-weight: 600;
-    margin: 0 0 4px;
 }
 
 .property-notes__empty span {
@@ -164,8 +65,10 @@
     font-size: 14px;
 }
 
-.property-notes__pagination {
-    margin-top: 16px;
+@media (max-width: 1199px) {
+    .property-notes__excerpt {
+        max-width: none;
+    }
 }
 
 /* ---- Dialog ---- */
@@ -336,43 +239,4 @@
 
 body.property-notes-open {
     overflow: hidden;
-}
-
-/* ---- Phones: rows become cards ---- */
-@media (max-width: 767px) {
-    .property-notes__table thead {
-        display: none;
-    }
-
-    .property-notes__table,
-    .property-notes__table tbody,
-    .property-notes__table tr,
-    .property-notes__table td {
-        display: block;
-        width: 100%;
-    }
-
-    .property-notes__table tr {
-        padding: 12px 14px;
-        border-bottom: 1px solid var(--pn-border);
-    }
-
-    .property-notes__table tbody tr:last-child {
-        border-bottom: none;
-    }
-
-    .property-notes__table td {
-        border: none;
-        padding: 4px 0;
-        text-align: left;
-    }
-
-    .property-notes__actions {
-        text-align: left;
-        padding-top: 8px !important;
-    }
-
-    .property-notes__icon:first-child {
-        margin-left: 0;
-    }
 }

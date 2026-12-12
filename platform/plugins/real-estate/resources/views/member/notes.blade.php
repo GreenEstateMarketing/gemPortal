@@ -10,6 +10,8 @@
     </div>
 @endsection
 @push('styles')
+    {{-- Table layout shared with Favourite Properties (dashboard/property-cells) --}}
+    <link rel="stylesheet" href="{{ asset('css/property-favourites.css') }}?v={{ @filemtime(public_path('css/property-favourites.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/property-notes.css') }}?v={{ @filemtime(public_path('css/property-notes.css')) }}">
 @endpush
 @push('scripts')

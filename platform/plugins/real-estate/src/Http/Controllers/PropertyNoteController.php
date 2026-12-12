@@ -79,10 +79,11 @@ class PropertyNoteController extends Controller
         $notes = PropertyNote::query()
             ->forUser($user->getAuthIdentifier(), $userType)
             ->with(['property' => function ($query) {
-                $query->select(['id', 'name', 'status', 'moderation_status', 'is_deleted'])->with('slugable');
+                $query->with(['slugable', 'category', 'currency', 'city']);
             }])
             ->orderByDesc('updated_at')
-            ->paginate(15);
+            ->orderByDesc('id') // stable order across pages for same-second saves
+            ->paginate(10);
 
         $view = $userType === PropertyNote::TYPE_AGENT
             ? 'plugins/real-estate::account.notes'

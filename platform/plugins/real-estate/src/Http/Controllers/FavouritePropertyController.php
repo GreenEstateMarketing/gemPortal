@@ -29,7 +29,7 @@ class FavouritePropertyController extends Controller
             }])
             ->orderByDesc('created_at')
             ->orderByDesc('id')
-            ->paginate(15);
+            ->paginate(10);
 
         return view(
             $isAgent ? 'plugins/real-estate::account.favourites' : 'plugins/real-estate::member.favourites',

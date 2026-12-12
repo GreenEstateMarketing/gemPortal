@@ -5,31 +5,35 @@
     v-pre: the dashboards mount Vue on #app, which would otherwise evaluate any
     "{{ }}" a user typed into a note.
 --}}
-<div v-pre class="property-notes" data-property-notes data-token="{{ csrf_token() }}"
+<div v-pre class="property-favs property-notes" data-property-notes data-token="{{ csrf_token() }}"
     data-text-saving="{{ __('Saving...') }}"
     data-text-failed="{{ __('Something went wrong. Please try again.') }}"
     data-text-empty="{{ __('Please write a note first.') }}"
     data-text-confirm="{{ __('Delete this note? This cannot be undone.') }}">
-    <div class="property-notes__head">
+    <div class="property-favs__head">
         <h4>{{ __('Notes') }}</h4>
         <p>{{ __('Your private notes on properties. Only you can see them.') }}</p>
     </div>
 
     @if ($notes->isEmpty())
-        <div class="property-notes__empty">
+        <div class="property-favs__empty property-notes__empty">
             <i class="far fa-sticky-note"></i>
             <p>{{ __("You haven't added any notes yet.") }}</p>
             <span>{{ __('Open any property and use "Add Notes" to keep a private note.') }}</span>
         </div>
     @else
-        <div class="property-notes__table-wrap">
-            <table class="property-notes__table">
+        <div class="property-favs__table-wrap">
+            <table class="property-favs__table">
                 <thead>
                     <tr>
                         <th>{{ __('Property') }}</th>
+                        <th>{{ __('Category') }}</th>
+                        <th>{{ __('Type') }}</th>
+                        <th>{{ __('Price') }}</th>
+                        <th>{{ __('Area') }}</th>
                         <th>{{ __('Note') }}</th>
                         <th>{{ __('Last updated') }}</th>
-                        <th class="text-right">{{ __('Actions') }}</th>
+                        <th class="text-right"><span class="sr-only">{{ __('Actions') }}</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -39,26 +43,19 @@
                             $available = $property && $property->isPubliclyListed();
                             $propertyName = $property->name ?? __('Deleted listing');
                         @endphp
-                        <tr data-note-row
+                        <tr class="{{ $available ? '' : 'is-gone' }}" data-note-row
                             data-property-id="{{ $note->property_id }}"
                             data-property-name="{{ $propertyName }}"
                             data-property-url="{{ $available ? $property->url : '' }}"
                             data-save-url="{{ route('property-notes.save', $note->property_id) }}"
                             data-delete-url="{{ route('property-notes.destroy', $note->property_id) }}">
-                            <td class="property-notes__property" data-label="{{ __('Property') }}">
-                                @if ($available)
-                                    <a href="{{ $property->url }}" target="_blank" rel="noopener">{{ $propertyName }} <i class="fas fa-external-link-alt"></i></a>
-                                @else
-                                    <span class="property-notes__gone-name">{{ $propertyName }}</span>
-                                    <span class="property-notes__gone">{{ __('Listing no longer available') }}</span>
-                                @endif
-                            </td>
+                            @include('plugins/real-estate::dashboard.property-cells', ['property' => $property, 'available' => $available])
                             <td class="property-notes__excerpt" data-label="{{ __('Note') }}">
                                 <span data-note-excerpt>{{ Str::limit($note->notes, 80) }}</span>
                                 <textarea hidden data-note-full>{{ $note->notes }}</textarea>
                             </td>
-                            <td class="property-notes__date" data-label="{{ __('Last updated') }}"><span data-note-date>{{ BaseHelper::formatDate($note->updated_at) }}</span></td>
-                            <td class="property-notes__actions" data-label="{{ __('Actions') }}">
+                            <td class="property-favs__date" data-label="{{ __('Last updated') }}"><span data-note-date>{{ BaseHelper::formatDate($note->updated_at) }}</span></td>
+                            <td class="property-favs__actions">
                                 <button type="button" class="property-notes__icon" data-note-action="view" title="{{ __('View note') }}" aria-label="{{ __('View note') }}"><i class="far fa-eye"></i></button>
                                 <button type="button" class="property-notes__icon" data-note-action="edit" title="{{ __('Edit note') }}" aria-label="{{ __('Edit note') }}"><i class="far fa-edit"></i></button>
                                 <button type="button" class="property-notes__icon property-notes__icon--danger" data-note-action="delete" title="{{ __('Delete note') }}" aria-label="{{ __('Delete note') }}"><i class="far fa-trash-alt"></i></button>
@@ -69,7 +66,7 @@
             </table>
         </div>
 
-        <div class="property-notes__pagination">
+        <div class="property-favs__pagination">
             {!! $notes->links() !!}
         </div>
     @endif
