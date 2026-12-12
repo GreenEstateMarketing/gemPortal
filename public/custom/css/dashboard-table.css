@@ -1096,3 +1096,18 @@
 body.modal-open .whatsapp-float {
     display: none !important;
 }
+
+/* ---- Focus rings: green, not gold ----
+   agent_style.css has `.form-control:focus { box-shadow: 0 0 0 1px #e9b160 !important }`
+   which paints a gold ring on every focused form control (search box, page-size
+   select, filter fields, the rating comment box). Same specificity trick as above,
+   with !important to beat it. */
+.page-content .dashboard-table .form-control:focus,
+.page-content .dashboard-table select:focus,
+.page-content .dashboard-table input[type=search]:focus,
+.page-content .dashboard-table .dataTables_length select:focus,
+.dashboard-table #ratingModal .form-control:focus {
+    border-color: var(--dt-green, #3c9a3f) !important;
+    box-shadow: 0 0 0 3px var(--dt-green-soft, #eaf5ea) !important;
+    outline: none;
+}

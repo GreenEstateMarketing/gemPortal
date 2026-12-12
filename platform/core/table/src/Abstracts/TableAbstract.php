@@ -268,11 +268,21 @@ abstract class TableAbstract extends DataTable
                 'info'         => true,
                 'searchDelay'  => 350,
                 'bStateSave'   => $this->bStateSave,
-                'lengthMenu'   => Arr::sortRecursive([
-                    array_values(array_unique(array_merge([10, 30, 50], [$this->pageLength, -1]))),
-                    array_values(array_unique(array_merge([10, 30, 50],
-                        [$this->pageLength, trans('core/base::tables.all')]))),
-                ]),
+                // Values and labels must stay index-aligned. They used to be sorted
+                // independently (Arr::sortRecursive), which on PHP 8 moved -1 first in
+                // the values but "All" last in the labels, so "10" meant All, "All" meant 50...
+                'lengthMenu'   => (function () {
+                    $lengths = array_values(array_unique(array_merge([10, 30, 50], [$this->pageLength])));
+                    $lengths = array_values(array_filter($lengths, function ($length) {
+                        return $length > 0;
+                    }));
+                    sort($lengths);
+
+                    return [
+                        array_merge($lengths, [-1]),
+                        array_merge($lengths, [trans('core/base::tables.all')]),
+                    ];
+                })(),
                 'pageLength'   => $this->pageLength,
                 'processing'   => true,
                 'serverSide'   => true,
