@@ -416,6 +416,12 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'PublicController@getProperty'
             )->name('public.property.show');
 
+            // Printable / save-as-PDF sheet for a public listing.
+            Route::get(
+                SlugHelper::getPrefix(Property::class, 'properties') . '/{slug}/print',
+                'PublicController@getPropertyPrint'
+            )->name('public.property.print');
+
             Route::post('send-consult', 'PublicController@postSendConsult')->name('public.send.consult');
             Route::post('send-post', [\Botble\Contact\Http\Controllers\PublicController::class, 'postSendWanted'])
                 ->name('public.send.wanted');

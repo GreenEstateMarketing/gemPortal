@@ -438,6 +438,34 @@ class PublicController extends Controller
     }
 
     /**
+     * Printable sheet for a listing (/properties/{slug}/print). Same
+     * visibility as the public page - the same repository lookup - so only
+     * listings visitors can already see are printable; everything else 404s.
+     * Rendered as a standalone view (no theme header/footer/assets).
+     */
+    public function getPropertyPrint(string $key, SlugInterface $slugRepository, PropertyInterface $propertyRepository)
+    {
+        $slug = $slugRepository->getFirstBy([
+            'slugs.key' => $key,
+            'reference_type' => Property::class,
+            'prefix' => SlugHelper::getPrefix(Property::class),
+        ]);
+        abort_unless($slug, 404);
+
+        $property = $propertyRepository->getProperty(
+            $slug->reference_id,
+            ['slugable', 'currency', 'author', 'category', 'city']
+        );
+        abort_unless($property, 404);
+
+        $detailSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::displaySections($property);
+
+        return response()
+            ->view(Theme::getThemeNamespace() . '::views.real-estate.property-print', compact('property', 'detailSections'))
+            ->header('X-Robots-Tag', 'noindex, nofollow');
+    }
+
+    /**
      * @param Request $request
      * @param ProjectInterface $projectRepository
      * @param CategoryInterface $categoryRepository

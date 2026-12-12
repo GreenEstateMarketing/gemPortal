@@ -72,8 +72,18 @@
             </nav>
             <h1 class="property-detail__title property_name">{{ $property->name }}</h1>
             <div class="property-detail__actions">
-                <a href="#" class="property-detail__action" data-coming-soon><i class="far fa-compass"></i> {{ __('Directions') }}</a>
-                <a href="#" class="property-detail__action" data-coming-soon><i class="fas fa-print"></i> {{ __('Print') }}</a>
+                @php
+                    // Google Maps directions from the visitor's location (no origin =
+                    // "your location"); opens the Maps app on phones. Falls back to the
+                    // address when the listing has no map pin.
+                    $directionsTo = ($property->latitude && $property->longitude)
+                        ? $property->latitude . ',' . $property->longitude
+                        : trim($property->location . ($property->city ? ', ' . $property->city->name : ''), ', ');
+                @endphp
+                @if ($directionsTo !== '')
+                    <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ rawurlencode($directionsTo) }}" target="_blank" rel="noopener" class="property-detail__action"><i class="far fa-compass"></i> {{ __('Directions') }}</a>
+                @endif
+                <a href="{{ route('public.property.print', $property->slugable->key) }}" target="_blank" rel="noopener" class="property-detail__action"><i class="fas fa-print"></i> {{ __('Print') }}</a>
                 <div class="dropdown property-detail__share">
                     <a href="#" class="property-detail__action" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fas fa-share-alt"></i> {{ __('Share') }}</a>
                     <div class="dropdown-menu dropdown-menu-right property-detail__share-menu">
@@ -477,11 +487,6 @@
 
 <script>
     (function ($) {
-        // Directions / Print / Add notes are design-only for now.
-        $(document).on('click', '.property-detail [data-coming-soon]', function (e) {
-            e.preventDefault();
-        });
-
         // Favourite toggle - keeps every button for the same property in sync
         // (header heart, "Save for later", similar-listing hearts).
         $(document).on('click', '.property-detail .add-to-wishlist', function (e) {
