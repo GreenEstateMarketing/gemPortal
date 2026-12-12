@@ -1262,6 +1262,12 @@
     cursor: wait;
 }
 
+/* Bootstrap modals (z-index 1050) sit under the global WhatsApp float
+   (z-index 999999); hide it while one is open so it can't cover buttons. */
+body.modal-open .whatsapp-float {
+    display: none !important;
+}
+
 /* ---- Floating agent contact ---- */
 .property-detail__float {
     position: fixed;
@@ -1408,8 +1414,17 @@
         width: 100%;
     }
 
+    /* An even 2-column grid instead of a ragged flex wrap (otherwise the
+       rating ends up alone on a second line). */
     .property-detail__stats {
-        justify-content: flex-start;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 12px;
+        width: 100%;
+    }
+
+    .property-detail__stat {
+        text-align: left;
     }
 
     .property-detail__calculator #mortgage-calculator > .row.align-items-end,
@@ -1435,6 +1450,11 @@
 }
 
 @media (max-width: 479px) {
+    /* Size tabs by their label (equal widths clipped "Neighbourhood"). */
+    .property-detail__tab-nav.nav-tabs > li {
+        flex: 1 1 auto;
+    }
+
     .property-detail__tab-nav.nav-tabs > li > a span {
         font-size: 11px;
     }
@@ -1446,5 +1466,29 @@
     .property-detail__features-grid,
     .property-detail__facilities-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* Very narrow phones (320px class): four labels no longer fit side by side,
+   so the tab bar scrolls sideways rather than clipping the text. */
+@media (max-width: 359px) {
+    .property-detail__tabs-card .property-detail__tab-nav.nav-tabs {
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .property-detail__tabs-card .property-detail__tab-nav.nav-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .property-detail__tab-nav.nav-tabs > li {
+        flex: 0 0 auto;
+    }
+
+    .property-detail__tabs-card .property-detail__tab-nav.nav-tabs > li > a {
+        padding-left: 12px !important;
+        padding-right: 12px !important;
     }
 }

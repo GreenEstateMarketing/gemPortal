@@ -1058,6 +1058,23 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     opacity: 0.6;
 }
 
+/* Touch screens: the 22-26px round buttons are too small to hit reliably with a
+   finger - enlarge the Main star and the remove button there (hover-capable
+   desktops keep the compact size). */
+@media (pointer: coarse) {
+    .wizard-thumb__main,
+    .wizard-thumb__remove {
+        width: 36px;
+        height: 36px;
+        font-size: 15px;
+    }
+
+    .wizard-thumb__main-badge {
+        font-size: 12px;
+        padding: 5px 10px;
+    }
+}
+
 /* Shown/positioned by showTooltip()/hideTooltip() in property-wizard.js -
    appears instantly on hover, unlike a native title="" tooltip which has a
    browser/OS-controlled ~1s delay that can't be shortened from CSS. */

@@ -97,6 +97,7 @@
     width: 100%;
     max-width: 560px;
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px); /* follows the on-screen keyboard / browser bar */
     display: flex;
     flex-direction: column;
     background: #fff;
@@ -235,6 +236,12 @@
 
 .property-notes__btn--primary:hover {
     background: var(--pn-green-dark);
+}
+
+/* The global floating WhatsApp button has z-index 999999 - keep it from
+   covering the dialog's buttons on short screens. */
+body.property-notes-open .whatsapp-float {
+    display: none !important;
 }
 
 body.property-notes-open {

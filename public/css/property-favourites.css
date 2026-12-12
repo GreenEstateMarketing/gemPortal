@@ -318,9 +318,25 @@
         width: 100%;
     }
 
+    /* Each row becomes a card; the small facts (category, type, price, area)
+       sit two per line so tablet-width cards aren't a tall single column. */
     .property-favs__table tr {
-        padding: 12px 14px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+        padding: 14px 16px;
         border-bottom: 1px solid var(--pf-border);
+    }
+
+    .property-favs__table td {
+        min-width: 0;
+    }
+
+    .property-favs__property,
+    .property-notes__excerpt,
+    .property-favs__date,
+    .property-favs__actions {
+        grid-column: 1 / -1;
     }
 
     .property-favs__table tbody tr:last-child {
@@ -354,5 +370,14 @@
         right: 16px;
         transform: none;
         justify-content: space-between;
+    }
+}
+
+/* Phones: the floating WhatsApp button (60px, bottom-right, z-index 999999)
+   would sit on top of the full-width toast and hide "Undo" - lift the toast
+   clear of it. */
+@media (max-width: 767px) {
+    .property-favs__toast {
+        bottom: 100px;
     }
 }
