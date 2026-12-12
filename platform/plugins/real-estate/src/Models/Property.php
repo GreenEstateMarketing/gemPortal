@@ -146,6 +146,23 @@ class Property extends BaseModel
     }
 
     /**
+     * Whether the listing can still be opened publicly: not deleted, has a
+     * slug, approved and not unpublished. Used by the dashboard Notes and
+     * Favourite Properties pages to grey out listings that are gone.
+     */
+    public function isPubliclyListed(): bool
+    {
+        if ($this->is_deleted || ! $this->slugable) {
+            return false;
+        }
+
+        $moderation = is_object($this->moderation_status) ? $this->moderation_status->getValue() : $this->moderation_status;
+        $status = is_object($this->status) ? $this->status->getValue() : $this->status;
+
+        return $moderation === ModerationStatusEnum::APPROVED && $status !== PropertyStatusEnum::UNPUBLISHED;
+    }
+
+    /**
      * @return string|null
      */
     public function getImageAttribute(): ?string

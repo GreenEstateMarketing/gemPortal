@@ -502,6 +502,9 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 Route::get('notes', [\Botble\RealEstate\Http\Controllers\PropertyNoteController::class, 'index'])
                     ->name('notes');
 
+                Route::get('favourites', [\Botble\RealEstate\Http\Controllers\FavouritePropertyController::class, 'index'])
+                    ->name('favourites');
+
                 Route::get('settings', [
                     'as' => 'settings',
                     'uses' => 'PublicAccountController@getSettings',
@@ -756,6 +759,8 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 ->name('public.member.properties.index');
             Route::get('member/notes', [\Botble\RealEstate\Http\Controllers\PropertyNoteController::class, 'index'])
                 ->name('public.member.notes');
+            Route::get('member/favourites', [\Botble\RealEstate\Http\Controllers\FavouritePropertyController::class, 'index'])
+                ->name('public.member.favourites');
             // create/edit are now the wizard - route names kept for backward
             // compatibility (bookmarks, the renewal-reminder email command).
             Route::get('/member/properties/create', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'show'])->name('public.member.properties.create');

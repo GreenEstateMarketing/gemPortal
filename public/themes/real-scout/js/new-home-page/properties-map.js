@@ -801,7 +801,8 @@
                 .then(function (res) { return res.json(); })
                 .then(function (json) {
                     if (json && json.error && json.message === 'UserNotAuthenticated') {
-                        window.location.href = loginUrl;
+                        // login_url returns here (filters kept); the favourite is saved on login.
+                        window.location.href = (json.data && json.data.login_url) || loginUrl;
                         return;
                     }
                     if (json && json.error) {

@@ -505,7 +505,8 @@
                 data: { is_favourite: newState },
                 success: function (response) {
                     if (response.error && response.message === 'UserNotAuthenticated') {
-                        window.location.href = '/member-login';
+                        // Comes back to this page; the favourite is saved on login.
+                        window.location.href = (response.data && response.data.login_url) || '/member-login';
                         return;
                     }
                     if (response.error) {

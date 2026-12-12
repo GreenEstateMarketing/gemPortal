@@ -1,0 +1,320 @@
+/*
+    Dashboard "Favourite Properties" page (member + agent).
+    Markup: platform/plugins/real-estate/resources/views/favourites/table.blade.php
+    Script: public/js/property-favourites.js
+    Same look as property-notes.css.
+*/
+
+.property-favs {
+    --pf-green: #3c9a3f;
+    --pf-green-dark: #2f7d32;
+    --pf-green-soft: #eaf5ea;
+    --pf-text: #1f2933;
+    --pf-muted: #6b7280;
+    --pf-border: #e3e6e8;
+    color: var(--pf-text);
+}
+
+.property-favs__head h4 {
+    margin: 0 0 4px;
+    font-weight: 600;
+}
+
+.property-favs__head p {
+    margin: 0 0 20px;
+    color: var(--pf-muted);
+    font-size: 14px;
+}
+
+.property-favs__table-wrap {
+    position: relative; /* keeps the .sr-only heading inside the scroll box */
+    background: #fff;
+    border: 1px solid var(--pf-border);
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.property-favs__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.property-favs__table th {
+    background: #f7f8f9;
+    color: var(--pf-muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--pf-border);
+    white-space: nowrap;
+}
+
+.property-favs__table th.text-right {
+    text-align: right;
+}
+
+.property-favs__table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--pf-border);
+    vertical-align: middle;
+}
+
+.property-favs__table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.property-favs__table tr[hidden] {
+    display: none;
+}
+
+.property-favs__property {
+    min-width: 260px;
+}
+
+.property-favs__property-inner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.property-favs__property-inner img {
+    width: 72px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 6px;
+    flex: none;
+    background: #eef0f2;
+}
+
+.property-favs__property a {
+    display: block;
+    font-weight: 600;
+    color: var(--pf-green-dark);
+    text-decoration: none;
+    line-height: 1.35;
+}
+
+.property-favs__property a:hover {
+    text-decoration: underline;
+}
+
+.property-favs__property a i {
+    font-size: 11px;
+    margin-left: 3px;
+}
+
+.property-favs__name {
+    display: block;
+    font-weight: 600;
+    color: var(--pf-muted);
+}
+
+.property-favs__city {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--pf-muted);
+}
+
+.property-favs__gone {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #f1f2f4;
+    color: var(--pf-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.property-favs__table tr.is-gone td:not(.property-favs__actions) {
+    opacity: 0.6;
+}
+
+.property-favs__badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: var(--pf-green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.property-favs__badge--rent {
+    background: #1a1a1a;
+}
+
+.property-favs__badge--closed {
+    background: #6b7280;
+}
+
+.property-favs__price {
+    font-weight: 600;
+    color: var(--pf-green);
+    white-space: nowrap;
+}
+
+.property-favs__date {
+    white-space: nowrap;
+    color: var(--pf-muted);
+}
+
+.property-favs__actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.property-favs__remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--pf-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--pf-text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.property-favs__remove i {
+    color: #e5484d;
+}
+
+.property-favs__remove:hover {
+    background: #fdecec;
+    border-color: #e9a8a8;
+}
+
+.property-favs__remove:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.property-favs__empty {
+    background: #fff;
+    border: 1px dashed var(--pf-border);
+    border-radius: 8px;
+    padding: 48px 20px;
+    text-align: center;
+}
+
+.property-favs__empty > i {
+    font-size: 34px;
+    color: #e5484d;
+    margin-bottom: 12px;
+}
+
+.property-favs__empty p {
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.property-favs__empty a {
+    color: var(--pf-green-dark);
+    font-weight: 500;
+}
+
+.property-favs__pagination {
+    margin-top: 16px;
+}
+
+.property-favs__toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 1060;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    background: #1f2933;
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    max-width: calc(100vw - 32px);
+}
+
+.property-favs__toast[hidden] {
+    display: none;
+}
+
+.property-favs__toast button {
+    border: none;
+    background: transparent;
+    color: #8fd694;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    padding: 0;
+}
+
+.property-favs__toast button[hidden] {
+    display: none;
+}
+
+/* ---- Below 1200px rows become cards: next to the dashboard sidebar there
+   isn't room for 7 columns ---- */
+@media (max-width: 1199px) {
+    .property-favs__table thead {
+        display: none;
+    }
+
+    .property-favs__table,
+    .property-favs__table tbody,
+    .property-favs__table tr,
+    .property-favs__table td {
+        display: block;
+        width: 100%;
+    }
+
+    .property-favs__table tr {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--pf-border);
+    }
+
+    .property-favs__table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    .property-favs__table td {
+        border: none;
+        padding: 3px 0;
+        text-align: left;
+    }
+
+    .property-favs__table td[data-label]:not(.property-favs__property)::before {
+        content: attr(data-label) ': ';
+        color: var(--pf-muted);
+        font-size: 12px;
+    }
+
+    .property-favs__property {
+        min-width: 0;
+        padding-bottom: 8px !important;
+    }
+
+    .property-favs__actions {
+        text-align: left;
+        padding-top: 8px !important;
+    }
+
+    .property-favs__toast {
+        left: 16px;
+        right: 16px;
+        transform: none;
+        justify-content: space-between;
+    }
+}

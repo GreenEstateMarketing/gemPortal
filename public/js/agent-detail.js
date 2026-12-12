@@ -58,7 +58,8 @@
                 })
                 .then(function (response) {
                     if (response.error && response.message === 'UserNotAuthenticated') {
-                        window.location.href = '/member-login';
+                        // login_url brings the visitor back here; the favourite is saved on login.
+                        window.location.href = (response.data && response.data.login_url) || '/member-login';
                         return;
                     }
 

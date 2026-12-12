@@ -1296,7 +1296,19 @@ class GeneralPropertyController extends Controller
         }
 
         if (!$user) {
-            return $response->setError()->setMessage('UserNotAuthenticated');
+            // Remember the heart click so it is saved right after login
+            // (Listeners\ApplyPendingFavourite), and send the visitor back to
+            // the page they were on.
+            if ($request->boolean('is_favourite') && Property::query()->whereKey($propertyId)->exists()) {
+                $request->session()->put(\Botble\RealEstate\Listeners\ApplyPendingFavourite::SESSION_KEY, (int) $propertyId);
+            }
+
+            $back = $request->headers->get('referer');
+
+            return $response
+                ->setError()
+                ->setMessage('UserNotAuthenticated')
+                ->setData(['login_url' => route('member.login', $back ? ['redirect' => $back] : [])]);
         }
 
         $userId = $user->getAuthIdentifier();

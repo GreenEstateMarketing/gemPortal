@@ -5,10 +5,6 @@
     v-pre: the dashboards mount Vue on #app, which would otherwise evaluate any
     "{{ }}" a user typed into a note.
 --}}
-@php
-    use Botble\RealEstate\Http\Controllers\PropertyNoteController;
-@endphp
-
 <div v-pre class="property-notes" data-property-notes data-token="{{ csrf_token() }}"
     data-text-saving="{{ __('Saving...') }}"
     data-text-failed="{{ __('Something went wrong. Please try again.') }}"
@@ -40,7 +36,7 @@
                     @foreach ($notes as $note)
                         @php
                             $property = $note->property;
-                            $available = PropertyNoteController::isListingAvailable($property);
+                            $available = $property && $property->isPubliclyListed();
                             $propertyName = $property->name ?? __('Deleted listing');
                         @endphp
                         <tr data-note-row

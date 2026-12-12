@@ -25,6 +25,10 @@
        href="{{ route('public.account.notes') }}" title="{{ __('Notes') }}">
        <i class="far fa-sticky-note mr1"></i>{{ __('Notes') }}
      </a>
+     <a class="list-group-item pl-2 list-group-item-action bn @if (Route::currentRouteName() == 'public.account.favourites') active @endif"
+       href="{{ route('public.account.favourites') }}" title="{{ __('Favourite Properties') }}">
+       <i class="far fa-heart mr1"></i>{{ __('Favourite Properties') }}
+     </a>
      <a class="list-group-item pl-2 list-group-item-action bn @if (Route::currentRouteName() == 'public.account.packages') active @endif"  href="{{ route('public.account.packages') }}" title="{{ trans('plugins/real-estate::account.credits') }}">
           <i class="far fa-credit-card mr1"></i>{{ trans('plugins/real-estate::account.buy_credits') }} <span class="badge badge-info">{{ auth('account')->user()->credits }} {{ trans('plugins/real-estate::account.credits') }}</span>
       </a>

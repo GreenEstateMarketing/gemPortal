@@ -2,7 +2,6 @@
 
 namespace Botble\RealEstate\Http\Controllers;
 
-use Botble\RealEstate\Enums\PropertyStatusEnum;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Models\PropertyNote;
 use Illuminate\Http\JsonResponse;
@@ -90,21 +89,6 @@ class PropertyNoteController extends Controller
             : 'plugins/real-estate::member.notes';
 
         return view($view, compact('notes'));
-    }
-
-    /**
-     * Whether the note's listing can still be opened publicly.
-     */
-    public static function isListingAvailable(?Property $property): bool
-    {
-        if (! $property || $property->is_deleted || ! $property->slugable) {
-            return false;
-        }
-
-        $moderation = is_object($property->moderation_status) ? $property->moderation_status->getValue() : $property->moderation_status;
-        $status = is_object($property->status) ? $property->status->getValue() : $property->status;
-
-        return $moderation === 'approved' && $status !== PropertyStatusEnum::UNPUBLISHED;
     }
 
     protected function notePayload(PropertyNote $note): array
