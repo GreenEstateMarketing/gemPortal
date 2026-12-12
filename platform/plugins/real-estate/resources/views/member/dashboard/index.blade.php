@@ -67,6 +67,13 @@
                         </div>
                     </div>
 
+                    @include('plugins/real-estate::dashboard.saved-cards', [
+                        'favouritesUrl' => route('public.member.favourites'),
+                        'notesUrl' => route('public.member.notes'),
+                        'favouriteCount' => $favouriteCount,
+                        'noteCount' => $noteCount,
+                    ])
+
                     <member-log-activity default-active-tab="activity-logs"></member-log-activity>
 
                 </div>

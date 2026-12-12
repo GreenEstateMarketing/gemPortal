@@ -98,7 +98,11 @@ class PublicAccountController extends Controller
             ->groupBy('moderation_status')
             ->pluck('cnt', 'moderation_status');
 
-        return view('plugins/real-estate::account.dashboard.index', compact('user', 'propertyCounts'));
+        // Counts for the Favourite Properties / Notes cards.
+        $favouriteCount = \Botble\RealEstate\Models\FavouriteProperty::query()->forUser($user->getAuthIdentifier(), 'agent')->count();
+        $noteCount = \Botble\RealEstate\Models\PropertyNote::query()->forUser($user->getAuthIdentifier(), 'agent')->count();
+
+        return view('plugins/real-estate::account.dashboard.index', compact('user', 'propertyCounts', 'favouriteCount', 'noteCount'));
     }
 
     /**
