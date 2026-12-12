@@ -1,6 +1,6 @@
 <link rel="stylesheet" href="{{ asset('themes/real-scout/css/fontawesome.min.css') }}">
-<link rel="stylesheet" href="{{ Theme::asset()->url('css/wizard/property-wizard.css') }}">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ Theme::asset()->url('css/wizard/property-wizard.css') }}?v={{ @filemtime(public_path('themes/real-scout/css/wizard/property-wizard.css')) }}">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <div class="property-wizard">
     @if ($needsRepublish ?? false)
@@ -84,7 +84,7 @@
     }
 
     var ctx = canvas.getContext('2d');
-    var colors = ['#e0a63e', '#1a1d24', '#2f9e44', '#c0392b', '#ffffff'];
+    var colors = ['#3c9a3f', '#2f7d32', '#8fd694', '#c0392b', '#ffffff'];
     var particles = [];
     var particleCount = 160;
     var animationFrame = null;

@@ -144,4 +144,11 @@
             @endif
         </div>
     @endforeach
+
+    @if (isset($globalSteps[$currentGlobalStep]))
+        <p class="wizard-global-caption">
+            {{ __('Step :current of :total', ['current' => array_search($currentGlobalStep, array_keys($globalSteps)) + 1, 'total' => count($globalSteps)]) }}
+            &middot; <strong>{{ $globalSteps[$currentGlobalStep]['label'] }}</strong>
+        </p>
+    @endif
 </div>

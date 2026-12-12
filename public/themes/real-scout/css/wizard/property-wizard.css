@@ -12,16 +12,19 @@
 */
 
 :root {
-    --pw-navy: #1a1d24;
-    --pw-navy-light: #22262f;
-    --pw-gold: #e0a63e;
-    --pw-gold-hover: #cf9530;
+    /* Green theme - same palette as the property page, dashboards and
+       Buy credits page (property-detail.css / dashboard-*.css). */
+    --pw-navy: #1f2933;            /* charcoal text + dark fills */
+    --pw-navy-light: #374151;
+    --pw-green: #3c9a3f;
+    --pw-green-dark: #2f7d32;
+    --pw-green-soft: #eaf5ea;
     --pw-white: #ffffff;
     --pw-text-muted: #6b7280;
-    --pw-border: #e6e2d8;
-    --pw-bg: #f6f2ea;
+    --pw-border: #e3e6e8;
+    --pw-bg: #f5f6f7;
     --pw-danger: #c0392b;
-    --pw-font-heading: 'Playfair Display', Georgia, serif;
+    --pw-font-heading: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --pw-font-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --pw-max-width: 1100px;
 }
@@ -45,6 +48,8 @@
 
 .property-wizard h1, .property-wizard h2, .property-wizard h3, .property-wizard h4 {
     font-family: var(--pw-font-heading);
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--pw-navy);
     margin: 0;
 }
@@ -60,7 +65,7 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
     margin-bottom: 8px;
 }
 
@@ -82,7 +87,7 @@
     border-radius: 16px;
     padding: 18px 24px;
     margin-bottom: 16px;
-    box-shadow: 0 6px 24px rgba(26, 29, 36, 0.06);
+    box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
 }
 
 .wizard-progress__header {
@@ -103,7 +108,7 @@
 .wizard-progress__percent {
     font-size: 18px;
     font-weight: 700;
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
     font-family: var(--pw-font-heading);
 }
 
@@ -117,7 +122,7 @@
 .wizard-progress__fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--pw-gold), var(--pw-gold-hover));
+    background: linear-gradient(90deg, var(--pw-green), var(--pw-green-dark));
     transition: width 0.3s ease;
 }
 
@@ -125,15 +130,32 @@
    GLOBAL 6-STEP JOURNEY TRACKER
    ========================================================= */
 .wizard-global-steps {
+    --pw-step-icon: 44px;
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
     background: var(--pw-white);
     border-radius: 16px;
     padding: 28px 24px 22px;
     margin-bottom: 28px;
-    box-shadow: 0 6px 24px rgba(26, 29, 36, 0.06);
-    overflow-x: auto;
+    box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
+}
+
+/* "Step 2 of 6 · Choose Agent" - only shown where the per-step labels are
+   hidden (phones). */
+.wizard-global-caption {
+    display: none;
+    flex: 0 0 100%;
+    margin: 14px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--pw-text-muted);
+}
+
+.wizard-global-caption strong {
+    color: var(--pw-navy);
+    font-weight: 600;
 }
 
 .wizard-global-step {
@@ -143,14 +165,14 @@
     align-items: center;
     text-align: center;
     flex: 1 1 0;
-    min-width: 110px;
-    padding: 0 6px;
+    min-width: 0; /* was 110px: forced the tracker to ~800px and a sideways scroll */
+    padding: 0 4px;
 }
 
 .wizard-global-step::before {
     content: '';
     position: absolute;
-    top: 22px;
+    top: calc(var(--pw-step-icon) / 2 - 1px);
     left: -50%;
     width: 100%;
     height: 2px;
@@ -164,7 +186,7 @@
 
 .wizard-global-step--completed::before,
 .wizard-global-step--current::before {
-    background: var(--pw-gold);
+    background: var(--pw-green);
 }
 
 .wizard-global-step__icon {
@@ -173,8 +195,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: var(--pw-step-icon);
+    height: var(--pw-step-icon);
     border-radius: 50%;
     background: var(--pw-bg);
     color: var(--pw-text-muted);
@@ -186,24 +208,24 @@
 
 .wizard-global-step__link:hover .wizard-global-step__icon {
     transform: translateY(-3px) scale(1.08);
-    border-color: var(--pw-gold);
-    box-shadow: 0 10px 20px rgba(224, 166, 62, 0.28);
+    border-color: var(--pw-green);
+    box-shadow: 0 10px 20px rgba(60, 154, 63, 0.28);
 }
 
 .wizard-global-step__link:hover .wizard-global-step__label {
-    color: var(--pw-gold-hover) !important;
+    color: var(--pw-green-dark) !important;
 }
 
 .wizard-global-step--current .wizard-global-step__icon {
-    background: var(--pw-gold);
-    border-color: var(--pw-gold);
+    background: var(--pw-green);
+    border-color: var(--pw-green);
     color: var(--pw-white);
-    box-shadow: 0 0 0 5px rgba(224, 166, 62, 0.18);
+    box-shadow: 0 0 0 5px rgba(60, 154, 63, 0.18);
 }
 
 .wizard-global-step--completed .wizard-global-step__icon {
-    background: var(--pw-navy);
-    border-color: var(--pw-navy);
+    background: var(--pw-green-dark);
+    border-color: var(--pw-green-dark);
     color: var(--pw-white);
 }
 
@@ -275,23 +297,25 @@
 }
 
 .wizard-sub-step--current {
-    background: var(--pw-navy);
-    border-color: var(--pw-navy);
+    background: var(--pw-green);
+    border-color: var(--pw-green);
     color: var(--pw-white) !important;
+    box-shadow: 0 6px 16px rgba(60, 154, 63, 0.25);
 }
 
 .wizard-sub-step--current .wizard-sub-step__num {
-    background: var(--pw-gold);
-    color: var(--pw-white);
+    background: var(--pw-white);
+    color: var(--pw-green-dark);
 }
 
 .wizard-sub-step--completed {
-    border-color: var(--pw-gold);
-    color: var(--pw-navy) !important;
+    background: var(--pw-green-soft);
+    border-color: var(--pw-green);
+    color: var(--pw-green-dark) !important;
 }
 
 .wizard-sub-step--completed .wizard-sub-step__num {
-    background: var(--pw-gold);
+    background: var(--pw-green);
     color: var(--pw-white);
 }
 
@@ -301,10 +325,10 @@
 }
 
 a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
-    border-color: var(--pw-gold);
+    border-color: var(--pw-green);
     background: var(--pw-bg);
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(224, 166, 62, 0.2);
+    box-shadow: 0 8px 18px rgba(60, 154, 63, 0.2);
 }
 
 /* =========================================================
@@ -314,7 +338,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     background: var(--pw-white);
     border-radius: 16px;
     padding: 36px;
-    box-shadow: 0 6px 24px rgba(26, 29, 36, 0.06);
+    box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
 }
 
 /* Specificity note: needs to beat ".property-wizard h1/h2/h3/h4" above
@@ -414,14 +438,14 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-toggle-btn:hover {
-    border-color: var(--pw-gold);
+    border-color: var(--pw-green);
 }
 
 .wizard-toggle-btn--active {
-    border-color: var(--pw-gold);
-    background: var(--pw-gold);
+    border-color: var(--pw-green);
+    background: var(--pw-green);
     color: var(--pw-white);
-    box-shadow: 0 6px 16px rgba(224, 166, 62, 0.3);
+    box-shadow: 0 6px 16px rgba(60, 154, 63, 0.3);
 }
 
 .wizard-toggle-btn--active i {
@@ -449,14 +473,14 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-chip-btn:hover {
-    border-color: var(--pw-gold);
+    border-color: var(--pw-green);
 }
 
 .wizard-chip-btn--active {
-    background: var(--pw-gold);
-    border-color: var(--pw-gold);
+    background: var(--pw-green);
+    border-color: var(--pw-green);
     color: var(--pw-white);
-    box-shadow: 0 6px 16px rgba(224, 166, 62, 0.3);
+    box-shadow: 0 6px 16px rgba(60, 154, 63, 0.3);
 }
 
 .wizard-chip-row:empty::after {
@@ -479,8 +503,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 
 .wizard-input:focus, .wizard-select:focus, .wizard-textarea:focus {
     outline: none;
-    border-color: var(--pw-gold);
-    box-shadow: 0 0 0 3px rgba(224, 166, 62, 0.15);
+    border-color: var(--pw-green);
+    box-shadow: 0 0 0 3px rgba(60, 154, 63, 0.15);
 }
 
 /* On the member/agent/admin wizard (embedded in the account/admin layout,
@@ -536,8 +560,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 
 .wizard-searchable-select__control:focus {
     outline: none;
-    border-color: var(--pw-gold);
-    box-shadow: 0 0 0 3px rgba(224, 166, 62, 0.15);
+    border-color: var(--pw-green);
+    box-shadow: 0 0 0 3px rgba(60, 154, 63, 0.15);
 }
 
 .wizard-searchable-select__control i {
@@ -574,7 +598,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     background: var(--pw-white);
     border: 1px solid var(--pw-border);
     border-radius: 10px;
-    box-shadow: 0 14px 32px rgba(26, 29, 36, 0.14);
+    box-shadow: 0 14px 32px rgba(17, 24, 39, 0.14);
     overflow: hidden;
 }
 
@@ -623,7 +647,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-searchable-select__option--selected {
-    background: rgba(224, 166, 62, 0.15);
+    background: rgba(60, 154, 63, 0.15);
     font-weight: 600;
 }
 
@@ -661,7 +685,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     border-radius: 10px;
     max-height: 240px;
     overflow-y: auto;
-    box-shadow: 0 10px 28px rgba(26, 29, 36, 0.14);
+    box-shadow: 0 10px 28px rgba(17, 24, 39, 0.14);
     z-index: 30;
 }
 
@@ -722,7 +746,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-checkbox input {
-    accent-color: var(--pw-gold);
+    accent-color: var(--pw-green);
     width: 16px;
     height: 16px;
 }
@@ -756,14 +780,14 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-btn--primary {
-    background: var(--pw-gold);
+    background: var(--pw-green);
     color: var(--pw-white) !important;
 }
 
 .wizard-btn--primary:hover:not([disabled]) {
-    background: var(--pw-gold-hover);
+    background: var(--pw-green-dark);
     transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(224, 166, 62, 0.35);
+    box-shadow: 0 10px 22px rgba(60, 154, 63, 0.35);
 }
 
 .wizard-btn--ghost {
@@ -773,11 +797,11 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-btn--ghost:hover:not([disabled]) {
-    border-color: var(--pw-gold);
+    border-color: var(--pw-green);
     background: var(--pw-bg);
-    color: var(--pw-gold-hover) !important;
+    color: var(--pw-green-dark) !important;
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(224, 166, 62, 0.18);
+    box-shadow: 0 8px 18px rgba(60, 154, 63, 0.18);
 }
 
 .wizard-btn--danger {
@@ -815,12 +839,12 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-upload:hover, .wizard-upload--dragover {
-    border-color: var(--pw-gold);
+    border-color: var(--pw-green);
 }
 
 .wizard-upload i {
     font-size: 26px;
-    color: var(--pw-gold);
+    color: var(--pw-green);
     margin-bottom: 8px;
     display: block;
 }
@@ -859,7 +883,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: rgba(26, 29, 36, 0.75);
+    background: rgba(17, 24, 39, 0.75);
     color: var(--pw-white);
     border: none;
     cursor: pointer;
@@ -885,8 +909,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-doc-item:hover {
-    border-color: var(--pw-gold);
-    box-shadow: 0 8px 18px rgba(224, 166, 62, 0.14);
+    border-color: var(--pw-green);
+    box-shadow: 0 8px 18px rgba(60, 154, 63, 0.14);
 }
 
 .wizard-doc-item__icon {
@@ -895,7 +919,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     height: 38px;
     border-radius: 10px;
     background: var(--pw-bg);
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -955,7 +979,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-doc-item__download:hover {
-    background: var(--pw-gold);
+    background: var(--pw-green);
     color: var(--pw-white) !important;
 }
 
@@ -963,7 +987,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     width: 22px;
     height: 22px;
     border: 2.5px solid var(--pw-border);
-    border-top-color: var(--pw-gold);
+    border-top-color: var(--pw-green);
     border-radius: 50%;
     animation: wizard-spin 0.7s linear infinite;
 }
@@ -1006,8 +1030,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
    on every other persisted tile moves it to the front (property-wizard.js
    refreshMainPhoto()). */
 .wizard-thumb--main {
-    border-color: var(--pw-gold);
-    box-shadow: 0 0 0 2px var(--pw-gold) inset;
+    border-color: var(--pw-green);
+    box-shadow: 0 0 0 2px var(--pw-green) inset;
 }
 
 .wizard-thumb__main-badge {
@@ -1019,7 +1043,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     gap: 4px;
     padding: 3px 8px;
     border-radius: 999px;
-    background: var(--pw-gold);
+    background: var(--pw-green);
     color: var(--pw-navy);
     font-size: 11px;
     font-weight: 700;
@@ -1034,7 +1058,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: rgba(26, 29, 36, 0.75);
+    background: rgba(17, 24, 39, 0.75);
     color: var(--pw-white);
     border: none;
     cursor: pointer;
@@ -1049,7 +1073,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 
 .wizard-thumb__main:hover,
 .wizard-thumb__main:focus-visible {
-    background: var(--pw-gold);
+    background: var(--pw-green);
     color: var(--pw-navy);
 }
 
@@ -1134,8 +1158,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-doc-card:hover {
-    border-color: var(--pw-gold);
-    box-shadow: 0 8px 18px rgba(224, 166, 62, 0.14);
+    border-color: var(--pw-green);
+    box-shadow: 0 8px 18px rgba(60, 154, 63, 0.14);
 }
 
 .wizard-doc-card__preview {
@@ -1144,7 +1168,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
     font-size: 34px;
     overflow: hidden;
 }
@@ -1192,20 +1216,20 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-doc-card__btn:hover {
-    background: var(--pw-gold);
-    border-color: var(--pw-gold);
+    background: var(--pw-green);
+    border-color: var(--pw-green);
     color: var(--pw-white) !important;
 }
 
 .wizard-doc-card__btn--primary {
-    background: var(--pw-navy);
-    border-color: var(--pw-navy);
+    background: var(--pw-green);
+    border-color: var(--pw-green);
     color: var(--pw-white) !important;
 }
 
 .wizard-doc-card__btn--primary:hover {
-    background: var(--pw-gold);
-    border-color: var(--pw-gold);
+    background: var(--pw-green);
+    border-color: var(--pw-green);
 }
 
 /* =========================================================
@@ -1299,12 +1323,12 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     border-radius: 16px;
     padding: 60px 36px;
     text-align: center;
-    box-shadow: 0 6px 24px rgba(26, 29, 36, 0.06);
+    box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
 }
 
 .wizard-placeholder i {
     font-size: 40px;
-    color: var(--pw-gold);
+    color: var(--pw-green);
     margin-bottom: 16px;
     display: block;
 }
@@ -1339,7 +1363,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     border-radius: 50%;
     object-fit: cover;
     border: 3px solid var(--pw-white);
-    box-shadow: 0 6px 16px rgba(26, 29, 36, 0.12);
+    box-shadow: 0 6px 16px rgba(17, 24, 39, 0.12);
     flex-shrink: 0;
 }
 
@@ -1347,7 +1371,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--pw-navy);
+    background: var(--pw-green-dark);
     color: var(--pw-white);
     font-family: var(--pw-font-heading);
     font-size: 28px;
@@ -1378,7 +1402,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 
 .wizard-agent-card__meta i {
     width: 16px;
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
 }
 
 .wizard-agent-card__bio {
@@ -1392,11 +1416,6 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
    RESPONSIVE
    ========================================================= */
 @media (max-width: 1024px) {
-    .wizard-global-steps {
-        justify-content: flex-start;
-        gap: 18px;
-    }
-
     .wizard-field-grid {
         grid-template-columns: 1fr;
     }
@@ -1423,18 +1442,99 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .wizard-global-steps {
+        --pw-step-icon: 38px;
+        padding: 22px 12px 18px;
+    }
+
+    .wizard-global-step__icon {
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .wizard-global-step__label {
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    /* Sub-steps collapse to numbered pills; the current one keeps its label. */
+    .wizard-sub-step span:not(.wizard-sub-step__num) {
+        display: none;
+    }
+
+    .wizard-sub-step--current span:not(.wizard-sub-step__num) {
+        display: inline;
+    }
+
+    .wizard-sub-step {
+        padding: 8px 12px;
+    }
+}
+
+/* Phones: six labels can't fit under six icons - hide them and show the
+   current step's name as a caption instead. */
+@media (max-width: 600px) {
+    .wizard-global-steps {
+        --pw-step-icon: 34px;
+        padding: 18px 10px 14px;
+    }
+
     .wizard-global-step__label {
         display: none;
     }
 
     .wizard-global-step__icon {
-        width: 36px;
-        height: 36px;
-        font-size: 14px;
+        font-size: 13px;
+        margin-bottom: 0;
     }
 
-    .wizard-sub-step span:not(.wizard-sub-step__num) {
-        display: none;
+    .wizard-global-step--current .wizard-global-step__icon {
+        box-shadow: 0 0 0 4px rgba(60, 154, 63, 0.18);
+    }
+
+    .wizard-global-caption {
+        display: block;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Keep all four sub-step pills on one row (the current one carries its
+       label), instead of the last pill wrapping onto its own line. */
+    .wizard-sub-steps {
+        gap: 6px;
+        flex-wrap: nowrap;
+    }
+
+    .wizard-sub-step {
+        flex: 0 0 auto;
+        gap: 6px;
+        padding: 8px 10px;
+        min-width: 0;
+    }
+
+    .wizard-sub-step--current {
+        flex: 0 1 auto;
+        font-size: 12.5px;
+    }
+
+    .wizard-sub-step--current span:not(.wizard-sub-step__num) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 380px) {
+    .wizard-global-steps {
+        --pw-step-icon: 30px;
+    }
+
+    .wizard-global-step__icon {
+        font-size: 12px;
+    }
+
+    .wizard-sub-step--current {
+        font-size: 12px;
     }
 }
 
@@ -1489,7 +1589,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-verify-status strong {
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
     font-weight: 700;
 }
 
@@ -1499,16 +1599,16 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-verify-status--pending i {
-    color: var(--pw-gold);
+    color: var(--pw-green);
 }
 
 .wizard-verify-status--success {
-    background: rgba(34, 139, 34, 0.1);
-    color: #1e6b1e;
+    background: rgba(60, 154, 63, 0.1);
+    color: #2f7d32;
 }
 
 .wizard-verify-status--success i {
-    color: #1e8a1e;
+    color: #3c9a3f;
 }
 
 .wizard-verify-status--danger {
@@ -1574,7 +1674,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-chat__role {
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
     text-transform: uppercase;
     font-weight: 600;
     font-size: 10px;
@@ -1598,11 +1698,11 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-chat__message--member .wizard-chat__bubble {
-    background: rgba(224, 166, 62, 0.15);
+    background: rgba(60, 154, 63, 0.15);
 }
 
 .wizard-chat__message--admin .wizard-chat__bubble {
-    background: #eef1f5;
+    background: #eef0f2;
 }
 
 .wizard-chat__input {
@@ -1704,8 +1804,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-signature-row--signed {
-    background: rgba(34, 139, 34, 0.06);
-    border-color: rgba(34, 139, 34, 0.25);
+    background: rgba(60, 154, 63, 0.06);
+    border-color: rgba(60, 154, 63, 0.25);
 }
 
 .wizard-signature-row--pending {
@@ -1720,7 +1820,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-signature-row--signed .wizard-signature-row__who i {
-    color: #1e8a1e;
+    color: #3c9a3f;
 }
 
 .wizard-signature-row--pending .wizard-signature-row__who i {
@@ -1741,7 +1841,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-signature-row--signed .wizard-signature-row__status {
-    color: #1e8a1e;
+    color: #3c9a3f;
 }
 
 .wizard-signature-row--pending .wizard-signature-row__status {
@@ -1814,7 +1914,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-status-modal__close:hover {
-    background: var(--pw-gold);
+    background: var(--pw-green);
     color: var(--pw-white);
 }
 
@@ -1881,7 +1981,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-stamp--agent {
-    color: #1e8a1e;
+    color: #3c9a3f;
     top: 28px;
     right: 32px;
     transform: rotate(-9deg);
@@ -1923,7 +2023,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 .wizard-celebration {
     background: var(--pw-white);
     border-radius: 16px;
-    box-shadow: 0 6px 24px rgba(26, 29, 36, 0.06);
+    box-shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
     padding: 64px 40px;
     text-align: center;
     max-width: 620px;
@@ -1946,7 +2046,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 .wizard-celebration__property {
     font-size: 18px;
     font-weight: 600;
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
     margin: 0 0 20px;
 }
 
@@ -1980,7 +2080,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-celebration__link-label i {
-    color: var(--pw-gold-hover);
+    color: var(--pw-green-dark);
 }
 
 .wizard-celebration__link-row {
@@ -1995,7 +2095,7 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     font-family: var(--pw-font-body);
     font-size: 14.5px;
     font-weight: 600;
-    color: var(--pw-gold-hover) !important;
+    color: var(--pw-green-dark) !important;
     text-decoration: none !important;
     word-break: break-all;
 }
@@ -2021,15 +2121,15 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 }
 
 .wizard-celebration__copy-btn:hover {
-    border-color: var(--pw-gold);
-    background: var(--pw-gold);
+    border-color: var(--pw-green);
+    background: var(--pw-green);
     color: var(--pw-white);
 }
 
 .wizard-celebration__copy-btn--copied {
-    border-color: #2f9e44;
-    background: rgba(47, 158, 68, 0.12);
-    color: #1e6b1e;
+    border-color: #3c9a3f;
+    background: rgba(60, 154, 63, 0.12);
+    color: #2f7d32;
 }
 
 .wizard-celebration__actions {
@@ -2090,10 +2190,10 @@ html {
 }
 
 .wizard-chat-jump:hover {
-    border-color: var(--pw-gold);
-    color: var(--pw-gold-hover) !important;
+    border-color: var(--pw-green);
+    color: var(--pw-green-dark) !important;
     transform: translateY(-2px);
-    box-shadow: 0 8px 18px rgba(224, 166, 62, 0.18);
+    box-shadow: 0 8px 18px rgba(60, 154, 63, 0.18);
 }
 
 .wizard-chat-jump__count {
@@ -2104,7 +2204,7 @@ html {
     height: 18px;
     padding: 0 5px;
     border-radius: 999px;
-    background: var(--pw-gold);
+    background: var(--pw-green);
     color: var(--pw-white);
     font-size: 11px;
     font-weight: 700;
@@ -2133,7 +2233,7 @@ html {
     align-items: center;
     gap: 10px;
     padding: 16px 20px;
-    background: var(--pw-gold);
+    background: var(--pw-green);
     border: 0;
     cursor: pointer;
     text-align: left;
@@ -2142,7 +2242,7 @@ html {
 }
 
 .wizard-section__header:hover {
-    background: var(--pw-gold-hover);
+    background: var(--pw-green-dark);
 }
 
 .wizard-section__header:focus-visible {
