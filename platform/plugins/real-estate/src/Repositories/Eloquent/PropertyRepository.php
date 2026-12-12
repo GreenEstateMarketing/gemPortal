@@ -450,14 +450,10 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                 ];
                 break;
             case 'price_asc':
-                $orderBy = [
-                    're_properties.price' => 'asc',
-                ];
-                break;
             case 'price_desc':
-                $orderBy = [
-                    're_properties.price' => 'desc',
-                ];
+                // Compared in USD: listings are stored in their own currency.
+                $priceDirection = $filters['sort_by'] === 'price_asc' ? 'asc' : 'desc';
+                $orderBy = [];
                 break;
             case 'name_asc':
                 $orderBy = [
@@ -506,6 +502,14 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
         $this->model = $this->originalModel;
 
         $this->model = $this->model->notExpired()->notDisabled();
+
+        if (isset($priceDirection)) {
+            $defaultRate = get_current_exchange_rate(cms_currency()->getDefaultCurrency());
+            $this->model = $this->model->orderByRaw(
+                're_properties.price / COALESCE((SELECT NULLIF(c.exchange_rate, 0) FROM re_currencies c WHERE c.id = re_properties.currency_id), ?) ' . $priceDirection,
+                [$defaultRate]
+            );
+        }
 
         if ($filters['keyword'] !== null) {
 

@@ -49,6 +49,48 @@
     background: #f6f7f8;
 }
 
+.properties-split__head {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px 10px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--gp-line);
+}
+
+.properties-split__total {
+    margin: 0;
+    font-size: 15px;
+    color: var(--gp-text);
+}
+
+.properties-split__total strong {
+    font-weight: 700;
+}
+
+.properties-split__sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gp-text);
+}
+
+.properties-split__sort select {
+    flex: 0 1 190px;
+    min-width: 0;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--gp-line);
+    border-radius: 6px;
+    background-color: #ffffff;
+    font-size: 14px;
+    color: var(--gp-text);
+}
+
 .properties-split__scroll {
     flex: 1 1 auto;
     min-height: 0;
@@ -568,6 +610,17 @@
 .gp-pin:hover,
 .gp-pin--single.is-active {
     background: var(--gp-green);
+}
+
+/* Card hovered in the list: the bubble holding it grows (rotation kept). */
+.gp-pin--cluster.is-hover {
+    transform: rotate(-45deg) scale(1.35);
+    background: var(--gp-green);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+}
+
+.gp-pin {
+    transition: background-color .15s ease, transform .15s ease;
 }
 
 /* markercluster's own animation classes are fine; hide its default

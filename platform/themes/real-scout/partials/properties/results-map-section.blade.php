@@ -9,6 +9,19 @@
 --}}
 <section class="properties-split" id="properties-split">
     <div class="properties-split__list" id="properties-split-list">
+        <div class="properties-split__head">
+            <p class="properties-split__total">{{ __('Results:') }} <strong id="properties-results-total">…</strong> {{ __('Listings') }}</p>
+            <label class="properties-split__sort" for="properties-sort">
+                <span>{{ __('Sort By') }}</span>
+                @php $sortBy = in_array(request('sort_by'), ['date_desc', 'date_asc', 'price_asc', 'price_desc'], true) ? request('sort_by') : 'date_desc'; @endphp
+                <select id="properties-sort" name="sort_by" form="properties-search-form">
+                    <option value="date_desc" @selected($sortBy === 'date_desc')>{{ __('Newest') }}</option>
+                    <option value="date_asc" @selected($sortBy === 'date_asc')>{{ __('Oldest') }}</option>
+                    <option value="price_asc" @selected($sortBy === 'price_asc')>{{ __('Lowest Price') }}</option>
+                    <option value="price_desc" @selected($sortBy === 'price_desc')>{{ __('Highest Price') }}</option>
+                </select>
+            </label>
+        </div>
         <div class="properties-split__scroll" id="properties-split-scroll">
             <div id="properties-search-results" class="properties-split__results" aria-live="polite">
                 <p class="properties-split__empty">{{ __('Loading properties...') }}</p>

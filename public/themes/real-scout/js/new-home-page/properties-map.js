@@ -436,6 +436,7 @@
         })
         : L.featureGroup();
     clusterGroup.addTo(map);
+    map.on('zoomstart', function () { if (typeof clearHoverBubble === 'function') { clearHoverBubble(); } });
 
     var markersById = {};
     var activeId = null;
@@ -634,6 +635,41 @@
         }
     }
 
+    // Hover from the list: a single pin lights up; a pin merged into a
+    // cluster makes that cluster's bubble grow instead.
+    var hoveredBubble = null;
+
+    function clearHoverBubble() {
+        if (hoveredBubble) {
+            hoveredBubble.el.classList.remove('is-hover');
+            hoveredBubble.icon.style.zIndex = hoveredBubble.z;
+            hoveredBubble = null;
+        }
+    }
+
+    function setHoverPin(id, on) {
+        clearHoverBubble();
+        var marker = markersById[id];
+        if (!marker) {
+            return;
+        }
+        var visible = clusterGroup.getVisibleParent ? clusterGroup.getVisibleParent(marker) : marker;
+        if (!visible || visible === marker) {
+            if (on || String(activeId) !== String(id)) {
+                setPinActive(id, on);
+            }
+            return;
+        }
+        if (on && visible._icon) {
+            var el = visible._icon.querySelector('.gp-pin');
+            if (el) {
+                hoveredBubble = { el: el, icon: visible._icon, z: visible._icon.style.zIndex };
+                el.classList.add('is-hover');
+                visible._icon.style.zIndex = 100000;
+            }
+        }
+    }
+
     function setActive(id, scrollIntoView) {
         if (activeId !== null && activeId !== id) {
             setPinActive(activeId, false);
@@ -766,7 +802,7 @@
                 return;
             }
             card.classList.add('is-hover');
-            setPinActive(card.getAttribute('data-id'), true);
+            setHoverPin(card.getAttribute('data-id'), true);
         });
 
         listPane.addEventListener('mouseout', function (event) {
@@ -775,10 +811,7 @@
                 return;
             }
             card.classList.remove('is-hover');
-            var id = card.getAttribute('data-id');
-            if (String(activeId) !== id) {
-                setPinActive(id, false);
-            }
+            setHoverPin(card.getAttribute('data-id'), false);
         });
 
         // Wishlist hearts - same endpoint/contract as the property detail
@@ -881,6 +914,13 @@
         history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
     }
 
+    var totalEl = document.getElementById('properties-results-total');
+    function setTotal(n) {
+        if (totalEl) {
+            totalEl.textContent = Number(n).toLocaleString();
+        }
+    }
+
     function loadPage(page) {
         var requestId = ++listRequestId;
 
@@ -912,6 +952,7 @@
                 currentPage = meta.current_page || page;
                 lastPage = meta.last_page || 1;
 
+                setTotal(meta.total || 0);
                 renderResultsList(data, json && json.suggestions);
                 renderPager(meta);
                 syncPageInUrl(data.length ? currentPage : 1);
@@ -922,6 +963,7 @@
             })
             .catch(function () {
                 if (requestId === listRequestId) {
+                    setTotal(0);
                     renderResultsList([]);
                     renderPager(null);
                 }
@@ -1228,6 +1270,15 @@
                 searchForm.querySelectorAll('[data-passthrough="city_id"], [data-passthrough="keyword"]').forEach(function (el) {
                     el.remove();
                 });
+            });
+        }
+
+        var sortSelect = document.getElementById('properties-sort');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', function () {
+                var rawParams = buildRawQueryParams(searchForm);
+                history.replaceState(null, '', window.location.pathname + (rawParams.toString() ? '?' + rawParams.toString() : ''));
+                runSearch(buildSearchParams(searchForm), 1);
             });
         }
 
