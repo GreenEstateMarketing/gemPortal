@@ -1,6 +1,6 @@
 @extends('plugins/real-estate::account.layouts.skeleton')
 @section('content')
-  <div class="settings" id="app-real-estate">
+  <div class="settings credits-page" id="app-real-estate">
     <div class="">
       <div class="row full-with-row" >
         @include('plugins/real-estate::account.dashboard.sidebar')
@@ -11,6 +11,7 @@
             <div class="row">
               <div class="col-12">
                 <h4 class="with-actions">{{ trans('plugins/real-estate::dashboard.packages_title') }}</h4>
+                  <p class="credits-page__subtitle">{{ __('Each credit lets you publish one property listing. Pick the package that suits you.') }}</p>
               </div>
             </div>
 
@@ -48,7 +49,7 @@
                         </div>
                     @endif
 
-                    <payment-history-component></payment-history-component>
+                    <div class="credits-page__history"><payment-history-component></payment-history-component></div>
                 </div>
             </div>
         </div>
@@ -56,3 +57,6 @@
     </div>
   </div>
 @endsection
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('custom/css/dashboard-credits.css') }}?v={{ @filemtime(public_path('custom/css/dashboard-credits.css')) }}">
+@endpush

@@ -1,6 +1,6 @@
 @extends('plugins/real-estate::member.layouts.member_skeleton')
 @section('content')
-    <div class="settings" id="app-real-estate">
+    <div class="settings credits-page" id="app-real-estate">
         <div class="">
             <div class="row full-with-row">
                 @include('plugins/real-estate::member.dashboard.sidebar')
@@ -11,6 +11,7 @@
                             <div class="row">
                                 <div class="col-12">
                                     <h4 class="with-actions">{{ trans('plugins/real-estate::dashboard.packages_title') }}</h4>
+                  <p class="credits-page__subtitle">{{ __('Each credit lets you publish one property listing. Pick the package that suits you.') }}</p>
                                 </div>
                             </div>
 
@@ -49,8 +50,8 @@
                                 </div>
                             @endif
 
-                            <member url="{{ route('public.member.ajax.transaction') }}"
-                            ></member>
+                            <div class="credits-page__history"><member url="{{ route('public.member.ajax.transaction') }}"
+                            ></member></div>
 
 
                         </div>
@@ -60,4 +61,6 @@
         </div>
     </div>
 @endsection
-
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('custom/css/dashboard-credits.css') }}?v={{ @filemtime(public_path('custom/css/dashboard-credits.css')) }}">
+@endpush

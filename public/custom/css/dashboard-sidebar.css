@@ -95,7 +95,9 @@
 #dashboardSidebarMenu .dashboard-nav__item.active:focus {
     background: var(--dn-green-soft) !important;
     color: var(--dn-green-dark) !important;
-    font-weight: 600;
+    /* Same weight as the other items so labels don't re-wrap when active
+       (e.g. "Buy credits" next to its badge in the narrow xl column). */
+    font-weight: 500;
     z-index: auto;
 }
 

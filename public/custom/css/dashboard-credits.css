@@ -1,0 +1,268 @@
+/*
+    Buy credits page (member/settings/package, account/settings/package), green theme.
+    The cards come from the PackagesComponent Vue component and the history
+    from MemberPaymentHistory / PaymentHistoryComponent. Their scoped styles
+    are injected at runtime (after this file), so every selector here carries
+    the .credits-page wrapper plus a parent class to out-rank them; legacy
+    agent_style.css rules (.btn-primary, .alert-info gold) need !important.
+*/
+
+.credits-page {
+    --cp-green: #3c9a3f;
+    --cp-green-dark: #2f7d32;
+    --cp-green-soft: #eaf5ea;
+    --cp-text: #1f2933;
+    --cp-muted: #6b7280;
+    --cp-border: #e3e6e8;
+}
+
+/* ---- Section cards ---- */
+.credits-page .main-dashboard-form {
+    background: #fff;
+    border: 1px solid var(--cp-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+    padding: 24px 24px 8px;
+    margin-bottom: 24px;
+}
+
+.credits-page .main-dashboard-form > .mb-5 {
+    margin-bottom: 16px !important;
+}
+
+.credits-page h4.with-actions {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--cp-text);
+    margin: 0 0 16px;
+}
+
+.credits-page .credits-page__subtitle {
+    margin: -10px 0 18px;
+    color: var(--cp-muted);
+    font-size: 14px;
+}
+
+/* ---- "Your credits" banner ---- */
+.credits-page .alert.alert-info.current-package {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #3c9a3f 0%, #2f7d32 100%) !important;
+    border: none !important;
+    border-radius: 12px;
+    color: #fff !important;
+    padding: 16px 20px;
+    margin: 0;
+    box-shadow: 0 8px 20px rgba(47, 125, 50, 0.22);
+}
+
+.credits-page .alert.alert-info.current-package::before {
+    content: '\f555'; /* wallet */
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 18px;
+}
+
+.credits-page .alert.alert-info.current-package p {
+    margin: 0;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.credits-page .alert.alert-info.current-package strong {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+/* ---- Package cards ---- */
+.credits-page .packages-listing .credit-card {
+    border: 1px solid var(--cp-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.credits-page .packages-listing .credit-card:hover {
+    border-color: var(--cp-green);
+    box-shadow: 0 12px 28px rgba(60, 154, 63, 0.15);
+    transform: translateY(-3px);
+}
+
+.credits-page .packages-listing .credit-card--recommended {
+    border: 2px solid var(--cp-green);
+    box-shadow: 0 12px 28px rgba(60, 154, 63, 0.18);
+}
+
+.credits-page .packages-listing .credit-card__ribbon {
+    background: var(--cp-green);
+}
+
+.credits-page .packages-listing .credit-card__body {
+    padding: 28px 22px 24px;
+}
+
+.credits-page .packages-listing .credit-card__title {
+    color: var(--cp-text);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.credits-page .packages-listing .credit-card__credits {
+    display: inline-flex;
+    align-self: center;
+    align-items: baseline;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--cp-green-soft);
+    color: var(--cp-green-dark);
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.credits-page .packages-listing .credit-card__credits strong {
+    color: var(--cp-green-dark);
+    font-size: 15px;
+}
+
+.credits-page .packages-listing .credit-card__discount-pill {
+    background: #fdecec;
+    color: #c53030;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+}
+
+.credits-page .packages-listing .credit-card__price {
+    margin: 4px 0 6px;
+}
+
+.credits-page .packages-listing .credit-card__price-current {
+    color: var(--cp-text);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.credits-page .packages-listing .credit-card__price-original {
+    color: #a0a7ae;
+    font-size: 14px;
+}
+
+.credits-page .packages-listing .credit-card__savings {
+    color: var(--cp-green);
+}
+
+.credits-page .packages-listing .credit-card__per-post {
+    color: var(--cp-muted);
+    margin-bottom: 20px;
+}
+
+/* agent_style.css paints .btn-primary gold with !important. */
+.credits-page .packages-listing .btn.btn-primary.credit-card__cta {
+    background: var(--cp-green) !important;
+    border: 1px solid var(--cp-green) !important;
+    color: #fff !important;
+    border-radius: 999px;
+    padding: 11px 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 6px 14px rgba(60, 154, 63, 0.22);
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.credits-page .packages-listing .btn.btn-primary.credit-card__cta:hover,
+.credits-page .packages-listing .btn.btn-primary.credit-card__cta:focus {
+    background: var(--cp-green-dark) !important;
+    border-color: var(--cp-green-dark) !important;
+    box-shadow: 0 8px 18px rgba(47, 125, 50, 0.3);
+}
+
+.credits-page .packages-listing .btn.btn-primary.credit-card__cta:disabled {
+    opacity: 0.65;
+    box-shadow: none;
+}
+
+/* ---- Transactions ---- */
+.credits-page .credits-page__history .pv3 {
+    padding: 0 !important;
+}
+
+.credits-page .credits-page__history .mb3 {
+    margin: 0 !important;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--cp-border);
+}
+
+.credits-page .credits-page__history .mb3:last-child {
+    border-bottom: none;
+}
+
+.credits-page .credits-page__history .dib.light-gray-text {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    color: var(--cp-text) !important;
+    font-size: 14px;
+}
+
+.credits-page .credits-page__history .dib.light-gray-text .fa-clock {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    background: var(--cp-green-soft);
+    color: var(--cp-green);
+    margin: 0 !important;
+}
+
+.credits-page .credits-page__history .tc.light-gray-text {
+    margin-top: 8px;
+}
+
+.credits-page .credits-page__history .tc.light-gray-text a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    border: 1px solid var(--cp-border);
+    border-radius: 999px;
+    color: var(--cp-green-dark);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.credits-page .credits-page__history .tc.light-gray-text a:hover {
+    background: var(--cp-green-soft);
+    border-color: var(--cp-green);
+}
+
+@media (max-width: 767px) {
+    .credits-page .main-dashboard-form {
+        padding: 18px 16px 4px;
+    }
+
+    .credits-page .alert.alert-info.current-package {
+        padding: 14px 16px;
+    }
+}
