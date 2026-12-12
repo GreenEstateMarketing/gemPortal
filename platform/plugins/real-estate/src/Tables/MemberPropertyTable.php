@@ -64,10 +64,13 @@ class MemberPropertyTable extends PropertyTable
             })
             ->editColumn('status', function ($item) {
                 if ($item->submission_status === 'draft') {
-                    return Html::tag('span', __('Draft'), ['class' => 'label-warning status-label'])->toHtml();
+                    return Html::tag('span', __('Draft'), ['class' => 'label-warning status-label dt-badge dt-badge--draft'])->toHtml();
                 }
 
-                return $item->status->toHtml();
+                // Same For Sale / For Rent badge as the properties page (display only).
+                $badge = $item->listingBadge();
+
+                return Html::tag('span', $badge['text'], ['class' => 'dt-badge dt-badge--' . $badge['modifier']])->toHtml();
             })
             ->editColumn('moderation_status', function ($item) {
                 if ($item->submission_status === 'draft') {
@@ -111,6 +114,7 @@ class MemberPropertyTable extends PropertyTable
             're_properties.member_id',
             're_properties.submission_status',
             're_properties.never_expired',
+            're_properties.type',
         ];
 
         $memberId = auth('member')->user()->id;

@@ -146,6 +146,28 @@ class Property extends BaseModel
     }
 
     /**
+     * The "For Sale / For Rent / Sold ..." badge shown on listing cards and
+     * dashboard tables: For Sale = green, For Rent = black, and a sold /
+     * rented / closed listing = grey (same rules as the property page).
+     *
+     * @return array{modifier: string, text: string}
+     */
+    public function listingBadge(): array
+    {
+        $status = is_object($this->status) ? $this->status->getValue() : $this->status;
+        $isRent = (is_object($this->type) ? $this->type->getValue() : $this->type) === 'rent';
+
+        $closed = ['sold' => __('Sold'), 'rented' => __('Rented'), 'closed' => __('Closed')];
+        if (isset($closed[$status])) {
+            return ['modifier' => 'closed', 'text' => $closed[$status]];
+        }
+
+        return $isRent
+            ? ['modifier' => 'rent', 'text' => __('For Rent')]
+            : ['modifier' => 'sale', 'text' => __('For Sale')];
+    }
+
+    /**
      * Whether the listing can still be opened publicly: not deleted, has a
      * slug, approved and not unpublished. Used by the dashboard Notes and
      * Favourite Properties pages to grey out listings that are gone.

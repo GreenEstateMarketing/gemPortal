@@ -1,0 +1,796 @@
+/*
+    Green theme for the Botble DataTable on the member / agent dashboards
+    (My Properties; the agent's Consults list uses the same view).
+    Markup: platform/plugins/real-estate/resources/views/{member,account}/table/base.blade.php
+    which add the `dashboard-table` class to .table-wrapper.
+
+    Everything is scoped under .dashboard-table (and .dashboard-table-modals for
+    the delete dialogs), so the admin panel's tables are untouched. The legacy
+    rules we override come from vendor/core/core/table/css/table.css (the
+    `.page-content .dataTables_wrapper ...` selectors, several !important) and
+    custom/css/agent_style.css (.btn-primary / .btn-info gold !important), hence
+    the `.page-content` prefix and the !important on colour properties.
+*/
+
+.page-content .dashboard-table {
+    --dt-green: #3c9a3f;
+    --dt-green-dark: #2f7d32;
+    --dt-green-soft: #eaf5ea;
+    --dt-text: #1f2933;
+    --dt-muted: #6b7280;
+    --dt-border: #e3e6e8;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--dt-text);
+}
+
+/* ---- Card ---- */
+.page-content .dashboard-table .portlet.portlet-no-padding {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--dt-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+    overflow: hidden;
+}
+
+/* The toolbar strip: Filters (in-flow, left), search + Create/Reload
+   (absolutely positioned against the card, so the table below can scroll
+   sideways without carrying them away or clipping them). */
+.page-content .dashboard-table .portlet.portlet-no-padding .portlet-title {
+    min-height: 64px;
+    padding: 14px 16px 0;
+    margin: 0;
+    border: 0;
+}
+
+.page-content .dashboard-table .dataTables_wrapper {
+    position: static !important;
+}
+
+.page-content .dashboard-table .table-responsive {
+    overflow-x: auto !important;
+    border: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.page-content .table-wrapper.dashboard-table .table-responsive .dataTables_wrapper .dataTables_filter {
+    position: absolute;
+    top: 14px;
+    left: 130px;
+    right: auto;
+    float: none;
+    padding: 0;
+    z-index: 2;
+}
+
+.page-content .dashboard-table .dataTables_filter label {
+    position: relative;
+    margin: 0;
+}
+
+.page-content .table-wrapper.dashboard-table .table-responsive .dataTables_wrapper .dataTables_filter input[type=search] {
+    width: 260px;
+    max-width: none;
+    height: 36px;
+    margin: 0;
+    padding: 0 38px 0 14px;
+    border: 1px solid var(--dt-border);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--dt-text);
+    box-shadow: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.page-content .dashboard-table .dataTables_filter input[type=search]:focus {
+    outline: none;
+    border-color: var(--dt-green);
+    box-shadow: 0 0 0 3px var(--dt-green-soft);
+}
+
+.page-content .dashboard-table .dataTables_filter label:after {
+    right: 6px;
+    top: 3px;
+    color: var(--dt-muted);
+}
+
+.page-content .table-wrapper.dashboard-table .table-responsive .dataTables_wrapper .dt-buttons {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    left: auto;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    margin: 0;
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dt-buttons .btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--dt-green);
+    background: var(--dt-green) !important;
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    box-shadow: none;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dt-buttons .btn:hover,
+.page-content .dashboard-table .dataTables_wrapper .dt-buttons .btn:focus {
+    background: var(--dt-green-dark) !important;
+    border-color: var(--dt-green-dark);
+}
+
+/* Reload is the quiet one: outline. */
+.page-content .dashboard-table .dataTables_wrapper .dt-buttons .btn.buttons-reload {
+    background: #fff !important;
+    color: var(--dt-green-dark) !important;
+    border-color: var(--dt-border);
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dt-buttons .btn.buttons-reload:hover,
+.page-content .dashboard-table .dataTables_wrapper .dt-buttons .btn.buttons-reload:focus {
+    background: var(--dt-green-soft) !important;
+    border-color: var(--dt-green);
+}
+
+.page-content .dashboard-table .table-wrapper .action-item a,
+.page-content .dashboard-table .action-item a {
+    color: inherit !important;
+}
+
+.page-content .dashboard-table .portlet-title .caption,
+.page-content .dashboard-table .portlet-title .wrapper-action {
+    margin: 0;
+    padding: 0;
+    float: none;
+    display: block;
+}
+
+.page-content .dashboard-table .btn-show-table-options {
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    margin: 0;
+    padding: 0 18px;
+    font-size: 13px;
+    line-height: 1;
+}
+
+/* ---- Buttons everywhere inside the table card / filter panel ---- */
+.dashboard-table .btn-primary,
+.dashboard-table .btn-info,
+.dashboard-table .btn-warning,
+.dashboard-table .btn-secondary {
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.dashboard-table .btn-primary,
+.dashboard-table .btn-info {
+    background: var(--dt-green, #3c9a3f) !important;
+    border: 1px solid var(--dt-green, #3c9a3f) !important;
+    color: #fff !important;
+}
+
+.dashboard-table .btn-primary:hover,
+.dashboard-table .btn-primary:focus,
+.dashboard-table .btn-info:hover,
+.dashboard-table .btn-info:focus {
+    background: var(--dt-green-dark, #2f7d32) !important;
+    border-color: var(--dt-green-dark, #2f7d32) !important;
+}
+
+.dashboard-table .btn-secondary {
+    background: #fff;
+    border: 1px solid var(--dt-border, #e3e6e8);
+    color: var(--dt-green-dark, #2f7d32);
+}
+
+.dashboard-table .btn-secondary:hover {
+    background: var(--dt-green-soft, #eaf5ea);
+    border-color: var(--dt-green, #3c9a3f);
+}
+
+.dashboard-table .btn-warning {
+    background: var(--dt-green, #3c9a3f) !important;
+    border-color: var(--dt-green, #3c9a3f) !important;
+    color: #fff !important;
+}
+
+/* Delete stays red */
+.dashboard-table .btn-danger {
+    background: #e5484d !important;
+    border: 1px solid #e5484d !important;
+    color: #fff !important;
+    border-radius: 999px;
+}
+
+.dashboard-table .btn-danger:hover,
+.dashboard-table .btn-danger:focus {
+    background: #c53030 !important;
+    border-color: #c53030 !important;
+}
+
+/* ---- Table ---- */
+.page-content .dashboard-table table.dataTable {
+    border-collapse: separate;
+    border-spacing: 0;
+    /* No min-width: below ~1100px Botble's DataTables Responsive extension
+       collapses the secondary columns behind a "+" expander (its own, existing
+       behaviour). The scroll container is just a safety net. */
+    font-size: 13.5px;
+}
+
+.page-content .dashboard-table .dataTables_wrapper thead > tr > th {
+    background: #f7f8f9;
+    color: var(--dt-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 12px 14px;
+    border-top: 1px solid var(--dt-border);
+    border-bottom: 1px solid var(--dt-border) !important;
+    white-space: nowrap;
+}
+
+.page-content .dashboard-table .dataTables_wrapper thead > tr > th:hover {
+    color: var(--dt-text);
+}
+
+.page-content .dashboard-table .table-striped > tbody > tr:nth-of-type(odd),
+.page-content .dashboard-table .table-striped > tbody > tr:nth-of-type(even) {
+    background: transparent;
+}
+
+.page-content .dashboard-table .table > tbody > tr > td {
+    padding: 14px 14px !important;
+    border-top: 1px solid #eef0f2;
+    color: var(--dt-text);
+    vertical-align: middle !important;
+}
+
+.page-content .dashboard-table .table > tbody > tr:first-child > td {
+    border-top: 0;
+}
+
+.page-content .dashboard-table .table.table-hover > tbody > tr:hover,
+.page-content .dashboard-table .table.table-hover > tbody > tr:hover > td {
+    background: #f4f9f4 !important;
+}
+
+.page-content .dashboard-table td.column-key-id,
+.page-content .dashboard-table td.column-key-created_at,
+.page-content .dashboard-table td.column-key-expire_date {
+    color: var(--dt-muted);
+    white-space: nowrap;
+}
+
+.page-content .dashboard-table td img {
+    width: 54px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: #eef0f2;
+}
+
+.page-content .dashboard-table td.column-key-name a {
+    color: var(--dt-green-dark);
+    font-weight: 600;
+    text-decoration: none;
+    line-height: 1.4;
+}
+
+.page-content .dashboard-table td.column-key-name a:hover {
+    color: var(--dt-green);
+    text-decoration: underline;
+}
+
+/* ---- Badges ---- */
+.dashboard-table .dt-badge,
+.page-content .dashboard-table .dataTables_wrapper .status-label {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+/* For Sale / For Rent - same colours as the properties page */
+.page-content .dashboard-table .dt-badge--sale {
+    background: var(--dt-green);
+    color: #fff !important;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.page-content .dashboard-table .dt-badge--rent {
+    background: #1a1a1a;
+    color: #fff !important;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.page-content .dashboard-table .dt-badge--closed {
+    background: #6b7280;
+    color: #fff !important;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* Moderation + Draft: soft pills */
+.page-content .dashboard-table .dataTables_wrapper .status-label.label-info {
+    background: #e6f4e7 !important;
+    color: #2f7d32 !important;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .status-label.label-warning,
+.page-content .dashboard-table .dt-badge--draft {
+    background: #fdf3e0 !important;
+    color: #8a5a12 !important;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .status-label.label-danger {
+    background: #fdecec !important;
+    color: #c53030 !important;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .status-label.label-secondary,
+.page-content .dashboard-table .dataTables_wrapper .status-label.label-default {
+    background: #eef0f2 !important;
+    color: #4b5563 !important;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .status-label.label-success {
+    background: #e6f4e7 !important;
+    color: #2f7d32 !important;
+}
+
+/* ---- Row actions ---- */
+.page-content .dashboard-table .dataTables_wrapper td .table-actions {
+    min-width: 120px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+}
+
+.page-content .dashboard-table .dataTables_wrapper td .btn,
+.page-content .dashboard-table .table .btn {
+    margin: 0;
+}
+
+.page-content .dashboard-table .btn-icon.btn-sm {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+
+.page-content .dashboard-table .table-actions .rate_modal,
+.page-content .dashboard-table .table-actions label.rate_modal {
+    flex: 0 0 100%;
+    margin: 2px 0 0;
+    text-align: center;
+    color: var(--dt-green-dark);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.page-content .dashboard-table .table-actions .rate_modal:hover {
+    color: var(--dt-green);
+    text-decoration: underline;
+}
+
+.page-content .dashboard-table .table-actions .Rate-icon {
+    color: #e9b62b;
+}
+
+.page-content .dashboard-table .table-actions .rating-stars {
+    flex: 0 0 100%;
+    text-align: center;
+    font-size: 12px;
+}
+
+/* Consults count badge on the agent's button */
+.page-content .dashboard-table .btn .badge,
+.page-content .dashboard-table .badge-info {
+    background: #fff !important;
+    color: var(--dt-green-dark) !important;
+    border-radius: 999px;
+    margin-left: 4px;
+}
+
+/* ---- Footer: page size, record count, pagination ---- */
+.page-content .dashboard-table .dataTables_wrapper .datatables__info_wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 14px 16px;
+    background: #fff;
+    border-top: 1px solid var(--dt-border);
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_length {
+    float: none;
+    order: 1;
+    max-height: none;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_length select {
+    height: 34px;
+    padding: 0 28px 0 12px;
+    border: 1px solid var(--dt-border);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--dt-text);
+    background-color: #fff;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_length .dt-length-style {
+    padding: 0 !important;
+    color: var(--dt-text) !important;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_info,
+.page-content .dashboard-table div.dataTables_info {
+    order: 2;
+    margin: 0;
+    line-height: 1.4;
+    color: var(--dt-muted) !important;
+    font-size: 13px;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_info .dt-length-records {
+    padding: 0 !important;
+    color: var(--dt-muted) !important;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_info .fa-globe {
+    color: var(--dt-green);
+    margin-right: 4px;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_info .badge {
+    background: #eef0f2 !important;
+    color: var(--dt-text) !important;
+    font-weight: 600;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate {
+    float: none;
+    order: 3;
+    margin-left: auto;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .paginate_button {
+    float: none;
+    margin: 0;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .paginate_button a,
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .pagination li a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    width: auto;
+    height: 34px;
+    padding: 0 12px;
+    margin: 0;
+    border: 1px solid var(--dt-border);
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: var(--dt-green-dark) !important;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1 !important;
+    text-decoration: none !important;
+    opacity: 1;
+    background-image: none !important;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .paginate_button a:hover {
+    background: var(--dt-green-soft) !important;
+    border-color: var(--dt-green);
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .paginate_button.active a,
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .pagination li.active a {
+    background: var(--dt-green) !important;
+    border-color: var(--dt-green);
+    color: #fff !important;
+    margin-left: 0;
+}
+
+.page-content .dashboard-table .dataTables_wrapper .dataTables_paginate .paginate_button.disabled a {
+    color: #b8bec4 !important;
+    background: #fff !important;
+    cursor: default;
+}
+
+/* ---- Filter panel (opened by "Filters") ---- */
+.page-content .dashboard-table.table-wrapper .table-configuration-wrap,
+.page-content .table-wrapper.dashboard-table .table-configuration-wrap {
+    background: #fff;
+    border: 1px solid var(--dt-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(17, 24, 39, 0.05);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+}
+
+.dashboard-table .table-configuration-wrap .configuration-close-btn {
+    background: #f1f3f4;
+    color: var(--dt-muted, #6b7280);
+}
+
+.dashboard-table .table-configuration-wrap .wrapper-filter > p {
+    font-weight: 600;
+    margin: 0 0 12px;
+    color: var(--dt-text, #1f2933);
+}
+
+.dashboard-table .wrapper-filter .form-filter .filter-item {
+    background: #f7f8f9;
+    border: 1px solid var(--dt-border, #e3e6e8);
+    border-radius: 12px;
+}
+
+.dashboard-table .wrapper-filter .form-control,
+.dashboard-table .wrapper-filter select,
+.dashboard-table .wrapper-filter input[type=text] {
+    border: 1px solid var(--dt-border, #e3e6e8);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.dashboard-table .wrapper-filter .form-control:focus,
+.dashboard-table .wrapper-filter select:focus {
+    border-color: var(--dt-green, #3c9a3f);
+    box-shadow: 0 0 0 3px var(--dt-green-soft, #eaf5ea);
+    outline: none;
+}
+
+/* ---- Rate Agent dialog (opened from the Operations column) ---- */
+.dashboard-table #ratingModal .modal-content {
+    border: 0;
+    border-radius: 14px;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.dashboard-table #ratingModal textarea,
+.dashboard-table #ratingModal .form-control {
+    border: 1px solid var(--dt-border, #e3e6e8) !important;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.dashboard-table #ratingModal textarea:focus,
+.dashboard-table #ratingModal .form-control:focus {
+    border-color: var(--dt-green, #3c9a3f) !important;
+    box-shadow: 0 0 0 3px var(--dt-green-soft, #eaf5ea);
+    outline: none;
+}
+
+.dashboard-table #ratingModal .btn.send,
+.dashboard-table #ratingModal .btn-success {
+    background: var(--dt-green, #3c9a3f) !important;
+    border: 1px solid var(--dt-green, #3c9a3f) !important;
+    color: #fff !important;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.dashboard-table #ratingModal .btn.send:hover,
+.dashboard-table #ratingModal .btn-success:hover {
+    background: var(--dt-green-dark, #2f7d32) !important;
+    border-color: var(--dt-green-dark, #2f7d32) !important;
+}
+
+/* ---- Delete / renew confirmation dialogs (Botble modals) ---- */
+.dashboard-table-modals .modal-content {
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.dashboard-table-modals .modal-header {
+    border-bottom: 1px solid #e3e6e8;
+    background: #fff;
+}
+
+.dashboard-table-modals .modal-header .modal-title,
+.dashboard-table-modals .modal-title {
+    font-weight: 600;
+    color: #1f2933;
+}
+
+/* The confirm-delete header is Botble's red (.bg-danger) - keep it red, in the
+   same red as the Delete buttons, with white text. */
+.dashboard-table-modals .modal-header.bg-danger {
+    background: #e5484d !important;
+    border-bottom: 0;
+}
+
+.dashboard-table-modals .modal-header.bg-danger .modal-title,
+.dashboard-table-modals .modal-header.bg-danger .close,
+.dashboard-table-modals .modal-header.bg-danger .modal-title * {
+    color: #fff !important;
+    opacity: 1;
+}
+
+.dashboard-table-modals .modal-footer .btn {
+    border-radius: 999px;
+    font-weight: 600;
+    padding: 8px 22px;
+}
+
+.dashboard-table-modals .modal-footer .btn-warning,
+.dashboard-table-modals .modal-footer .btn-info {
+    background: #fff !important;
+    border: 1px solid #e3e6e8 !important;
+    color: #2f7d32 !important;
+}
+
+.dashboard-table-modals .modal-footer .btn-warning:hover,
+.dashboard-table-modals .modal-footer .btn-info:hover {
+    background: #eaf5ea !important;
+    border-color: #3c9a3f !important;
+}
+
+/* "Yes" on the renew dialog is the confirming action */
+.dashboard-table-modals .modal-footer .button-confirm-renew {
+    background: #3c9a3f !important;
+    border-color: #3c9a3f !important;
+    color: #fff !important;
+}
+
+.dashboard-table-modals .modal-footer .btn-danger {
+    background: #e5484d !important;
+    border-color: #e5484d !important;
+    color: #fff !important;
+}
+
+/* ---- Tablet / phone: two toolbar rows, table scrolls inside the card ---- */
+@media (max-width: 900px) {
+    .page-content .dashboard-table .portlet.portlet-no-padding .portlet-title {
+        min-height: 112px;
+    }
+
+    .page-content .table-wrapper.dashboard-table .table-responsive .dataTables_wrapper .dataTables_filter {
+        top: 62px;
+        left: 16px;
+        right: 16px;
+    }
+
+    .page-content .table-wrapper.dashboard-table .table-responsive .dataTables_wrapper .dataTables_filter input[type=search] {
+        width: 100%;
+    }
+
+    .page-content .table-wrapper.dashboard-table .table-responsive .dataTables_wrapper .dataTables_filter label {
+        display: block;
+    }
+
+    .page-content .table-wrapper.dashboard-table .table-responsive .dataTables_wrapper .dt-buttons {
+        top: 14px;
+        right: 16px;
+    }
+
+    .page-content .dashboard-table .dataTables_wrapper .datatables__info_wrap {
+        justify-content: center;
+    }
+
+    .page-content .dashboard-table .dataTables_wrapper .dataTables_paginate {
+        margin-left: 0;
+        flex: 0 0 100%;
+        display: flex;
+        justify-content: center;
+    }
+}
+
+/* 320px-class phones: tighten the toolbar so Filters and Create/Reload fit on one row */
+@media (max-width: 380px) {
+    .page-content .dashboard-table .btn-show-table-options {
+        padding: 0 14px;
+    }
+
+    .page-content .dashboard-table .dataTables_wrapper .dt-buttons {
+        gap: 4px;
+    }
+
+    .page-content .dashboard-table .dataTables_wrapper .dt-buttons .btn {
+        padding: 0 11px;
+        font-size: 12px;
+    }
+
+    .page-content .dashboard-table .portlet.portlet-no-padding .portlet-title {
+        padding-left: 12px;
+    }
+}
+
+@media (pointer: coarse) {
+    .page-content .dashboard-table .btn-icon.btn-sm {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+/* ---- Collapsed rows (Botble's DataTables Responsive "+" expander) ---- */
+.page-content .dashboard-table table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before,
+.page-content .dashboard-table table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before {
+    background-color: var(--dt-green) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #fff;
+}
+
+.page-content .dashboard-table table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before,
+.page-content .dashboard-table table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before {
+    background-color: var(--dt-muted) !important;
+}
+
+.page-content .dashboard-table table.dataTable > tbody > tr.child td.child {
+    background: #fafbfb;
+    padding: 12px 16px !important;
+}
+
+.page-content .dashboard-table table.dataTable > tbody > tr.child ul.dtr-details {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.page-content .dashboard-table table.dataTable > tbody > tr.child ul.dtr-details > li {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef0f2;
+    font-size: 13px;
+}
+
+.page-content .dashboard-table table.dataTable > tbody > tr.child ul.dtr-details > li:last-child {
+    border-bottom: 0;
+}
+
+.page-content .dashboard-table table.dataTable > tbody > tr.child .dtr-title {
+    color: var(--dt-muted);
+    font-weight: 600;
+}
