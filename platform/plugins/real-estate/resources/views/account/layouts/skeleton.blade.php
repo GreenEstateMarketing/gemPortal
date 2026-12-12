@@ -22,6 +22,9 @@
   <!-- Styles -->
   <link href="{{ asset('vendor/core/plugins/real-estate/css/app.css') }}" rel="stylesheet">
     <link href="{{ asset('custom/css/agent_style.css') }}" rel="stylesheet">
+    {{-- Poppins for the dashboard menu/cards (the wizard page loads it itself; without this the menu fell back to a system font everywhere else) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="{{ asset('custom/css/dashboard-sidebar.css') }}?v={{ @filemtime(public_path('custom/css/dashboard-sidebar.css')) }}" rel="stylesheet">
     <link href="{{ asset('themes/real-scout/css/site-header.css') }}" rel="stylesheet">
     <link href="{{ asset('themes/real-scout/css/home-page-new/site-footer.css') }}" rel="stylesheet">
