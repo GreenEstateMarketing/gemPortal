@@ -163,7 +163,6 @@ return [
                 $theme->asset()->usePath()->add('home-page-header-css', 'css/home-page-new/header.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-search-css', 'css/home-page-new/properties-search.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-map-css', 'css/home-page-new/properties-map.css', [], [], $version);
-                $theme->asset()->usePath()->add('properties-highlights-css', 'css/home-page-new/properties-highlights.css', [], [], $version);
                 $theme->asset()->add('properties-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], []);
                 $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js', 'markercluster-js'], [], $version);
             }

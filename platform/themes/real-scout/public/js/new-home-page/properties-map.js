@@ -825,6 +825,12 @@
             suggestionsSection.addEventListener('click', onFavClick);
         }
 
+        // "Explore More Properties" (server-rendered, same cards).
+        var exploreSection = document.getElementById('properties-explore');
+        if (exploreSection) {
+            exploreSection.addEventListener('click', onFavClick);
+        }
+
         // "See similar properties below" in an empty list.
         listPane.addEventListener('click', function (event) {
             if (event.target.closest('[data-scroll-suggestions]') && suggestionsSection) {

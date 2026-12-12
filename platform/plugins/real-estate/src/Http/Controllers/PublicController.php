@@ -567,7 +567,7 @@ class PublicController extends Controller
         );
 
         $randomProperties = $liveProperties()
-            ->with(['currency', 'city'])
+            ->with(['currency', 'city.state', 'category'])
             ->whereIn('re_properties.id', collect($randomPoolIds)->shuffle()->take(6)->all())
             ->get()
             ->shuffle()

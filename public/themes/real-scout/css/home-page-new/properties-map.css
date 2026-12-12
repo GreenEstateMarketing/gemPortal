@@ -247,6 +247,12 @@
     scroll-margin-top: 96px; /* clear the sticky navbar when scrolled to */
 }
 
+/* "Explore More Properties" reuses the suggestions look; it's the last
+   section before the footer, so it needs room underneath. */
+.properties-explore {
+    padding-bottom: 48px;
+}
+
 .properties-suggestions__inner {
     max-width: 1320px;
     margin: 0 auto;
@@ -275,6 +281,10 @@
 @media (max-width: 640px) {
     .properties-suggestions {
         padding-top: 28px;
+    }
+
+    .properties-explore {
+        padding-bottom: 32px;
     }
 
     .properties-suggestions__inner {
