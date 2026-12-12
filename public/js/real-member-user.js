@@ -744,76 +744,161 @@ function open_div(ob) {
 $(".showContact").click(function () {
   $(".show_contact_detail").removeClass("d-none");
 });
-$("#plugins-real-estate-properties").on("click", ".rate_modal", function () {
-  property_id = $(this).attr("data-property-id");
-  author_id = $(this).attr("data-author_id");
-  $.ajax({
-    type: "get",
-    url: "/member/agent?id=" + author_id,
+// ---------------------------------------------------------------
+// Rate Agent dialog (partial: themes/real-scout/partials/property-rating).
+// Opens from the Operations column, submits via ajax to POST /member/rate,
+// then closes, refreshes just the table (no page reload) and shows a
+// bottom-right flash message (Botble toastr).
+// ---------------------------------------------------------------
+(function () {
+  var $modal = $("#ratingModal");
+  if (!$modal.length) {
+    return;
+  }
 
-    /*data: {
-            id: author_id
-        },
-*/
-    dataType: "json",
-    success: function (data) {
-      console.log(data);
-      $("#agent_name").text(data.data.fname + " " + data.data.lname);
-      $("#agent_img").attr("src", data.data.url.encoded);
-    },
-    error: function (xhr, status, error) {
-      console.error("Error:", error); // Log the error for debugging
-      console.error("Status:", status); // Log the status for debugging
-      console.error("Response:", xhr.responseText); // Log the server response
-    },
-  });
-  $("#property_id").val(property_id);
-  $("#agent_id").val(author_id);
-  $("#ratingModal").modal("show");
-});
+  var captions = {};
+  try {
+    captions = JSON.parse($modal.attr("data-captions") || "{}");
+  } catch (e) {}
+  var defaultCaption = $modal.attr("data-caption-default") || "";
 
-$("#rate_send").click(function (e) {
-  var rating = $("input[name='rating']").val();
+  function setCaption(value) {
+    $("#rate_caption").text(value ? captions[value] || "" : defaultCaption);
+  }
 
-  if (rating != "") {
-    $("input[name='rating']").parent().next(".validation").remove();
+  function resetRateForm() {
     var form = $("#rateform")[0];
-    var formData = new FormData(form);
+    if (form) {
+      form.reset();
+    }
+    $("#rate_error").prop("hidden", true);
+    $("#rate_count").text("0");
+    $("#rate_send").prop("disabled", false).removeClass("is-loading");
+    $("#rate_property_name").prop("hidden", true).text("");
+    $("#agent_name").text("");
+    $("#agent_img").prop("hidden", true).attr("src", "");
+    $("#agent_initials").prop("hidden", false).text("");
+    setCaption(0);
+  }
+
+  function refreshTable() {
+    var $table = $("#plugins-real-estate-properties");
+    if ($table.length && $.fn.DataTable && $.fn.DataTable.isDataTable($table)) {
+      // keep the current page and sort; only the data is re-fetched
+      $table.DataTable().ajax.reload(null, false);
+    }
+  }
+
+  function notify(type, message) {
+    if (window.Botble) {
+      if (type === "success") {
+        Botble.showSuccess(message);
+      } else {
+        Botble.showError(message);
+      }
+    }
+  }
+
+  $("#plugins-real-estate-properties").on("click", ".rate_modal", function () {
+    var $link = $(this);
+    var propertyId = $link.attr("data-property-id");
+    var authorId = $link.attr("data-author_id");
+
+    resetRateForm();
+    $("#property_id").val(propertyId);
+    $("#agent_id").val(authorId);
+
+    // The table row (or, for a collapsed row, the row above its expanded
+    // details) holds the property name.
+    var $row = $link.closest("tr");
+    if ($row.hasClass("child")) {
+      $row = $row.prev("tr");
+    }
+    var propertyName = $.trim($row.find("td.column-key-name").first().text());
+    if (propertyName) {
+      $("#rate_property_name").text(propertyName).prop("hidden", false);
+    }
+
+    $.ajax({
+      type: "get",
+      url: "/member/agent?id=" + authorId,
+      dataType: "json",
+      success: function (data) {
+        if (!data || !data.status) {
+          return;
+        }
+        var name = $.trim((data.data.fname || "") + " " + (data.data.lname || ""));
+        $("#agent_name").text(name);
+        $("#agent_initials").text(name ? name.charAt(0).toUpperCase() : "");
+        if (data.data.avatar) {
+          $("#agent_img")
+            .attr("src", data.data.avatar)
+            .prop("hidden", false);
+          $("#agent_initials").prop("hidden", true);
+        }
+      },
+      error: function (xhr, status, error) {
+        console.error("Could not load the agent:", status, error);
+      },
+    });
+
+    $modal.modal("show");
+  });
+
+  // Star caption follows hover and selection
+  $modal.on("mouseenter", ".rate-dialog__stars label", function () {
+    setCaption($(this).attr("data-value"));
+  });
+  $modal.on("mouseleave", ".rate-dialog__stars", function () {
+    setCaption($("input[name='rating']:checked").val() || 0);
+  });
+  $modal.on("change", "input[name='rating']", function () {
+    $("#rate_error").prop("hidden", true);
+    setCaption($(this).val());
+  });
+  $modal.on("input", "#comment", function () {
+    $("#rate_count").text(this.value.length);
+  });
+  $modal.on("hidden.bs.modal", resetRateForm);
+
+  $("#rate_send").on("click", function () {
+    var $btn = $(this);
+    var checked = $("input[name='rating']:checked");
+
+    if (!checked.length) {
+      $("#rate_error").prop("hidden", false);
+      return;
+    }
+
+    $btn.prop("disabled", true).addClass("is-loading");
+
     $.ajax({
       type: "POST",
       url: "/member/rate",
       processData: false,
       contentType: false,
       dataType: "json",
-      data: formData,
-      async: false,
-      success: function (data) {
-        if (data.status) {
-          $.alert("Rating Added Successfully!", {
-            title: "Success",
-            type: "success",
-          });
-          setTimeout(function () {
-            window.location.reload();
-          }, 2000);
+      data: new FormData($("#rateform")[0]),
+    })
+      .done(function (res) {
+        $modal.modal("hide");
+        if (res && res.status) {
+          notify("success", $modal.attr("data-text-saved") || res.message);
         } else {
-          $.alert(data.message, {
-            title: "Error",
-            type: "danger",
-          });
-          $("#ratingModal").modal("hide");
+          notify("error", (res && res.message) || $modal.attr("data-text-failed"));
         }
-      },
-    });
-  } else {
-    $("input[name='rating']").parent().next(".validation").remove();
-    $("input[name='rating']")
-      .parent()
-      .after(
-        "<div class='validation' style='color:red;margin-bottom: 20px;'>Please rate</div>",
-      );
-  }
-});
+        refreshTable();
+      })
+      .fail(function () {
+        $modal.modal("hide");
+        notify("error", $modal.attr("data-text-failed"));
+        refreshTable();
+      })
+      .always(function () {
+        $btn.prop("disabled", false).removeClass("is-loading");
+      });
+  });
+})();
 
 // $('#mobile_number').keydown(function () {
 

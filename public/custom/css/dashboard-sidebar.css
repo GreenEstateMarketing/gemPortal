@@ -242,3 +242,23 @@
         content: none;
     }
 }
+
+/* Flash messages (Botble toastr, bottom-right) on the member/agent dashboards:
+   lift them above the floating WhatsApp button (60px, bottom-right) so the
+   message and its close button are never covered. */
+#toast-container.toast-bottom-right {
+    right: 16px;
+    bottom: 96px;
+}
+
+@media (max-width: 480px) {
+    #toast-container.toast-bottom-right {
+        right: 12px;
+        left: 12px;
+    }
+
+    #toast-container.toast-bottom-right > div {
+        width: auto;
+        max-width: none;
+    }
+}

@@ -67,6 +67,6 @@
 @endpush
 @push('scripts')
     <script type="text/javascript" src="{{ URL::asset ('js/alert.js') }}"></script>
-    <script type="text/javascript" src="{{ URL::asset ('js/real-member-user.js') }}"></script>
+    <script type="text/javascript" src="{{ URL::asset ('js/real-member-user.js') }}?v={{ @filemtime(public_path('js/real-member-user.js')) }}"></script>
     {!! $dataTable->scripts() !!}
 @endpush

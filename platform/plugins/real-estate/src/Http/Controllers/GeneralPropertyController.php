@@ -1104,6 +1104,14 @@ class GeneralPropertyController extends Controller
     // return view('checkout',compact('package','total_price','voucher'));
     public function rateSave(Request $request)
     {
+        // A rating is 1-5 stars; never store an empty or out-of-range one.
+        $stars = (int) $request->input('rating');
+        if ($stars < 1 || $stars > 5) {
+            echo json_encode(['status' => false, 'message' => __('Please choose a star rating')]);
+
+            return;
+        }
+
         try {
             $request['user_id'] = auth('member')->user()->getAuthIdentifier();
             $rate = Rating::where('user_id', $request['user_id'])->where('agent_id', $request['agent_id'])->where('property_id', $request['property_id'])->get();
@@ -1137,6 +1145,9 @@ class GeneralPropertyController extends Controller
                 'data' => [
                     'fname' => $account->first_name,
                     'lname' => $account->last_name,
+                    // Same precedence as the property page: a real uploaded photo
+                    // first, else the generated initials avatar.
+                    'avatar' => $account->image_path ? \Storage::url($account->image_path) : $account->avatar_url,
                 ],
                 'message' => 'Agent retrieved successfully!',
             ];

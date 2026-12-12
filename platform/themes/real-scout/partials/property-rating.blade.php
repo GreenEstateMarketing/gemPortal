@@ -1,100 +1,59 @@
-<!-- modal -->
+{{--
+    "Rate your agent" dialog - opened from the Operations column of the member's
+    My Properties table (public/js/real-member-user.js: .rate_modal click) and
+    submitted to POST /member/rate. Styled in public/custom/css/dashboard-table.css
+    (#ratingModal). The ids and field names (property_id, agent_id, rating,
+    comment) are what that script and rateSave() expect.
+--}}
+@php
+    $rateCaptions = [1 => __('Poor'), 2 => __('Fair'), 3 => __('Good'), 4 => __('Very good'), 5 => __('Excellent')];
+@endphp
 <div class="rating-section">
-    <div class="modal fade" id="ratingModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
+    <div class="modal fade" id="ratingModal" tabindex="-1" role="dialog" aria-labelledby="ratingModalTitle" aria-hidden="true"
+        data-text-saved="{{ __('Rating saved successfully') }}"
+        data-text-failed="{{ __('Something went wrong. Please try again.') }}"
+        data-captions="{{ json_encode($rateCaptions) }}"
+        data-caption-default="{{ __('Tap a star to rate') }}">
         <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-
-                <!--                <button type="button" class="close" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>-->
-                <div class="card-body text-center">
-                    <div class="comment-box text-center">
-                        <form id="rateform" method="post">
-                            <div class="form-group">
-                                <img src="" id="agent_img" class="br-100 v-mid mr-1" style="width: 30px;">
-
-
-                            </div>
-                            <h4>{{ __('Add a comment for') }} <strong id="agent_name"></strong></h4>
-                            <input type="hidden" id="property_id" name="property_id" />
-                            <input type="hidden" id="agent_id" name="agent_id" />
-                            <div class="rating"> <input type="radio" name="rating" value="5"
-                                    id="5"><label for="5">☆</label> <input type="radio" name="rating"
-                                    value="4" id="4"><label for="4">☆</label> <input type="radio"
-                                    name="rating" value="3" id="3"><label for="3">☆</label> <input
-                                    type="radio" name="rating" value="2" id="2"><label
-                                    for="2">☆</label> <input type="radio" name="rating" value="1"
-                                    id="1"><label class="one" for="1">☆</label> </div>
-                            <div class="comment-area">
-                                <textarea class="form-control" id="comment" name="comment" placeholder="what is your view?" rows="4"></textarea>
-                            </div>
-                            <div class="text-center mt-4"> <button id="rate_send" class="btn btn-success   send px-5"
-                                    type="button">Rate Now</button> </div>
-                        </form>
-                    </div>
+            <div class="modal-content rate-dialog">
+                <div class="rate-dialog__head">
+                    <button type="button" class="rate-dialog__close" data-dismiss="modal" aria-label="{{ __('Close') }}">&times;</button>
+                    <img id="agent_img" class="rate-dialog__avatar" alt="" hidden>
+                    <span id="agent_initials" class="rate-dialog__avatar rate-dialog__avatar--initials" aria-hidden="true"></span>
+                    <p class="rate-dialog__eyebrow">{{ __('Rate your agent') }}</p>
+                    <h4 class="rate-dialog__name" id="ratingModalTitle"><strong id="agent_name"></strong></h4>
+                    <p class="rate-dialog__property" id="rate_property_name" hidden></p>
                 </div>
+
+                <form id="rateform" method="post" novalidate>
+                    <input type="hidden" id="property_id" name="property_id" />
+                    <input type="hidden" id="agent_id" name="agent_id" />
+
+                    <div class="rate-dialog__body">
+                        {{-- Radios are in 5..1 order and shown reversed, so "this star and every one before it" lights up with plain CSS --}}
+                        <div class="rate-dialog__stars" role="radiogroup" aria-label="{{ __('Rating') }}">
+                            @for ($i = 5; $i >= 1; $i--)
+                                <input type="radio" name="rating" value="{{ $i }}" id="rate-star-{{ $i }}">
+                                <label for="rate-star-{{ $i }}" data-value="{{ $i }}" title="{{ $i }} / 5"><i class="fas fa-star" aria-hidden="true"></i><span class="sr-only">{{ $i }}</span></label>
+                            @endfor
+                        </div>
+                        <p class="rate-dialog__caption" id="rate_caption" aria-live="polite">{{ __('Tap a star to rate') }}</p>
+                        <div class="rate-dialog__error" id="rate_error" role="alert" hidden>{{ __('Please choose a star rating') }}</div>
+
+                        <div class="rate-dialog__field">
+                            <label for="comment">{{ __('Add a comment') }} <span>({{ __('optional') }})</span></label>
+                            <textarea class="form-control" id="comment" name="comment" rows="4" maxlength="500"
+                                placeholder="{{ __('How was your experience with this agent?') }}"></textarea>
+                            <div class="rate-dialog__count"><span id="rate_count">0</span>/500</div>
+                        </div>
+                    </div>
+
+                    <div class="rate-dialog__foot">
+                        <button type="button" class="rate-dialog__btn rate-dialog__btn--ghost" data-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button id="rate_send" class="rate-dialog__btn rate-dialog__btn--primary" type="button">{{ __('Submit rating') }}</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
 </div>
-<!--<div class="modal" id="ratingModal">
-    <div class="modal-dialog">
-        <div class="modal-content">
-
-            &lt;!&ndash; Modal Header &ndash;&gt;
-            <div class="modal-header">
-                <h4 class="modal-title">Ratings</h4>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-            </div>
-
-            &lt;!&ndash; Modal body &ndash;&gt;
-            <div class="modal-body">
-                <form method="POST">
-                    <div class="block max-w-3xl px-1 py-2 mx-auto">
-                        <div class="flex space-x-1 rating">
-                            <label for="star1">
-                                <input hidden  type="radio" id="star1" name="rating" value="1" />
-                                <svg class="cursor-pointer block w-8 h-8 @if ($rating >= 1) text-indigo-500 @else text-grey @endif " fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-                            </label>
-                            <label for="star2">
-                                <input hidden  type="radio" id="star2" name="rating" value="2" />
-                                <svg class="cursor-pointer block w-8 h-8 @if ($rating >= 2) text-indigo-500 @else text-grey @endif " fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-                            </label>
-                            <label for="star3">
-                                <input hidden  type="radio" id="star3" name="rating" value="3" />
-                                <svg class="cursor-pointer block w-8 h-8 @if ($rating >= 3) text-indigo-500 @else text-grey @endif " fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-                            </label>
-                            <label for="star4">
-                                <input hidden  type="radio" id="star4" name="rating" value="4" />
-                                <svg class="cursor-pointer block w-8 h-8 @if ($rating >= 4) text-indigo-500 @else text-grey @endif " fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-                            </label>
-                            <label for="star5">
-                                <input hidden  type="radio" id="star5" name="rating" value="5" />
-                                <svg class="cursor-pointer block w-8 h-8 @if ($rating >= 5) text-indigo-500 @else text-grey @endif " fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 15l-5.878 3.09 1.123-6.545L.489 6.91l6.572-.955L10 0l2.939 5.955 6.572.955-4.756 4.635 1.123 6.545z"/></svg>
-                            </label>
-                        </div>
-                        <div class="my-5">
-                            @error('comment')
-    <p class="mt-1 text-red-500">{{ $message }}</p>
-@enderror
-                            <textarea name="description"
-                                class="block w-full px-4 py-3 border border-2 rounded-lg focus:border-blue-500 focus:outline-none"
-                                placeholder="Comment.."></textarea>
-                        </div>
-                    </div>
-                    <div class="block">
-                        <button type="submit" class="w-full px-3 py-4 font-medium text-white bg-blue-600 rounded-lg">Rate</button>
-
-                    </div>
-                </form>
-            </div>
-
-            &lt;!&ndash; Modal footer &ndash;&gt;
-            <div class="modal-footer">
-                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
-            </div>
-
-        </div>
-    </div>
-</div>-->
