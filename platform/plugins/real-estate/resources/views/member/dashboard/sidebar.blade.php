@@ -26,6 +26,10 @@
       </a>
     @endif
     <!-- hiding packages for agent -->
+    <a class="list-group-item pl-2 list-group-item-action bn @if (Route::currentRouteName() == 'public.member.notes') active @endif"
+      href="{{ route('public.member.notes') }}" title="{{ __('Notes') }}">
+      <i class="far fa-sticky-note mr1"></i>{{ __('Notes') }}
+    </a>
     <a class="list-group-item pl-2 list-group-item-action bn @if (Route::currentRouteName() == 'public.member.packages') active @endif"
       href="{{ route('public.member.packages') }}" title="{{ trans('plugins/real-estate::account.credits') }}">
       <i class="far fa-credit-card mr1"></i>{{ trans('plugins/real-estate::account.buy_credits') }} <span

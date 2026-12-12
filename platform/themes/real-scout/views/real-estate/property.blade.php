@@ -139,9 +139,16 @@
                     </div>
                     <div class="property-detail__price-side">
                         <div class="property-detail__icon-actions">
-                            <a href="#" class="property-detail__icon-action property-detail__icon-action--notes" data-coming-soon>
-                                <i class="far fa-sticky-note"></i><span>{{ __('Add Notes') }}</span>
-                            </a>
+                            @if (auth('member')->check() || auth('account')->check())
+                                <a href="#" class="property-detail__icon-action property-detail__icon-action--notes" data-note-open
+                                    data-label-add="{{ __('Add Notes') }}" data-label-view="{{ __('View Note') }}">
+                                    <i class="{{ $propertyNote ? 'fas' : 'far' }} fa-sticky-note"></i><span data-note-label>{{ $propertyNote ? __('View Note') : __('Add Notes') }}</span>
+                                </a>
+                            @else
+                                <a href="{{ route('member.login', ['redirect' => $property->url]) }}" class="property-detail__icon-action property-detail__icon-action--notes">
+                                    <i class="far fa-sticky-note"></i><span>{{ __('Add Notes') }}</span>
+                                </a>
+                            @endif
                             <a href="#" class="property-detail__icon-action property-detail__icon-action--fav add-to-wishlist" data-id="{{ $property->id }}"
                                 data-is-favourite="{{ $isFavourite ? 'true' : 'false' }}" title="{{ __('Favourite') }}">
                                 <i class="{{ $isFavourite ? 'fas' : 'far' }} fa-heart"></i><span>{{ __('Favourite') }}</span>
@@ -400,6 +407,41 @@
         </div>
     </div>
 
+    {{-- Property note (members and agents) --}}
+    @if (auth('member')->check() || auth('account')->check())
+        <div v-pre class="modal fade property-detail__modal property-detail__note-modal" id="property-note-modal" tabindex="-1" role="dialog" aria-labelledby="property-note-title" aria-hidden="true"
+            data-save-url="{{ route('property-notes.save', $property->id) }}"
+            data-delete-url="{{ route('property-notes.destroy', $property->id) }}"
+            data-token="{{ csrf_token() }}">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <span class="property-detail__note-eyebrow">{{ __('Your private note') }}</span>
+                            <h5 class="modal-title" id="property-note-title">{{ $property->name }}</h5>
+                        </div>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}"><span aria-hidden="true">&times;</span></button>
+                    </div>
+                    <div class="modal-body">
+                        <label for="property-note-text" class="sr-only">{{ __('Notes') }}</label>
+                        <textarea id="property-note-text" class="form-control property-detail__note-text" rows="7" maxlength="5000"
+                            placeholder="{{ __('Write a note about this property (only you can see it)...') }}" data-note-text>{{ $propertyNote->notes ?? '' }}</textarea>
+                        <div class="property-detail__note-meta">
+                            <span data-note-status role="status" aria-live="polite"></span>
+                            <span><span data-note-count>{{ mb_strlen($propertyNote->notes ?? '') }}</span>/5000</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer property-detail__note-footer">
+                        <button type="button" class="property-detail__btn property-detail__btn--danger-link" data-note-delete {{ $propertyNote ? '' : 'hidden' }}><i class="far fa-trash-alt"></i> {{ __('Delete note') }}</button>
+                        <span class="property-detail__note-spacer"></span>
+                        <button type="button" class="property-detail__btn property-detail__btn--outline" data-dismiss="modal">{{ __('Cancel') }}</button>
+                        <button type="button" class="property-detail__btn property-detail__btn--primary" data-note-save>{{ __('Save note') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- Floating agent contact (shown once the sidebar agent card scrolls away) --}}
     @if ($hasAgent)
         <div class="property-detail__float" data-float-contact hidden>
@@ -593,6 +635,106 @@
             try {
                 window.sessionStorage.setItem('propertyFloatContactDismissed', '1');
             } catch (err) {}
+        });
+
+        // Property note modal. Delegated handlers + fresh lookups (Vue re-render).
+        var noteTexts = {
+            saving: @json(__('Saving...')),
+            saved: @json(__('Note saved')),
+            deleted: @json(__('Note deleted')),
+            empty: @json(__('Please write a note first.')),
+            failed: @json(__('Something went wrong. Please try again.')),
+            confirmDelete: @json(__('Delete this note? This cannot be undone.'))
+        };
+
+        function noteModal() {
+            return $('#property-note-modal');
+        }
+
+        function setNoteState(hasNote) {
+            $('.property-detail [data-note-open]').each(function () {
+                var $btn = $(this);
+                $btn.find('[data-note-label]').text(hasNote ? $btn.data('label-view') : $btn.data('label-add'));
+                $btn.find('i').toggleClass('fas', hasNote).toggleClass('far', !hasNote);
+            });
+            noteModal().find('[data-note-delete]').prop('hidden', !hasNote);
+        }
+
+        function noteStatus(text, isError) {
+            noteModal().find('[data-note-status]').text(text || '').toggleClass('is-error', !!isError);
+        }
+
+        function noteRequest(url, data, done) {
+            var $modal = noteModal();
+            $.ajax({
+                url: url,
+                type: 'POST',
+                dataType: 'json',
+                data: $.extend({ _token: $modal.data('token') }, data),
+                success: done,
+                error: function (xhr) {
+                    var res = xhr.responseJSON || {};
+                    if (xhr.status === 401 && res.login_url) {
+                        window.location.href = res.login_url;
+                        return;
+                    }
+                    var message = res.errors && res.errors.notes ? res.errors.notes[0] : (res.message && xhr.status === 422 ? res.message : noteTexts.failed);
+                    noteStatus(message, true);
+                },
+                complete: function () {
+                    $modal.find('[data-note-save], [data-note-delete]').prop('disabled', false);
+                }
+            });
+        }
+
+        $(document).on('click', '.property-detail [data-note-open]', function (e) {
+            e.preventDefault();
+            noteStatus('');
+            noteModal().modal('show');
+        });
+
+        $(document).on('shown.bs.modal', '#property-note-modal', function () {
+            $(this).find('[data-note-text]').trigger('focus');
+        });
+
+        $(document).on('input', '#property-note-modal [data-note-text]', function () {
+            noteModal().find('[data-note-count]').text(this.value.length);
+        });
+
+        $(document).on('click', '#property-note-modal [data-note-save]', function () {
+            var $modal = noteModal();
+            var text = $.trim($modal.find('[data-note-text]').val());
+            if (!text) {
+                noteStatus(noteTexts.empty, true);
+                return;
+            }
+            $(this).prop('disabled', true);
+            noteStatus(noteTexts.saving);
+            noteRequest($modal.data('save-url'), { notes: text }, function (res) {
+                $modal.find('[data-note-text]').val(res.note.notes);
+                setNoteState(true);
+                noteStatus(noteTexts.saved);
+                setTimeout(function () {
+                    $modal.modal('hide');
+                }, 600);
+            });
+        });
+
+        $(document).on('click', '#property-note-modal [data-note-delete]', function () {
+            if (!window.confirm(noteTexts.confirmDelete)) {
+                return;
+            }
+            var $modal = noteModal();
+            $(this).prop('disabled', true);
+            noteRequest($modal.data('delete-url'), { _method: 'DELETE' }, function () {
+                $modal.find('[data-note-text]').val('');
+                $modal.find('[data-note-count]').text('0');
+                setNoteState(false);
+                noteStatus(noteTexts.deleted);
+                setTimeout(function () {
+                    $modal.modal('hide');
+                }, 600);
+            });
         });
 
         // Floating "Contact": a touch phone gets an Email / Call choice; anything

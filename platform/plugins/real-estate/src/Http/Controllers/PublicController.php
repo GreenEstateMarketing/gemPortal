@@ -409,6 +409,15 @@ class PublicController extends Controller
             }
         }
 
+        // The visitor's own note on this property (members and agents).
+        $propertyNote = null;
+        if ($user) {
+            $propertyNote = \Botble\RealEstate\Models\PropertyNote::query()
+                ->forUser($user->getAuthIdentifier(), $userType)
+                ->where('property_id', $property->id)
+                ->first();
+        }
+
         $listedAt = $property->date_published ?: $property->created_at;
         $daysListed = $listedAt ? (int) $listedAt->diffInDays(now()) : null;
 
@@ -422,7 +431,8 @@ class PublicController extends Controller
                 'propertyRatingCount',
                 'similarProperties',
                 'favouriteIds',
-                'daysListed'
+                'daysListed',
+                'propertyNote'
             )
         )->render();
     }

@@ -499,6 +499,9 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                     'uses' => 'PublicAccountController@getDashboard',
                 ]);
 
+                Route::get('notes', [\Botble\RealEstate\Http\Controllers\PropertyNoteController::class, 'index'])
+                    ->name('notes');
+
                 Route::get('settings', [
                     'as' => 'settings',
                     'uses' => 'PublicAccountController@getSettings',
@@ -736,6 +739,14 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
         Route::get('ajax/favourite-properties/', [\Botble\RealEstate\Http\Controllers\GeneralPropertyController::class, 'favouriteProperties'])
             ->name('favourite-properties');
 
+        // Property notes (members and agents) - the controller checks both guards.
+        Route::post('ajax/property-notes/{property}', [\Botble\RealEstate\Http\Controllers\PropertyNoteController::class, 'save'])
+            ->whereNumber('property')
+            ->name('property-notes.save');
+        Route::delete('ajax/property-notes/{property}', [\Botble\RealEstate\Http\Controllers\PropertyNoteController::class, 'destroy'])
+            ->whereNumber('property')
+            ->name('property-notes.destroy');
+
 
 
         Route::group(['middleware' => ['preventBackHistory', 'member']], function () {
@@ -743,6 +754,8 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 ->name('member.dashboard');
             Route::get('member/properties', [\Botble\RealEstate\Http\Controllers\GeneralPropertyController::class, 'properties'])
                 ->name('public.member.properties.index');
+            Route::get('member/notes', [\Botble\RealEstate\Http\Controllers\PropertyNoteController::class, 'index'])
+                ->name('public.member.notes');
             // create/edit are now the wizard - route names kept for backward
             // compatibility (bookmarks, the renewal-reminder email command).
             Route::get('/member/properties/create', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'show'])->name('public.member.properties.create');

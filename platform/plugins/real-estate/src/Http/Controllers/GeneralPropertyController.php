@@ -195,9 +195,17 @@ class GeneralPropertyController extends Controller
         return $response->setMessage(__('Renew property successfully'));
     }
 
-    public function login()
+    public function login(Request $request)
     {
         SeoHelper::setTitle(trans('plugins/real-estate::account.login'));
+
+        // ?redirect= sends the member back after login (e.g. the property page
+        // they clicked "Add Notes" on). Same-site URLs only - never an open
+        // redirect to another host.
+        $redirect = (string) $request->query('redirect', '');
+        if ($redirect !== '' && $this->isSameSiteUrl($redirect)) {
+            $request->session()->put('url.intended', $redirect);
+        }
 
         if (view()->exists(Theme::getThemeNamespace() . '::views.real-estate.member.auth.login')) {
 
@@ -207,6 +215,23 @@ class GeneralPropertyController extends Controller
         return view('plugins/real-estate::member.auth.login');
         //return view('plugins/real-estate::member.auth.login');
 
+    }
+
+    /**
+     * True for an absolute URL on this site's host, or a root-relative path
+     * (but not a protocol-relative "//host" URL).
+     */
+    protected function isSameSiteUrl(string $url): bool
+    {
+        if (str_starts_with($url, '/') && ! str_starts_with($url, '//') && ! str_starts_with($url, '/\\')) {
+            return true;
+        }
+
+        $host = parse_url($url, PHP_URL_HOST);
+        $scheme = parse_url($url, PHP_URL_SCHEME);
+
+        return $host && in_array($scheme, ['http', 'https'], true)
+            && strcasecmp($host, (string) parse_url(url('/'), PHP_URL_HOST)) === 0;
     }
 
     public function attemptLogin(Request $request)
@@ -224,7 +249,7 @@ class GeneralPropertyController extends Controller
         }
 
         if (Auth::guard('member')->attempt(['email' => $request->email, 'password' => $request->password], $request->boolean('remember'))) {
-            return redirect('/member/dashboard');
+            return redirect()->intended('/member/dashboard');
         }
 
         return back()->withErrors(['Invalid password'])->withInput();
