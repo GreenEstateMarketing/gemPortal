@@ -55,7 +55,7 @@
     <meta name="robots" content="noindex, nofollow">
     <title>{{ $property->name }} — {{ __('Print') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --green: #3c9a3f;
@@ -72,7 +72,7 @@
             margin: 0;
             background: #eef1f4;
             color: var(--text);
-            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             font-size: 12px;
             line-height: 1.5;
             -webkit-print-color-adjust: exact;

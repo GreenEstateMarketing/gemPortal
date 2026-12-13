@@ -222,7 +222,7 @@ class PublicController extends Controller
         // own registration of the same font pairing.
         Theme::asset()->style(
             'google-fonts-playfair-poppins',
-            'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'
+            'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap'
         );
         // Dependency on 'style-css' (the theme's legacy stylesheet,
         // registered in config.php) forces Theme::asset()'s dependency sort
@@ -365,7 +365,7 @@ class PublicController extends Controller
         // agent-detail-page registration of the same font pairing.
         Theme::asset()->style(
             'google-fonts-playfair-poppins',
-            'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap'
+            'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap'
         );
         // Dependency on 'style-css' (the theme's legacy stylesheet,
         // registered in config.php) forces Theme::asset()'s dependency sort

@@ -57,7 +57,7 @@
 
 .gem-header__brand-name {
     color: var(--gem-header-text);
-    font-weight: 800;
+    font-weight: 600;
     font-size: 24px;
     letter-spacing: 0.01em;
     line-height: 1;
@@ -129,7 +129,7 @@
     padding: 10px 18px;
     border-radius: 999px;
     color: var(--gem-header-text);
-    font-weight: 700;
+    font-weight: 500;
     font-size: 15px;
     text-decoration: none;
     white-space: nowrap;
@@ -717,4 +717,13 @@ a.top-bar__item:hover {
 [dir="rtl"] .gem-header__currency-menu {
     right: auto;
     left: 0;
+}
+
+/* Site-wide font (matches realtor.ca): Source Sans Pro everywhere on the public site. */
+body,
+button,
+input,
+select,
+textarea {
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }

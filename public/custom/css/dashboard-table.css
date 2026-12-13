@@ -19,7 +19,7 @@
     --dt-text: #1f2933;
     --dt-muted: #6b7280;
     --dt-border: #e3e6e8;
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     color: var(--dt-text);
 }
 
@@ -597,7 +597,7 @@
     --rd-muted: #6b7280;
     --rd-border: #e3e6e8;
     --rd-star: #f5b301;
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .dashboard-table #ratingModal .modal-dialog {
@@ -922,7 +922,7 @@
     border: 0;
     border-radius: 14px;
     overflow: hidden;
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .dashboard-table-modals .modal-header {

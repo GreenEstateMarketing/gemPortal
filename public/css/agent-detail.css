@@ -12,7 +12,7 @@
 */
 
 .agent-detail {
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --agent-detail-navy: #1a1d24;
     --agent-detail-gold: #e0a63e;
     --agent-detail-gold-hover: #cf9530;
@@ -59,7 +59,7 @@
 }
 
 .agent-detail__hero-name {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 44px;
     color: #ffffff;
@@ -129,7 +129,7 @@
 }
 
 .agent-detail__name {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 28px;
     color: var(--agent-detail-navy);
@@ -362,7 +362,7 @@
 
 .agent-detail__stat strong {
     display: block;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 24px;
     color: var(--agent-detail-navy);
     line-height: 1.2;
@@ -390,7 +390,7 @@
 }
 
 .agent-detail__services-intro h2 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 24px;
     color: var(--agent-detail-navy);
@@ -473,7 +473,7 @@
 }
 
 .agent-detail__listings-header h2 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 26px;
     color: var(--agent-detail-navy);

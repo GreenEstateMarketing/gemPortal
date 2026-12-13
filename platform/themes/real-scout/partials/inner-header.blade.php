@@ -6,7 +6,7 @@
     <meta content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5, user-scalable=1" name="viewport"/>
 
     <!-- Fonts-->
-    <link href="https://fonts.googleapis.com/css?family={{ urlencode(theme_option('primary_font', 'Nunito Sans')) }}:300,600,700,800" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" type="text/css">
     <!-- CSS Library-->
 
     <style>
@@ -14,7 +14,7 @@
             --primary-color: {{ theme_option('primary_color', '#1d5f6f') }};
             --primary-color-rgb: {{ hex_to_rgba(theme_option('primary_color', '#1d5f6f'), 0.8) }};
             --primary-color-hover: {{ theme_option('primary_color_hover', '#063a5d') }};
-            --primary-font: '{{ theme_option('primary_font', 'Nunito Sans') }}';
+            --primary-font: 'Source Sans Pro';
         }
     </style>
 

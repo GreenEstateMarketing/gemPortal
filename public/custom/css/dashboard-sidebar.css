@@ -20,7 +20,7 @@
     /* +15px on the left: the dashboard .row keeps Bootstrap's -15px left
        margin, so this column starts 15px off-screen. */
     padding: 20px 12px 24px 27px;
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 #dashboardSidebarMenu.dashboard-nav__menu {

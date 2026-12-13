@@ -10,8 +10,8 @@
     --header-gold-hover: #c99235;
     --header-white: #ffffff;
     --header-text-muted: rgba(255, 255, 255, 0.55);
-    --header-font-heading: 'Playfair Display', Georgia, serif;
-    --header-font-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --header-font-heading: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --header-font-body: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --header-max-width: 1320px;
 }
 
@@ -685,4 +685,9 @@ a.hero-search-card__advanced-bar-trigger.currency {
     .hero-search-card__basic {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+/* Top bar / header on pages that don't wrap them in .home-page-new */
+.top-bar,
+.site-header {
+    font-family: var(--header-font-body);
 }

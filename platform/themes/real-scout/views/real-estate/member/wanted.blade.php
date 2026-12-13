@@ -21,7 +21,7 @@
 
 <link rel="stylesheet" href="{{ Theme::asset()->url('css/wizard/property-wizard.css') }}">
 <link rel="stylesheet" href="{{ Theme::asset()->url('css/wanted/wanted-page.css') }}">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <div class="wanted-page">
     <section class="wanted-hero">

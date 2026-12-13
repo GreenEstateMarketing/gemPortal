@@ -12,7 +12,7 @@
 @php
     $version = filemtime(public_path('js/app.js'));
     Theme::asset()->usePath()->add('blog-css', 'css/home-page-new/blog.css', [], [], $version);
-    Theme::asset()->add('blog-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], []);
+    Theme::asset()->add('blog-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
 @endphp
 
 <section class="blog-hero">

@@ -18,7 +18,7 @@
 */
 
 .project-detail {
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --project-detail-navy: #30383d;
     --project-detail-gold: #e0a63e;
     --project-detail-gold-hover: #cf9530;
@@ -27,7 +27,7 @@
 }
 
 .project-detail__section-title {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 20px;
     color: var(--project-detail-navy);
@@ -186,7 +186,7 @@
 }
 
 .project-detail__title {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 24px;
     color: var(--project-detail-navy);
@@ -363,7 +363,7 @@
 }
 
 .project-detail__developer-content h3 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 20px;
     color: var(--project-detail-navy);
@@ -471,7 +471,7 @@
 }
 
 .project-detail__tab-panel h3.primary-head {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 19px;
     color: var(--project-detail-navy);
@@ -663,7 +663,7 @@
 }
 
 .project-detail__empty-state h4 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 20px;
     color: var(--project-detail-navy);
@@ -890,7 +890,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-weight: 700;
     font-size: 17px;
     color: var(--project-detail-navy);

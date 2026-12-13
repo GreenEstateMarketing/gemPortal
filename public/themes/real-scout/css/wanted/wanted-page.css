@@ -22,8 +22,8 @@
     --wp-border: #e6e2d8;
     --wp-bg: #f6f2ea;
     --wp-danger: #c0392b;
-    --wp-font-heading: 'Playfair Display', Georgia, serif;
-    --wp-font-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --wp-font-heading: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --wp-font-body: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --wp-max-width: 1200px;
 }
 

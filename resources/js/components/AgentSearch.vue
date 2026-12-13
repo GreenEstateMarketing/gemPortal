@@ -405,8 +405,8 @@ export default {
   --agent-label-gray: #9ca3af;
   --agent-border: #e5e7eb;
   --agent-card-bg: #f6f2ea;
-  --agent-font-heading: 'Playfair Display', Georgia, serif;
-  --agent-font-body: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --agent-font-heading: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --agent-font-body: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   font-family: var(--agent-font-body);
   max-width: 1320px;

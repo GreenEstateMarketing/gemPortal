@@ -124,7 +124,7 @@ return [
             // browser margin renders as a stray gap under the site header.
             if (request()->is('privacy-policy', 'terms-conditions', 'faq', 'shipping-delivery-policy', 'disclaimer', 'about-us')) {
                 $theme->asset()->usePath()->add('legal-css', 'css/home-page-new/legal.css', [], [], $version);
-                $theme->asset()->add('legal-fonts-css', 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@300;400;500;600&display=swap', [], []);
+                $theme->asset()->add('legal-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
             }
 
             // Blog listing (/blog) and single post (/blog/{slug}) pages - same
@@ -133,7 +133,7 @@ return [
             // headings too, intentionally kept simple rather than decorative.
             if (request()->is('blog', 'blog/*')) {
                 $theme->asset()->usePath()->add('blog-css', 'css/home-page-new/blog.css', [], [], $version);
-                $theme->asset()->add('blog-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], []);
+                $theme->asset()->add('blog-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
             }
 
             // Blog LISTING page redesign (2026) - route-name gated (not
@@ -143,7 +143,7 @@ return [
             // risk to those two pages.
             if (Route::current() && Route::current()->getName() === 'public.blog') {
                 $theme->asset()->usePath()->add('blog-listing-css', 'css/home-page-new/blog-listing.css', [], [], $version);
-                $theme->asset()->add('blog-listing-fonts-css', 'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap', [], []);
+                $theme->asset()->add('blog-listing-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
             }
 
             // Properties listing/map page - route-name gated (not
@@ -163,7 +163,7 @@ return [
                 $theme->asset()->usePath()->add('home-page-header-css', 'css/home-page-new/header.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-search-css', 'css/home-page-new/properties-search.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-map-css', 'css/home-page-new/properties-map.css', [], [], $version);
-                $theme->asset()->add('properties-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], []);
+                $theme->asset()->add('properties-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
                 $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js', 'markercluster-js'], [], $version);
             }
 
@@ -171,7 +171,7 @@ return [
             // gating as "public.properties" above.
             if (Route::current() && in_array(Route::current()->getName(), ['public.how-it-works-buyer', 'public.how-it-works-seller'])) {
                 $theme->asset()->usePath()->add('how-it-works-page-css', 'css/home-page-new/how-it-works-page.css', [], [], $version);
-                $theme->asset()->style('how-it-works-page-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+                $theme->asset()->style('how-it-works-page-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap');
             }
 
             // Projects listing page - same stable-route-name gating as
@@ -185,7 +185,7 @@ return [
                 $theme->asset()->usePath()->add('projects-spotlight-css', 'css/home-page-new/projects-spotlight.css', [], [], $version);
                 $theme->asset()->usePath()->add('projects-map-css', 'css/home-page-new/projects-map.css', [], [], $version);
                 $theme->asset()->usePath()->add('projects-cta-css', 'css/home-page-new/projects-cta.css', [], [], $version);
-                $theme->asset()->add('projects-fonts-css', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap', [], []);
+                $theme->asset()->add('projects-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
                 // 'homechoosen2-js' (select2) is enqueued further below, in
                 // the same route-gated block that also covers public.index
                 // and public.properties - depending on its handle here
