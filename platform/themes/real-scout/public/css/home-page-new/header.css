@@ -256,7 +256,7 @@
     padding: 10px 20px;
     border-radius: 6px 6px 0 0;
     color: #6b7280;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 14px;
     text-decoration: none;
     background: transparent;
@@ -275,7 +275,7 @@
     gap: 6px;
     color: var(--header-gold);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 /* ---- Field row ---- */
@@ -307,7 +307,7 @@
 .hero-search-card__field-label {
     display: block;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.5px;
     text-transform: uppercase;
     color: #9ca3af;
@@ -465,7 +465,7 @@
 
 .hero-search-card__advanced-bar-trigger {
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--header-navy);
     text-decoration: none;
     white-space: nowrap;
