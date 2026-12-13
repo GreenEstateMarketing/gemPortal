@@ -1014,11 +1014,17 @@
 
 .property-detail__similar-img {
     position: relative;
+    flex: 0 0 auto;
     aspect-ratio: 16 / 10;
+    overflow: hidden;
     background: #dfe3e6;
 }
 
+/* Absolutely positioned so a tall/portrait photo can't stretch the box:
+   every card's image area is the same 16:10 size. */
 .property-detail__similar-img img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
