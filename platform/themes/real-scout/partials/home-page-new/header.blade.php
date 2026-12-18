@@ -54,6 +54,9 @@
          reuses the shared .btn-outline class defined above. --}}
     <link rel="stylesheet" href="{{ Theme::asset()->url('css/home-page-new/cta-move.css') }}">
 
+    {{-- Green theme overrides for every home section - must load last. --}}
+    <link rel="stylesheet" href="{{ Theme::asset()->url('css/home-page-new/home-green.css') }}?v={{ @filemtime(public_path('themes/real-scout/css/home-page-new/home-green.css')) }}">
+
     {{-- Site footer stylesheet is now registered globally in config.php's
          beforeRenderTheme (so the footer renders the same on every public
          page), so it's loaded via Theme::header() above - no separate

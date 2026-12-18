@@ -3,9 +3,8 @@
     Rendered via:   {!! Theme::partial('home-page-new/cta-move') !!}
     Included from:  layouts/homepagenew.blade.php, between testimonials and site-footer
 
-    IMAGE: home-page-new/cta-move-bg.jpg is a placeholder (reusing an
-    existing project image) - swap that file for the real photo and this
-    partial needs no changes.
+    IMAGE: home-page-new/cta-move-green-bg.jpg (.webp served when present) is
+    the green-theme living-room photo; overlay tint lives in home-green.css.
 
     "Contact Us" links to the existing "Contact" CMS page, resolved via its
     Slug row the same way about-us.blade.php resolves the About page (Page
@@ -21,7 +20,7 @@
         : null;
     $contactUrl = $contactSlug ? url($contactSlug->key) : '#';
 @endphp
-<section class="cta-move" style="background-image: url('{{ theme_image_url('images/home-page-new/cta-move-bg.jpg') }}')">
+<section class="cta-move" style="background-image: url('{{ theme_image_url('images/home-page-new/cta-move-green-bg.jpg') }}')">
     <div class="cta-move__overlay"></div>
     <div class="container cta-move__inner">
         <span class="cta-move__eyebrow">{{ __('Ready To Make Your Move?') }}</span>

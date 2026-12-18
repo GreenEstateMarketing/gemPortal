@@ -3,9 +3,9 @@
     Rendered via:   {!! Theme::partial('home-page-new/about-us') !!}
     Included from:  layouts/homepagenew.blade.php, between how-it-works and the footer partials
 
-    IMAGE: home-page-new/about-us-bg.jpg is a placeholder (reusing an existing
-    theme banner) so the section isn't broken while there's no real asset yet.
-    Swap that file for the actual photo and this partial needs no changes.
+    IMAGE: home-page-new/about-us-green-bg.jpg (.webp served when present) is
+    the green-theme banner photo; its green wash is baked into the image, so
+    home-green.css keeps the overlay light.
 
     "Learn More About Us" links to the existing "About us" CMS page - looked
     up by name, then resolved to a URL via its Slug row. Page itself has no
@@ -24,7 +24,7 @@
     $aboutUsUrl = $aboutUsSlug ? url($aboutUsSlug->key) : '#';
 @endphp
 
-<section class="about-us" style="background-image: url('{{ theme_image_url('images/home-page-new/about-us-bg.png') }}')">
+<section class="about-us" style="background-image: url('{{ theme_image_url('images/home-page-new/about-us-green-bg.jpg') }}')">
     <div class="about-us__overlay"></div>
     <div class="container about-us__inner">
         <span class="about-us__eyebrow">{{ __('About GEMlisting') }}</span>

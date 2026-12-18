@@ -1,0 +1,213 @@
+/*
+    Path in theme: platform/themes/real-scout/public/css/home-page-new/home-green.css
+    Served copy:   public/themes/real-scout/css/home-page-new/home-green.css (keep in sync)
+    Loaded via:    raw <link> in partials/home-page-new/header.blade.php, after
+                   every other home section stylesheet.
+
+    Green theme for the home page. Every home section colours its accents
+    with var(--header-gold); remapping that token on body.home-page-new
+    (only the home layout renders that class) turns the whole page green
+    without touching the section files, which other pages (/properties,
+    About, How It Works, legal) also load. The rules below cover what a
+    token swap can't: backgrounds, overlays, hardcoded gold tints, and
+    text that sat dark on gold but needs to be white on green.
+*/
+
+body.home-page-new {
+    --header-gold: #2e8b22;
+    --header-gold-hover: #236b1a;
+    --home-green: #2e8b22;
+    --home-green-dark: #236b1a;
+    --home-green-deep: #14361a;
+    --home-green-bright: #6cc84a;  /* accent text on photo / dark backgrounds */
+    --home-green-soft: #eaf5ea;    /* icon tiles, hover fills */
+}
+
+/* =========================================================
+   HERO
+   ========================================================= */
+body.home-page-new .hero {
+    background-image: url('../../images/home-page-new/hero-green-bg.webp');
+    background-position: center right;
+}
+
+/* The photo already carries its own green tint, so only darken the left
+   side enough for the white text to read. */
+body.home-page-new .hero__overlay {
+    background: linear-gradient(90deg, rgba(14, 40, 18, 0.82) 0%, rgba(14, 40, 18, 0.55) 40%, rgba(14, 40, 18, 0.10) 75%, rgba(14, 40, 18, 0) 100%);
+}
+
+/* Stacked layout: text spans the full width, so the left-only fade would
+   leave the right half of each line on the bright photo. */
+@media (max-width: 860px) {
+    body.home-page-new .hero__overlay {
+        background: linear-gradient(180deg, rgba(14, 40, 18, 0.80) 0%, rgba(14, 40, 18, 0.65) 60%, rgba(14, 40, 18, 0.45) 100%);
+    }
+}
+
+body.home-page-new .hero__eyebrow,
+body.home-page-new .hero__heading--accent {
+    color: var(--home-green-bright);
+}
+
+body.home-page-new .btn-primary {
+    color: #fff;
+}
+
+/* ---- Search card ---- */
+body.home-page-new .hero-search-card__submit,
+body.home-page-new #submitBtn.hero-search-card__submit {
+    background: var(--home-green-dark) !important;
+}
+
+body.home-page-new .hero-search-card__submit:hover,
+body.home-page-new #submitBtn.hero-search-card__submit:hover {
+    background: var(--home-green-deep) !important;
+}
+
+body.home-page-new .hero-search-card__basic-field .form-control:focus,
+body.home-page-new .hero-search-card__input:focus {
+    box-shadow: 0 0 0 3px rgba(46, 139, 34, 0.15) !important;
+}
+
+/* =========================================================
+   USP SHOWCASE ("A Better Way to Find Your Place")
+   ========================================================= */
+body.home-page-new .usp-showcase__badge {
+    border-color: rgba(46, 139, 34, 0.55);
+}
+
+body.home-page-new .usp-showcase__feature-icon {
+    background: var(--home-green-soft);
+}
+
+body.home-page-new .usp-showcase__card-icon {
+    background: var(--home-green);
+    color: #fff;
+}
+
+body.home-page-new .usp-showcase__card-icon--check {
+    color: #fff;
+}
+
+body.home-page-new .usp-showcase__chip i,
+body.home-page-new .usp-showcase__overlay-eyebrow {
+    color: var(--home-green-bright);
+}
+
+/* =========================================================
+   HOW IT WORKS
+   ========================================================= */
+body.home-page-new .how-it-works__toggle-btn.active {
+    background: var(--home-green);
+}
+
+body.home-page-new .how-it-works__toggle-btn.active i {
+    color: #fff;
+}
+
+body.home-page-new .how-it-works__step-icon {
+    background: var(--home-green-soft);
+}
+
+/* =========================================================
+   ABOUT US BANNER ("Your Property. Our Expertise.")
+   ========================================================= */
+/* The green wash is baked into the image's left side; keep only a light
+   shade so the white heading still reads on bright screens. */
+body.home-page-new .about-us__overlay {
+    background: linear-gradient(90deg, rgba(14, 40, 18, 0.45) 0%, rgba(14, 40, 18, 0.20) 45%, rgba(14, 40, 18, 0) 70%);
+}
+
+@media (max-width: 860px) {
+    body.home-page-new .about-us {
+        background-position: left center;
+    }
+
+    body.home-page-new .about-us__overlay {
+        background: rgba(14, 40, 18, 0.55);
+    }
+}
+
+body.home-page-new .about-us__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--home-green-bright);
+    letter-spacing: 3px;
+}
+
+body.home-page-new .about-us__eyebrow::before,
+body.home-page-new .about-us__eyebrow::after {
+    content: '';
+    width: 36px;
+    height: 2px;
+    background: currentColor;
+}
+
+body.home-page-new .about-us__heading--accent {
+    color: var(--home-green-bright);
+}
+
+body.home-page-new .about-us__text {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+body.home-page-new .about-us__cta,
+body.home-page-new .about-us__cta:hover {
+    color: #fff;
+}
+
+/* =========================================================
+   PROPERTY CATEGORIES
+   ========================================================= */
+/* css/style.css's button[type="submit"] { background: #f3a54a } was beating
+   the plain class, leaving this button orange; the body prefix wins. */
+body.home-page-new .property-categories__search-btn {
+    background: var(--home-green);
+    color: #fff;
+}
+
+body.home-page-new .property-categories__search-btn:hover {
+    background: var(--home-green-dark);
+}
+
+body.home-page-new .property-categories__suggestion:hover,
+body.home-page-new .property-categories__suggestion.is-active {
+    background: var(--home-green-soft);
+}
+
+/* =========================================================
+   MEET AGENTS
+   ========================================================= */
+body.home-page-new .meet-agents__card-action:hover {
+    color: #fff;
+}
+
+/* =========================================================
+   TESTIMONIALS
+   ========================================================= */
+body.home-page-new .testimonials__quote-icon {
+    color: rgba(46, 139, 34, 0.18);
+}
+
+/* =========================================================
+   CTA ("Your Next Property Starts Here.")
+   ========================================================= */
+body.home-page-new .cta-move__overlay {
+    background: linear-gradient(90deg, rgba(14, 40, 18, 0.72) 0%, rgba(14, 40, 18, 0.62) 50%, rgba(14, 40, 18, 0.50) 100%);
+}
+
+body.home-page-new .cta-move__eyebrow,
+body.home-page-new .cta-move__heading--accent {
+    color: var(--home-green-bright);
+}
+
+body.home-page-new .cta-move__text {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+body.home-page-new .cta-move__btn-primary,
+body.home-page-new .cta-move__btn-primary:hover {
+    color: #fff;
+}
