@@ -129,6 +129,30 @@ class CategoryDocumentTable extends TableAbstract
         return $this->addDeleteAction(route('category-document.deletes'), 'category-document.destroy', parent::bulkActions());
     }
 
+    /**
+     * The table's "Filters" panel: narrow the list to one property type or
+     * one document (e.g. everything set up for Residential Plot).
+     */
+    public function getFilters(): array
+    {
+        return [
+            'category_documents.category_id' => [
+                'title' => 'Category',
+                'type' => 'select',
+                'choices' => \Botble\RealEstate\Models\CategoryDocument::categoryChoices(),
+            ],
+            'category_documents.document_id' => [
+                'title' => 'Document',
+                'type' => 'select',
+                'choices' => Document::orderBy('name')->pluck('name', 'id')->all(),
+            ],
+            'category_documents.created_at' => [
+                'title' => trans('core/base::tables.created_at'),
+                'type' => 'date',
+            ],
+        ];
+    }
+
     public function getBulkChanges(): array
     {
         return [
