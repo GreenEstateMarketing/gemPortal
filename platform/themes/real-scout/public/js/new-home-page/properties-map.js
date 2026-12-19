@@ -44,7 +44,8 @@
         var params = new URLSearchParams();
 
         formData.forEach(function (value, key) {
-            if (value === '') {
+            // "view" (map/list) only picks the layout - not a filter.
+            if (value === '' || key === 'view') {
                 return;
             }
             // The form's "type" is the sale/rent choice; the endpoint wants
@@ -371,6 +372,7 @@
     var scrollPane = document.getElementById('properties-split-scroll') || listPane;
     var pager = document.getElementById('properties-pager');
     var resizer = document.getElementById('properties-split-resizer');
+    var viewInput = document.getElementById('properties-view-input');
     var resultsList = document.getElementById('properties-search-results');
     var suggestionsSection = document.getElementById('properties-search-suggestions');
     var suggestionsList = suggestionsSection ? suggestionsSection.querySelector('.properties-suggestions__grid') : null;
@@ -563,6 +565,57 @@
         );
     }
 
+    // List view: full-width grid of photo cards (map view keeps the rows above).
+    function isListView() {
+        return !!split && split.getAttribute('data-view') === 'list';
+    }
+
+    function buildGridCardHtml(property) {
+        var id = escapeHtml(property.id);
+        var image = property.image
+            ? '<img src="' + escapeHtml(property.image) + '" alt="" loading="lazy">'
+            : '';
+        var badge = STATUS_BADGES[property.status] || (property.type === 'rent' ? 'For Rent' : 'For Sale');
+        var badgeMod = STATUS_BADGES[property.status]
+            ? 'closed'
+            : (property.type === 'rent' ? 'rent' : 'sale');
+        var address = property.address || property.location;
+
+        var meta = '';
+        if (property.number_bedroom) {
+            meta += '<span title="Bedrooms">' + ICONS.bed + escapeHtml(property.number_bedroom) + ' Beds</span>';
+        }
+        if (property.number_bathroom) {
+            meta += '<span title="Bathrooms">' + ICONS.bath + escapeHtml(property.number_bathroom) + ' Baths</span>';
+        }
+        if (property.square_text) {
+            meta += '<span title="Area">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
+        }
+
+        var isFav = !!favouriteIds[property.id];
+
+        return (
+            '<article class="property-card" data-id="' + id + '">' +
+            '<a class="property-card__link" href="' + escapeHtml(property.url) + '" title="' + escapeHtml(property.name) + '">' +
+            '<span class="property-card__photo">' + image +
+            '<span class="property-card__badge property-card__badge--' + badgeMod + '">' + badge + '</span>' +
+            '</span>' +
+            '<span class="property-card__body">' +
+            '<span class="property-card__price"><span' + priceTooltipAttrs(property) + '>' + escapeHtml(property.price) + '</span></span>' +
+            '<span class="property-card__title">' + escapeHtml(property.name_short || property.name) + '</span>' +
+            (address ? '<span class="property-card__address">' + escapeHtml(address) + '</span>' : '') +
+            (meta ? '<span class="property-card__meta">' + meta + '</span>' : '') +
+            '</span>' +
+            '</a>' +
+            '<button type="button" class="property-card__fav' + (isFav ? ' is-active' : '') + '" data-id="' + id + '"' +
+            ' aria-pressed="' + (isFav ? 'true' : 'false') + '" aria-label="Save to wishlist">' + ICONS.heart + '</button>' +
+            '</article>'
+        );
+    }
+
+    // Last page of results, so switching views can redraw it without refetching.
+    var lastRendered = null;
+
     function showListMessage(text) {
         if (resultsList) {
             resultsList.innerHTML = '<p class="properties-split__empty">' + escapeHtml(text) + '</p>';
@@ -573,6 +626,8 @@
         if (!resultsList) {
             return;
         }
+
+        lastRendered = { properties: properties, suggestions: suggestions };
 
         if (!properties.length) {
             showListMessage('No properties found matching your search criteria.');
@@ -586,7 +641,7 @@
             return;
         }
 
-        resultsList.innerHTML = properties.map(buildResultCardHtml).join('');
+        resultsList.innerHTML = properties.map(isListView() ? buildGridCardHtml : buildResultCardHtml).join('');
         if (activeId !== null) {
             var activeCard = cardFor(activeId);
             if (activeCard) {
@@ -788,9 +843,20 @@
             markers.forEach(function (m) { clusterGroup.addLayer(m); });
         }
 
-        if (markers.length > 0) {
-            map.fitBounds(clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
+        pendingFit = markers.length > 0;
+        fitPinsIfVisible();
+    }
+
+    // A hidden map (list view) has no size, so fitting the pins then would
+    // pick a wrong zoom - wait until the map is shown again.
+    var pendingFit = false;
+
+    function fitPinsIfVisible() {
+        if (!pendingFit || !canvas.clientWidth || !canvas.clientHeight) {
+            return;
         }
+        pendingFit = false;
+        map.fitBounds(clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
     }
 
     if (listPane) {
@@ -817,7 +883,7 @@
         // Wishlist hearts - same endpoint/contract as the property detail
         // page's handler (property.blade.php).
         var onFavClick = function (event) {
-            var button = event.target.closest('.property-row__fav');
+            var button = event.target.closest('.property-row__fav, .property-card__fav');
             if (!button || button.dataset.loading) {
                 return;
             }
@@ -846,7 +912,7 @@
                     } else {
                         delete favouriteIds[id];
                     }
-                    document.querySelectorAll('.property-row__fav[data-id="' + id + '"]').forEach(function (el) {
+                    document.querySelectorAll('.property-row__fav[data-id="' + id + '"], .property-card__fav[data-id="' + id + '"]').forEach(function (el) {
                         el.classList.toggle('is-active', newState);
                         el.setAttribute('aria-pressed', newState ? 'true' : 'false');
                     });
@@ -879,7 +945,14 @@
     // ---------------------------------------------------------------
     // Fetching: one page of cards for the list, every match for the map
     // ---------------------------------------------------------------
-    var PER_PAGE = 10;
+    // Map view's side list: 10 rows. List view's grid: 12 cards, which
+    // fills 2-, 3- and 4-column rows evenly.
+    var PER_PAGE_MAP = 10;
+    var PER_PAGE_LIST = 12;
+
+    function perPage() {
+        return isListView() ? PER_PAGE_LIST : PER_PAGE_MAP;
+    }
     var currentParams = null;   // filters of the last search (URLSearchParams)
     var currentPage = 1;
     var lastPage = 1;
@@ -929,7 +1002,7 @@
             suggestionsSection.style.display = 'none';
         }
 
-        return getJson(withParams({ page: page, per_page: PER_PAGE }))
+        return getJson(withParams({ page: page, per_page: perPage() }))
             .then(function (json) {
                 if (requestId !== listRequestId) {
                     return null; // a newer page/search was requested meanwhile
@@ -994,7 +1067,7 @@
     // when it isn't on the page being shown.
     function showCardFor(id) {
         var index = pinOrder.indexOf(String(id));
-        var page = index === -1 ? currentPage : Math.floor(index / PER_PAGE) + 1;
+        var page = index === -1 ? currentPage : Math.floor(index / perPage()) + 1;
 
         if (page === currentPage || cardFor(id)) {
             setActive(id, true);
@@ -1088,6 +1161,15 @@
         pager.hidden = false;
     }
 
+    // In list view the page scrolls (no scroll pane of its own): bring the
+    // top of the results back into view when the visitor changes page.
+    function goToPage(page) {
+        if (isListView() && split.getBoundingClientRect().top < 0) {
+            split.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        loadPage(page);
+    }
+
     if (pager) {
         pager.addEventListener('click', function (event) {
             var button = event.target.closest('button[data-page]');
@@ -1096,7 +1178,7 @@
             }
             var page = parseInt(button.getAttribute('data-page'), 10);
             if (page >= 1 && page <= lastPage && currentParams) {
-                loadPage(page);
+                goToPage(page);
             }
         });
 
@@ -1106,7 +1188,7 @@
             }
             var page = parseInt(event.target.value, 10);
             if (page >= 1 && page <= lastPage && page !== currentPage && currentParams) {
-                loadPage(page);
+                goToPage(page);
             }
         });
     }
@@ -1164,7 +1246,8 @@
         try {
             saved = parseInt(window.localStorage.getItem(STORAGE_KEY), 10);
         } catch (e) { /* ignore */ }
-        apply(saved > 0 ? saved : currentWidth(), false);
+        // In list view the list is full width - fall back to the CSS default.
+        apply(saved > 0 ? saved : (isListView() ? 400 : currentWidth()), false);
 
         resizer.addEventListener('pointerdown', function (event) {
             if (!desktop.matches || (event.pointerType === 'mouse' && event.button !== 0)) {
@@ -1226,12 +1309,86 @@
 
         // Keep the saved width inside the limits when the window changes size.
         window.addEventListener('resize', function () {
+            if (isListView()) {
+                return;
+            }
             if (desktop.matches) {
                 apply(currentWidth(), false);
             } else {
                 refreshMap();
             }
         });
+    })();
+
+    // ---------------------------------------------------------------
+    // Map | List view toggle
+    // ---------------------------------------------------------------
+    var VIEW_STORAGE_KEY = 'gp.propertiesView';
+    var toggleButtons = split ? split.querySelectorAll('.properties-view-toggle__btn') : [];
+
+    function setView(view, save) {
+        view = view === 'list' ? 'list' : 'map';
+        var changed = isListView() !== (view === 'list');
+
+        if (split) {
+            split.setAttribute('data-view', view);
+        }
+        Array.prototype.forEach.call(toggleButtons, function (button) {
+            button.setAttribute('aria-pressed', button.getAttribute('data-view') === view ? 'true' : 'false');
+        });
+        // Empty for the default (map) so it stays out of the URL.
+        if (viewInput) {
+            viewInput.value = view === 'list' ? 'list' : '';
+        }
+
+        var query = new URLSearchParams(window.location.search);
+        if (view === 'list') {
+            query.set('view', 'list');
+        } else {
+            query.delete('view');
+        }
+        var qs = query.toString();
+        history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : ''));
+
+        if (save) {
+            try {
+                window.localStorage.setItem(VIEW_STORAGE_KEY, view);
+            } catch (e) { /* storage unavailable - choice just isn't remembered */ }
+        }
+
+        // The page size differs per view, so reload the page that holds the
+        // first listing the visitor was looking at.
+        if (changed && currentParams) {
+            var oldPerPage = view === 'list' ? PER_PAGE_MAP : PER_PAGE_LIST;
+            var firstIndex = (currentPage - 1) * oldPerPage;
+            loadPage(Math.floor(firstIndex / perPage()) + 1);
+        } else if (changed && lastRendered) {
+            renderResultsList(lastRendered.properties, lastRendered.suggestions);
+        }
+
+        if (view === 'map') {
+            map.invalidateSize({ pan: false });
+            fitPinsIfVisible();
+        }
+    }
+
+    Array.prototype.forEach.call(toggleButtons, function (button) {
+        button.addEventListener('click', function () {
+            setView(button.getAttribute('data-view'), true);
+        });
+    });
+
+    // ?view= in the URL (also rendered server-side) wins, then the
+    // visitor's last choice, then the map.
+    (function initView() {
+        var fromUrl = new URLSearchParams(window.location.search).get('view');
+        var saved = null;
+        if (!fromUrl) {
+            try {
+                saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
+            } catch (e) { /* ignore */ }
+        }
+        setView(fromUrl || saved || 'map', false);
     })();
 
     // ---------------------------------------------------------------

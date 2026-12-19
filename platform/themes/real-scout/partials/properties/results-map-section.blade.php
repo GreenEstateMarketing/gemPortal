@@ -6,8 +6,26 @@
     the same public.ajax.properties ("mapsearch") response. The divider
     between them can be dragged (or moved with the arrow keys) to widen
     the list; the chosen width is remembered per browser.
+
+    Map | List toggle (top right of the map): "list" hides the map and the
+    divider and shows the results as a full-width grid of photo cards. The
+    view is kept in ?view=list (so shared links open it) and remembered per
+    browser; the hidden "view" input keeps it in the URL on every search.
 --}}
-<section class="properties-split" id="properties-split">
+@php $view = request('view') === 'list' ? 'list' : 'map'; @endphp
+<section class="properties-split" id="properties-split" data-view="{{ $view }}">
+    <div class="properties-view-toggle" role="group" aria-label="{{ __('Results view') }}">
+        <button type="button" class="properties-view-toggle__btn" data-view="map" aria-pressed="{{ $view === 'map' ? 'true' : 'false' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>
+            <span>{{ __('Map') }}</span>
+        </button>
+        <button type="button" class="properties-view-toggle__btn" data-view="list" aria-pressed="{{ $view === 'list' ? 'true' : 'false' }}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            <span>{{ __('List') }}</span>
+        </button>
+    </div>
+    <input type="hidden" name="view" id="properties-view-input" form="properties-search-form" value="{{ $view === 'list' ? 'list' : '' }}">
+
     <div class="properties-split__list" id="properties-split-list">
         <div class="properties-split__head">
             <p class="properties-split__total">{{ __('Results:') }} <strong id="properties-results-total">…</strong> {{ __('Listings') }}</p>
@@ -29,7 +47,7 @@
 
         </div>
 
-        {{-- Pager for the list (10 per page) - filled by properties-map.js.
+        {{-- Pager for the list (10 per page in map view, 12 in list view) - filled by properties-map.js.
              The map always shows every matching property regardless. --}}
         <nav class="properties-pager" id="properties-pager" aria-label="{{ __('Results pages') }}" hidden
             data-label-prev="{{ __('Prev') }}" data-label-next="{{ __('Next') }}"
