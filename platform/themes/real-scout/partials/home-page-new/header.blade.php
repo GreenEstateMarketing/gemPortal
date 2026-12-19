@@ -85,9 +85,23 @@
                     <i class="icon-home"></i>
                     {{ __('Find Your Perfect Place') }}
                 </span>
+                @php
+                    // Same visibility rules as the public listing
+                    // (PropertyRepository: approved, not unpublished, inside the
+                    // publish window, not expired/disabled), cached like Meet Agents.
+                    $heroPropertyCount = \Illuminate\Support\Facades\Cache::remember('home_hero_property_count', now()->addMinutes(15), function () {
+                        return \Botble\RealEstate\Models\Property::query()
+                            ->notExpired()
+                            ->notDisabled()
+                            ->where('status', '!=', \Botble\RealEstate\Enums\PropertyStatusEnum::UNPUBLISHED)
+                            ->where('moderation_status', \Botble\RealEstate\Enums\ModerationStatusEnum::APPROVED)
+                            ->where('date_published', '>=', \Botble\RealEstate\Models\Property::publishWindowCutoff())
+                            ->count();
+                    });
+                @endphp
                 <h1 class="hero__heading">
                     {{ __('Find a Place') }}<br>
-                    <span class="hero__heading--accent">{{ __("You'll Love to Call Home.") }}</span>
+                    <span class="hero__heading--accent">{{ __('from :count listings from verified realtors', ['count' => number_format($heroPropertyCount)]) }}</span>
                 </h1>
                 <p class="hero__text">
                     {{ __('Discover premium homes, apartments, commercial properties and plots with GEMlisting. Your trusted partner for buying, selling and renting real estate.') }}
