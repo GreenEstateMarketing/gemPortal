@@ -662,7 +662,7 @@ class FlexHomeController extends PublicController
     public function getHowItWorksBuyer()
     {
         SeoHelper::setTitle(__('How It Works for Buyers'))
-            ->setDescription(__('Find your dream property in 4 simple steps with GEMlisting.'));
+            ->setDescription(__('Find your dream property in 4 simple steps with GREEN PROPERTIES.'));
 
         return Theme::scope('real-estate.how-it-works-buyer', [])->render();
     }
@@ -670,7 +670,7 @@ class FlexHomeController extends PublicController
     public function getHowItWorksSeller()
     {
         SeoHelper::setTitle(__('How It Works for Sellers'))
-            ->setDescription(__('List your property in 6 simple steps with GEMlisting.'));
+            ->setDescription(__('List your property in 6 simple steps with GREEN PROPERTIES.'));
 
         return Theme::scope('real-estate.how-it-works-seller', [])->render();
     }

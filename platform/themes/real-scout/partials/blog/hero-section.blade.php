@@ -8,7 +8,7 @@
 <section class="blog-listing-hero">
     <div class="blog-listing-hero__overlay"></div>
     <div class="blog-listing-hero__inner">
-        <span class="blog-listing-hero__eyebrow">{{ strtoupper(theme_option('seo_title', 'GEMlisting')) }} {{ __('Journal') }}</span>
+        <span class="blog-listing-hero__eyebrow">{{ strtoupper(theme_option('seo_title', 'GREEN PROPERTIES')) }} {{ __('Journal') }}</span>
         <h1 class="blog-listing-hero__heading">{{ __('Real Estate Insights') }}<br>{{ __('For Your Next Move') }}</h1>
         <p class="blog-listing-hero__text">
             {{ __('Explore property guides, market insights, investment ideas and practical advice designed to help you make informed real-estate decisions.') }}

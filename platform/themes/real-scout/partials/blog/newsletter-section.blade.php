@@ -10,7 +10,7 @@
         <span class="blog-listing-newsletter__eyebrow">{{ __('Stay Connected') }}</span>
         <h2 class="blog-listing-newsletter__heading">{{ __('Get Property Insights in Your Inbox') }}</h2>
         <p class="blog-listing-newsletter__text">
-            {{ __('Subscribe to receive new property guides, market insights and real-estate tips from :brand.', ['brand' => theme_option('seo_title', 'GEMlisting')]) }}
+            {{ __('Subscribe to receive new property guides, market insights and real-estate tips from :brand.', ['brand' => theme_option('seo_title', 'GREEN PROPERTIES')]) }}
         </p>
 
         <form action="{{ route('public.blog.subscribe') }}" method="POST" class="blog-listing-newsletter__form">

@@ -27,7 +27,7 @@
     <section class="wanted-hero">
         <div class="wanted-hero__inner">
             <div class="wanted-hero__content">
-                <span class="wanted-hero__eyebrow">{{ __('GEMlisting Wanted') }}</span>
+                <span class="wanted-hero__eyebrow">{{ __('GREEN PROPERTIES Wanted') }}</span>
                 <h1 class="wanted-hero__heading">
                     {{ __('Your Property Goals.') }}<br>
                     {{ __('Our') }} <span class="wanted-hero__heading-accent">{{ __('Expertise.') }}</span>

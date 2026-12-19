@@ -1,6 +1,6 @@
 {!! Theme::partial('auth-shell-open', [
     'heading' => __('Welcome Back to'),
-    'headingAccent' => 'GEMlisting Real Estate',
+    'headingAccent' => 'GREEN PROPERTIES Real Estate',
     'description' => __('Discover the perfect property, connect with verified agents, and make your real estate journey easier and smarter.'),
     'cardTitle' => __('Login to Your Account'),
     'cardSubtitle' => __('Welcome back! Please sign in to continue to your dashboard.'),

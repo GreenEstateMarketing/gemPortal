@@ -36,7 +36,7 @@ return [
     'change_avatar_description'  => 'پروفائل تصویر تبدیل کرنے کے لیے تصویر پر کلک کریں',
     'full_name'  => 'مکمل نام',
     'mobile_no'  => 'موبائل نمبر',
-    //'gem-terms' =>'I accept GEMlisting <b>terms and condition</b>',
+    //'gem-terms' =>'I accept GREEN PROPERTIES <b>terms and condition</b>',
     'notices'                    => [
         'error'   => 'خرابی!',
         'success' => 'کامیابی!',

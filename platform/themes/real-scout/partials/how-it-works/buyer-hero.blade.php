@@ -14,7 +14,7 @@
             <h1 class="how-works-hero__heading">{{ __('Find. Explore. Buy.') }}</h1>
             <h2 class="how-works-hero__subheading">{{ __('Your Complete Buying Journey') }}</h2>
             <p class="how-works-hero__text-body">
-                {{ __("Discover the perfect property with confidence. Here's how GEMlisting makes your buying process simple and secure.") }}
+                {{ __("Discover the perfect property with confidence. Here's how GREEN PROPERTIES makes your buying process simple and secure.") }}
             </p>
             <span class="how-works-hero__accent"></span>
         </div>

@@ -1,7 +1,7 @@
 {!! Theme::partial('auth-shell-open', [
     'heading' => __('Reset Your'),
     'headingAccent' => __('Password'),
-    'description' => __('Choose a new password for your GEMlisting account to get back to managing your listings and saved properties.'),
+    'description' => __('Choose a new password for your GREEN PROPERTIES account to get back to managing your listings and saved properties.'),
     'cardTitle' => __('Choose a New Password'),
     'cardSubtitle' => __('Enter and confirm your new password below.'),
 ]) !!}

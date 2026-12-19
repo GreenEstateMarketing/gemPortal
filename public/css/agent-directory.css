@@ -2,7 +2,7 @@
     Loaded via:    Theme::asset()->add()/->style() in FlexHomeController::getAgents()
 
     Full page CSS for /agents: photo hero, overlapping stat bar, section
-    intro, and the bottom "Join GEMlisting" CTA banner. The search
+    intro, and the bottom "Join GREEN PROPERTIES" CTA banner. The search
     card/filters/results grid themselves are styled in AgentSearch.vue's own
     <style scoped> block - this file only covers the Blade-rendered chrome
     around that component.

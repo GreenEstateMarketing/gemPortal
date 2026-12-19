@@ -5,7 +5,7 @@
                      admin Page's content field.
 
     Not to be confused with home-page-new/about-us.blade.php, which is the
-    short "About GEMlisting" teaser section on the homepage itself (its
+    short "About GREEN PROPERTIES" teaser section on the homepage itself (its
     "Learn More About Us" link points at this page).
 
     No <section class="legal-content"> wrapper here - page.blade.php's
@@ -17,7 +17,7 @@
         [
             'title' => __('Who We Are'),
             'body' => [
-                __('Greens Estate Marketing (Private) Limited is the online real estate marketplace established in 2020 to introduce novelty and modernity to the real estate sector of Pakistan. We connect buyers, tenants, landlords, members and agents on a single, easy-to-use platform.'),
+                __('GREEN PROPERTIES is the online real estate marketplace established in 2020 to introduce novelty and modernity to the real estate sector of Pakistan. We connect buyers, tenants, landlords, members and agents on a single, easy-to-use platform.'),
             ],
         ],
         [
@@ -37,7 +37,7 @@
             ],
         ],
         [
-            'title' => __('Why Choose Greens Estate Marketing (Private) Limited'),
+            'title' => __('Why Choose GREEN PROPERTIES'),
             'body' => [__('What sets us apart:')],
             'list' => [
                 __('Verified Properties - we focus on authentic and reliable property information.'),
@@ -57,7 +57,7 @@
 
 <div class="legal-content__intro">
     <p>
-        {{ __('Learn more about Greens Estate Marketing (Private) Limited, the team behind it, and what we\'re building for buyers, tenants, landlords, members and agents across Pakistan.') }}
+        {{ __('Learn more about GREEN PROPERTIES, the team behind it, and what we\'re building for buyers, tenants, landlords, members and agents across Pakistan.') }}
     </p>
 </div>
 
@@ -86,7 +86,7 @@
     <div class="legal-contact-card__icon"><i class="fas fa-envelope-open-text"></i></div>
     <div class="legal-contact-card__body">
         <h3>{{ __('Want To Know More?') }}</h3>
-        <p>{{ __('Reach out to our team - we\'re happy to answer any questions about Greens Estate Marketing (Private) Limited.') }}</p>
+        <p>{{ __('Reach out to our team - we\'re happy to answer any questions about GREEN PROPERTIES.') }}</p>
         <ul class="legal-contact-card__details">
             @if (theme_option('address'))
                 <li><i class="fas fa-map-marker-alt"></i> {{ theme_option('address') }}</li>

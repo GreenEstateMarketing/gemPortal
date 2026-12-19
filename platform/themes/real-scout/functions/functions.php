@@ -65,23 +65,23 @@ if (is_plugin_active('blog')) {
     });
 }
 
-add_shortcode('gem-privacy-policy', __('GEMlisting Privacy Policy'), __('Renders the GEMlisting privacy policy content, styled to match the home page design.'), function () {
+add_shortcode('gem-privacy-policy', __('GREEN PROPERTIES Privacy Policy'), __('Renders the GREEN PROPERTIES privacy policy content, styled to match the home page design.'), function () {
     return Theme::partial('home-page-new/privacy-policy');
 });
 
-add_shortcode('gem-faq', __('GEMlisting FAQ'), __('Renders the GEMlisting frequently asked questions, styled to match the home page design.'), function () {
+add_shortcode('gem-faq', __('GREEN PROPERTIES FAQ'), __('Renders the GREEN PROPERTIES frequently asked questions, styled to match the home page design.'), function () {
     return Theme::partial('home-page-new/faq');
 });
 
-add_shortcode('gem-shipping-policy', __('GEMlisting Shipping/Delivery Policy'), __('Renders the GEMlisting shipping/delivery policy content, styled to match the home page design.'), function () {
+add_shortcode('gem-shipping-policy', __('GREEN PROPERTIES Shipping/Delivery Policy'), __('Renders the GREEN PROPERTIES shipping/delivery policy content, styled to match the home page design.'), function () {
     return Theme::partial('home-page-new/shipping-policy');
 });
 
-add_shortcode('gem-disclaimer', __('GEMlisting Disclaimer'), __('Renders the GEMlisting disclaimer content, styled to match the home page design.'), function () {
+add_shortcode('gem-disclaimer', __('GREEN PROPERTIES Disclaimer'), __('Renders the GREEN PROPERTIES disclaimer content, styled to match the home page design.'), function () {
     return Theme::partial('home-page-new/disclaimer');
 });
 
-add_shortcode('gem-about-us', __('GEMlisting About Us'), __('Renders the GEMlisting About Us content, styled to match the home page design.'), function () {
+add_shortcode('gem-about-us', __('GREEN PROPERTIES About Us'), __('Renders the GREEN PROPERTIES About Us content, styled to match the home page design.'), function () {
     return Theme::partial('home-page-new/about-us-page');
 });
 

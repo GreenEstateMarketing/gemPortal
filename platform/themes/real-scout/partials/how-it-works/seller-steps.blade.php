@@ -21,7 +21,7 @@
         ],
         [
             'title' => __('Choose Agent'),
-            'text' => __('Pick your favorite agent or let GEMlisting choose the right professional for you.'),
+            'text' => __('Pick your favorite agent or let GREEN PROPERTIES choose the right professional for you.'),
             'image' => '03_choose_agent.jpg',
             'alt' => __('Choose your agent'),
         ],
@@ -33,7 +33,7 @@
         ],
         [
             'title' => __('Sign Contract'),
-            'text' => __('Sign the Letter of Representation with GEMlisting.'),
+            'text' => __('Sign the Letter of Representation with GREEN PROPERTIES.'),
             'image' => '05_sign_contract.jpg',
             'alt' => __('Sign the listing contract'),
         ],
@@ -61,7 +61,7 @@
                 <span class="how-works-steps__rule"></span>
             </div>
             <p class="how-works-steps__text">
-                {{ __('Follow these simple steps to list your property on GEMlisting.') }}
+                {{ __('Follow these simple steps to list your property on GREEN PROPERTIES.') }}
             </p>
         </div>
 

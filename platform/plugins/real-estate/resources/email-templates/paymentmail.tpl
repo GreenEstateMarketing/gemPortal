@@ -22,7 +22,7 @@
                                     </p>
 
                                     <p style="font-size: 15px; color: #333;">
-                                        Thank you,<br>The GEMlisting Team
+                                        Thank you,<br>The GREEN PROPERTIES Team
                                     </p>
                                 </td>
                             </tr>

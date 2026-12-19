@@ -2,7 +2,7 @@
     <div class="agent-directory__hero" style="background-image: url('{{ theme_image_url('images/agents-hero-bg.png') }}')">
         <div class="agent-directory__hero-overlay"></div>
         <div class="agent-directory__hero-inner">
-            <span class="agent-directory__eyebrow">{{ __('GEMlisting Agent Directory') }}</span>
+            <span class="agent-directory__eyebrow">{{ __('GREEN PROPERTIES Agent Directory') }}</span>
             <h1 class="agent-directory__heading">{{ __('Meet the people who') }} <span>{{ __('make property') }}</span> {{ __('happen.') }}</h1>
             <p class="agent-directory__subtext">
                 {{ __('Connect with experienced real estate professionals who understand your market, your goals and your next move.') }}
@@ -80,13 +80,13 @@
             <span class="agent-directory__cta-icon"><i class="fas fa-handshake"></i></span>
             <div class="agent-directory__cta-text">
                 <span class="agent-directory__cta-eyebrow">{{ __('Are You A Real Estate Professional?') }}</span>
-                <h2 class="agent-directory__cta-heading">{{ __('Grow your business with GEMlisting.') }}</h2>
+                <h2 class="agent-directory__cta-heading">{{ __('Grow your business with GREEN PROPERTIES.') }}</h2>
                 <p class="agent-directory__cta-subtext">
                     {{ __('Join our network and connect with serious property buyers, sellers and investors.') }}
                 </p>
             </div>
             <a href="{{ route('public.agent-application.create') }}" class="agent-directory__btn agent-directory__btn--primary agent-directory__cta-btn">
-                {{ __('Join GEMlisting') }} <i class="fas fa-arrow-right"></i>
+                {{ __('Join GREEN PROPERTIES') }} <i class="fas fa-arrow-right"></i>
             </a>
         </div>
     </div>

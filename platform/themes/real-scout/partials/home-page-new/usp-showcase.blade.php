@@ -5,7 +5,7 @@
 
     This is the homepage's primary USP/brand section - dark, gold-accented,
     placed right after the main hero so it's the first thing every visitor
-    sees. It is intentionally separate from the "Why Choose GEMlisting"
+    sees. It is intentionally separate from the "Why Choose GREEN PROPERTIES"
     section below it, even though the messaging is related.
 
     IMAGE: home-page-new/why-choose-living-room.png is reused here as a
@@ -19,7 +19,7 @@
         <div class="usp-showcase__content">
             <span class="usp-showcase__badge">
                 <span class="usp-showcase__badge-dot"></span>
-                {{ __('The GEMlisting Experience') }}
+                {{ __('The GREEN PROPERTIES Experience') }}
             </span>
 
             <span class="usp-showcase__eyebrow">{{ __('Your Property. Your Future.') }}</span>

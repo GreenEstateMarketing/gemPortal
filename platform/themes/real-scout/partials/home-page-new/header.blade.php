@@ -22,7 +22,7 @@
     {{-- Header-specific stylesheet for this design --}}
     <link rel="stylesheet" href="{{ Theme::asset()->url('css/home-page-new/header.css') }}">
 
-    {{-- "USP Showcase" section stylesheet (the GEMlisting-experience
+    {{-- "USP Showcase" section stylesheet (the GREEN PROPERTIES-experience
          section right after the hero) - same dependency on header.css's
          :root custom properties, and reuses its .btn-primary class. --}}
     <link rel="stylesheet" href="{{ Theme::asset()->url('css/home-page-new/usp-showcase.css') }}">
@@ -104,7 +104,7 @@
                     <span class="hero__heading--accent">{{ __('from :count listings from verified realtors', ['count' => number_format($heroPropertyCount)]) }}</span>
                 </h1>
                 <p class="hero__text">
-                    {{ __('Discover premium homes, apartments, commercial properties and plots with GEMlisting. Your trusted partner for buying, selling and renting real estate.') }}
+                    {{ __('Discover premium homes, apartments, commercial properties and plots with GREEN PROPERTIES. Your trusted partner for buying, selling and renting real estate.') }}
                 </p>
                 <div class="hero__actions">
                     <a href="{{ route('public.properties') }}" class="btn-primary">

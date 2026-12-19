@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'GEMlisting'),
+    'name' => env('APP_NAME', 'GREEN PROPERTIES'),
 
     /*
     |--------------------------------------------------------------------------

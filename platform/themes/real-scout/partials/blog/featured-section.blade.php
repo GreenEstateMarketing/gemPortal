@@ -32,7 +32,7 @@
                     <div class="blog-listing-featured__meta">
                         <span>
                             <i class="fas fa-user"></i>
-                            {{ optional($featuredPost->author)->getFullName() ?: (theme_option('seo_title', 'GEMlisting') . ' ' . __('Editorial')) }}
+                            {{ optional($featuredPost->author)->getFullName() ?: (theme_option('seo_title', 'GREEN PROPERTIES') . ' ' . __('Editorial')) }}
                         </span>
                         <span><i class="fas fa-calendar"></i> {{ $featuredPost->created_at->format('F d, Y') }}</span>
                         <span><i class="fas fa-clock"></i> {{ max(1, (int) ceil(str_word_count(strip_tags($featuredPost->content)) / 200)) }} {{ __('min read') }}</span>

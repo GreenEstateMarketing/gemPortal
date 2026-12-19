@@ -226,7 +226,7 @@
                     <div class="project-detail__sales-head">
                         <i class="fas fa-headset"></i>
                         <div>
-                            <strong>{{ __('Contact GEMListing Sales') }}</strong>
+                            <strong>{{ __('Contact GREEN PROPERTIES Sales') }}</strong>
                         </div>
                     </div>
                     <div class="project-detail__sales-body">

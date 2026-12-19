@@ -45,9 +45,9 @@
             <div class="site-footer__col site-footer__col--brand">
                 <a href="{{ route('public.index') }}" class="site-footer__logo">
                     @if (theme_option('logo'))
-                        <img loading="lazy" decoding="async" src="{{ RvMedia::getImageUrl(theme_option('logo')) }}" alt="Greens Estate Marketing (Private) Limited">
+                        <img loading="lazy" decoding="async" src="{{ RvMedia::getImageUrl(theme_option('logo')) }}" alt="GREEN PROPERTIES">
                     @else
-                        Greens Estate Marketing (Private) Limited
+                        GREEN PROPERTIES
                     @endif
                 </a>
 
@@ -155,7 +155,7 @@
                     <p class="site-footer__newsletter-message">{{ session('success_msg') }}</p>
                 @endif
 
-                <p class="site-footer__copyright">&copy; {{ now()->year }} Greens Estate Marketing (Private) Limited. {{ __('All rights reserved.') }} &middot; v{{ config('app.version') }}</p>
+                <p class="site-footer__copyright">&copy; {{ now()->year }} GREEN PROPERTIES. {{ __('All rights reserved.') }} &middot; v{{ config('app.version') }}</p>
             </div>
         </div>
 

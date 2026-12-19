@@ -37,7 +37,7 @@
         __('Area') => $property->square ? $property->square_text : null,
         __('Title') => $detailItems['ownership_status']['value'] ?? null,
         __('Built In') => $property->built_in ?: null,
-        __('Time on GEMlisting') => $daysListed !== null
+        __('Time on GREEN PROPERTIES') => $daysListed !== null
             ? ($daysListed === 0 ? __('Listed today') : trans_choice(':count day|:count days', $daysListed, ['count' => $daysListed]))
             : null,
     ]);
@@ -295,7 +295,7 @@
             </div>
             <div class="head-meta">
                 @if ($property->gem_listing_number)
-                    <strong>{{ __('GEMlisting #') }}: {{ $property->gem_listing_number }}</strong>
+                    <strong>{{ __('GREEN PROPERTIES #') }}: {{ $property->gem_listing_number }}</strong>
                 @endif
                 {{ __('Printed on') }} {{ now()->format('d M Y') }}
             </div>

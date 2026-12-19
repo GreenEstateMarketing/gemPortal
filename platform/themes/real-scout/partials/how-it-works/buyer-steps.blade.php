@@ -54,7 +54,7 @@
                 <span class="how-works-steps__rule"></span>
             </div>
             <p class="how-works-steps__text">
-                {{ __('Follow these simple steps to find and purchase your ideal property on GEMlisting.') }}
+                {{ __('Follow these simple steps to find and purchase your ideal property on GREEN PROPERTIES.') }}
             </p>
         </div>
 

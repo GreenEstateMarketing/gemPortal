@@ -19,7 +19,7 @@
 
         <div class="how-works-cta__content">
             <h2 class="how-works-cta__heading">{{ __('Ready to find your dream property?') }}</h2>
-            <p class="how-works-cta__text">{{ __('Start your search on GEMlisting today!') }}</p>
+            <p class="how-works-cta__text">{{ __('Start your search on GREEN PROPERTIES today!') }}</p>
         </div>
 
         <a href="{{ route('public.properties') }}" class="how-works-cta__btn">
