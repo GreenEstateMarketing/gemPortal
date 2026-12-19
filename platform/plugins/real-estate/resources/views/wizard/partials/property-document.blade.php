@@ -4,7 +4,13 @@
     $priceLabel = $p->price ? number_format($p->price, 0) . ($currency && $currency->symbol ? ' ' . $currency->symbol : '') : '-';
     $imageItems = collect($p->images)->values()->all();
     $documentItems = json_decode($p->documents ?: '[]', true) ?: [];
-    $documentNameById = $categoryDocuments->pluck('document.name', 'document_id');
+    // SCRUM-119 - "Heading - Sub heading", as on the Documents & Media step.
+    $documentNameById = $categoryDocuments->mapWithKeys(function ($row) {
+        $label = trim((string) $row->sub_heading) ?: optional($row->document)->name;
+        $heading = trim((string) $row->heading);
+
+        return [$row->document_id => $heading && $heading !== $label ? $heading . ' - ' . $label : $label];
+    });
 @endphp
 
 <div class="wizard-document">
@@ -36,12 +42,11 @@
 
     <div class="wizard-review-section">
         <div class="wizard-review-section__head">
-            <h3>{{ __('Location & Details') }}</h3>
+            <h3>{{ __('Location') }}</h3>
         </div>
         <dl class="wizard-review-grid">
-            <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Address') }}</dt><dd>{{ $p->location }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('City') }}</dt><dd>{{ optional($p->city)->name ?: '-' }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('City Area') }}</dt><dd>{{ optional($p->cityArea)->city_area_name ?: '-' }}</dd></div>
+            {{-- SCRUM-119 - the typed-in location parts are listed under Property Details. --}}
+            <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Address') }}</dt><dd>{{ $p->location ?: '-' }}</dd></div>
         </dl>
     </div>
 

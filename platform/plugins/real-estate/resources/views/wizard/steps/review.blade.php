@@ -4,19 +4,26 @@
     $priceLabel = $p->price ? number_format($p->price, 0) . ($currency && $currency->symbol ? ' ' . $currency->symbol : '') : '-';
     $imageItems = collect($p->images)->values()->all();
     $documentItems = json_decode($p->documents ?: '[]', true) ?: [];
-    $documentNameById = $categoryDocuments->pluck('document.name', 'document_id');
+    // SCRUM-119 - documents are labelled "Heading - Sub heading" as on the Documents & Media step.
+    $documentNameById = $categoryDocuments->mapWithKeys(function ($row) {
+        $label = trim((string) $row->sub_heading) ?: optional($row->document)->name;
+        $heading = trim((string) $row->heading);
+
+        return [$row->document_id => $heading && $heading !== $label ? $heading . ' - ' . $label : $label];
+    });
     $facilitiesLabel = $p->facilities->map(function ($facility) {
         return $facility->pivot->distance ? "{$facility->name} ({$facility->pivot->distance})" : $facility->name;
     })->join(', ');
+    $isPlot = \Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::isPlot(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($p));
 @endphp
 
 <div class="wizard-panel" data-finalize-url="{{ $stepUrls['finalize'] }}">
-    <h2 class="wizard-panel__heading">{{ __('Review Your Ad') }}</h2>
-    <p class="wizard-panel__description">{{ __('Double check everything below before submitting.') }}</p>
+    <h2 class="wizard-panel__heading">{{ __('Review & Save') }}</h2>
+    <p class="wizard-panel__description">{{ __('Check your property record before submitting.') }}</p>
 
     <div class="wizard-review-section">
         <div class="wizard-review-section__head">
-            <h3>{{ __('Basics & Price') }}</h3>
+            <h3>{{ __('Property Information') }}</h3>
             <a href="{{ $showBaseUrl }}?step=1" class="wizard-btn wizard-btn--ghost">{{ __('Edit') }}</a>
         </div>
         <dl class="wizard-review-grid">
@@ -28,31 +35,22 @@
             @endif
             <div class="wizard-review-item"><dt>{{ __('Price') }}</dt><dd>{{ $priceLabel }} {{ $p->price_unit }}</dd></div>
             <div class="wizard-review-item"><dt>{{ __('Area') }}</dt><dd>{{ $p->square_text }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('Bed / Bath') }}</dt><dd>{{ $p->number_bedroom ?: 0 }} / {{ $p->number_bathroom ?: 0 }}</dd></div>
+            @unless ($isPlot)
+                <div class="wizard-review-item"><dt>{{ __('Bed / Bath') }}</dt><dd>{{ $p->number_bedroom ?: 0 }} / {{ $p->number_bathroom ?: 0 }}</dd></div>
+            @endunless
+            <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Address') }}</dt><dd>{{ $p->location ?: '-' }}</dd></div>
+            @unless ($isPlot)
+                <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Nearby Facilities') }}</dt><dd>{{ $facilitiesLabel ?: '-' }}</dd></div>
+            @endunless
         </dl>
     </div>
 
+    @include('plugins/real-estate::wizard.partials.details-review', ['property' => $p, 'editUrl' => $showBaseUrl . '?step=1'])
+
     <div class="wizard-review-section">
         <div class="wizard-review-section__head">
-            <h3>{{ __('Location & Details') }}</h3>
+            <h3>{{ __('Documents & Media') }}</h3>
             <a href="{{ $showBaseUrl }}?step=2" class="wizard-btn wizard-btn--ghost">{{ __('Edit') }}</a>
-        </div>
-        <dl class="wizard-review-grid">
-            <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Address') }}</dt><dd>{{ $p->location }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('Country') }}</dt><dd>{{ optional($p->country)->name ?: '-' }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('State') }}</dt><dd>{{ optional($p->state)->name ?: '-' }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('City') }}</dt><dd>{{ optional($p->city)->name ?: '-' }}</dd></div>
-            <div class="wizard-review-item"><dt>{{ __('City Area') }}</dt><dd>{{ optional($p->cityArea)->city_area_name ?: '-' }}</dd></div>
-            <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Nearby Facilities') }}</dt><dd>{{ $facilitiesLabel ?: '-' }}</dd></div>
-        </dl>
-    </div>
-
-    @include('plugins/real-estate::wizard.partials.details-review', ['property' => $p, 'editUrl' => $showBaseUrl . '?step=2'])
-
-    <div class="wizard-review-section">
-        <div class="wizard-review-section__head">
-            <h3>{{ __('Media & Documents') }}</h3>
-            <a href="{{ $showBaseUrl }}?step=3" class="wizard-btn wizard-btn--ghost">{{ __('Edit') }}</a>
         </div>
         <div class="wizard-thumbs">
             @forelse ($imageItems as $image)
@@ -198,7 +196,7 @@
     @endif
 
     <div class="wizard-panel__actions">
-        <a href="{{ $showBaseUrl }}?step=3" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
+        <a href="{{ $showBaseUrl }}?step=2" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Previous') }}</a>
         @if ($isLocked ?? false)
             <a href="{{ $adVerificationUrl ?? $chooseAgentUrl }}" class="wizard-btn wizard-btn--primary">
                 {{ __('Next') }} <i class="fas fa-arrow-right"></i>

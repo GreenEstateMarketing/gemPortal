@@ -19,14 +19,21 @@
         $documentItems = [];
     }
     $documentItemsByType = collect($documentItems)->groupBy('document_id');
+    // SCRUM-119 - detail fields collected on this step (plot approval status).
+    $documentStepSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::stepSections(
+        \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($p),
+        \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::STEP_DOCUMENTS
+    );
 @endphp
 
 <div class="wizard-panel">
-    <h2 class="wizard-panel__heading">{{ __('Media & Documents') }}</h2>
-    <p class="wizard-panel__description">{{ __('Add photos of the property and any supporting documents.') }}</p>
+    <h2 class="wizard-panel__heading">{{ __('Documents & Media') }}</h2>
+    <p class="wizard-panel__description">{{ __('Attach relevant property documents and visual media.') }}</p>
 
-    <form {{ ($isLocked ?? false) ? '' : 'data-step-form' }} action="{{ $stepUrls['media'] }}" method="post">
+    <form {{ ($isLocked ?? false) ? '' : 'data-step-form' }} data-printable action="{{ $stepUrls['media'] }}" method="post">
         <fieldset {{ ($isLocked ?? false) ? 'disabled' : '' }} style="border:0; padding:0; margin:0;{{ ($isLocked ?? false) ? ' pointer-events:none; opacity:0.7;' : '' }}">
+        <div class="wizard-media-box">
+            <h3 class="wizard-media-box__title"><i class="far fa-images"></i> {{ __('Property Images & Media') }}</h3>
         <div class="wizard-field wizard-field--span2">
             <label class="required">{{ __('Photos') }}</label>
             <p class="wizard-hint" style="margin-bottom:10px;">{{ __('Add between 1 and 20 photos of the property. Minimum resolution: :width × :height pixels.', ['width' => \Botble\RealEstate\Services\PropertyImageValidationService::MIN_WIDTH, 'height' => \Botble\RealEstate\Services\PropertyImageValidationService::MIN_HEIGHT]) }} <span data-uploader-count="images"></span></p>
@@ -43,39 +50,47 @@
             <div class="wizard-error" data-error-for="images"></div>
         </div>
 
+        </div>
+
+        <div class="wizard-media-box">
+            <h3 class="wizard-media-box__title"><i class="far fa-file-alt"></i> {{ __('Property Documents') }}</h3>
+            <p class="wizard-hint">{{ __('Upload documents in their relevant category.') }}</p>
+
         @if ($categoryDocuments->isNotEmpty())
-            <h3 style="margin-top:32px;margin-bottom:6px;font-size:16px;">{{ __('Documents') }}</h3>
-            <p class="wizard-hint" style="margin-bottom:14px;">{{ __('Documents required for this property type.') }}</p>
-            @foreach ($categoryDocuments as $categoryDocument)
-                @php
-                    $document = $categoryDocument->document;
-                    $accept = collect(explode(',', $document->type ?? ''))->filter()->implode(',');
-                    $slotItems = $documentItemsByType->get($document->id, collect())->values()->all();
-                @endphp
-                <div class="wizard-field wizard-field--span2" style="margin-top:20px;">
-                    <label class="{{ $categoryDocument->required ? 'required' : '' }}">
-                        {{ $document->name }}
-                        @unless ($categoryDocument->required)
-                            <span class="wizard-hint">({{ __('optional') }})</span>
-                        @endunless
-                    </label>
-                    <div data-uploader="documents_{{ $document->id }}">
-                        <div class="wizard-upload">
-                            <i class="fas fa-file-upload"></i>
-                            {{ __('Click or drag file here to upload') }}
-                            @if ($accept)
-                                <span class="wizard-hint">({{ $accept }})</span>
-                            @endif
-                            <input type="file" accept="{{ $accept }}">
-                        </div>
-                        <input type="hidden" data-uploader-value="documents_{{ $document->id }}" data-document-id="{{ $document->id }}" data-document-required="{{ $categoryDocument->required ? '1' : '0' }}" value="{{ json_encode($slotItems) }}">
-                        <div class="wizard-thumbs" data-uploader-thumbs></div>
-                    </div>
-                    <div class="wizard-error" data-error-for="document_{{ $document->id }}"></div>
+            @php
+                // SCRUM-119 - documents grouped by their heading (Admin >
+                // Category Documents), numbered in order. "Other..." groups go
+                // last, after this step's detail fields (plot approval status).
+                $documentGroups = $categoryDocuments->groupBy('group_key');
+                $isOtherGroup = fn ($rows) => \Illuminate\Support\Str::startsWith(mb_strtolower(trim((string) $rows->first()->heading)), 'other');
+                $leadingGroups = $documentGroups->reject($isOtherGroup);
+                $trailingGroups = $documentGroups->filter($isOtherGroup);
+                $groupNumber = 0;
+            @endphp
+
+            @foreach ($leadingGroups as $rows)
+                @include('plugins/real-estate::wizard.partials.document-group', ['rows' => $rows, 'number' => ++$groupNumber, 'documentItemsByType' => $documentItemsByType])
+            @endforeach
+
+            @foreach ($documentStepSections as $slug => $section)
+                <div class="wizard-doc-group" data-section="{{ $slug }}">
+                    <h4 class="wizard-doc-group__title">{{ ++$groupNumber }}. {{ __($section['label']) }}</h4>
+                    @include('plugins/real-estate::wizard.partials.details-fields', ['fields' => $section['fields'], 'details' => $p->details ?: [], 'areaUnit' => 'ft2', 'subheadings' => $section['subheadings']])
                 </div>
             @endforeach
+
+            @foreach ($trailingGroups as $rows)
+                @include('plugins/real-estate::wizard.partials.document-group', ['rows' => $rows, 'number' => ++$groupNumber, 'documentItemsByType' => $documentItemsByType])
+            @endforeach
         @else
-            <div class="wizard-field wizard-field--span2" style="margin-top:28px;">
+            @foreach ($documentStepSections as $slug => $section)
+                <div class="wizard-doc-group" data-section="{{ $slug }}">
+                    <h4 class="wizard-doc-group__title">{{ __($section['label']) }}</h4>
+                    @include('plugins/real-estate::wizard.partials.details-fields', ['fields' => $section['fields'], 'details' => $p->details ?: [], 'areaUnit' => 'ft2', 'subheadings' => $section['subheadings']])
+                </div>
+            @endforeach
+
+            <div class="wizard-field wizard-field--span2" style="margin-top:20px;">
                 <label>{{ __('Documents') }} <span class="wizard-hint">({{ __('optional') }})</span></label>
                 <div data-uploader="documents">
                     <div class="wizard-upload">
@@ -88,6 +103,7 @@
                 </div>
             </div>
         @endif
+        </div>
 
         <div class="wizard-field-grid" style="margin-top:28px;">
             <label class="wizard-checkbox">
@@ -123,17 +139,6 @@
         </div>
         </fieldset>
 
-        <div class="wizard-panel__actions">
-            <a href="{{ $showBaseUrl }}?step=2" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
-            @if ($isLocked ?? false)
-                <a href="{{ $showBaseUrl }}?step=4" class="wizard-btn wizard-btn--primary">
-                    {{ __('Next') }} <i class="fas fa-arrow-right"></i>
-                </a>
-            @else
-                <button type="submit" class="wizard-btn wizard-btn--primary" data-step-submit data-loading-text="{{ __('Saving...') }}">
-                    {{ __('Save & Continue') }} <i class="fas fa-arrow-right"></i>
-                </button>
-            @endif
-        </div>
+        @include('plugins/real-estate::wizard.partials.step-actions', ['previousUrl' => $showBaseUrl . '?step=1', 'nextUrl' => $showBaseUrl . '?step=3'])
     </form>
 </div>

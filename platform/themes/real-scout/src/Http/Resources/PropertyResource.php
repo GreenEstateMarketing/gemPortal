@@ -46,9 +46,10 @@ class PropertyResource extends JsonResource
             // Same price in the admin's tooltip currencies (minus the
             // visitor's own) - drives the hover tooltip, see price-tooltip.js.
             'price_alternatives' => price_alternatives($this->price, $this->currency, $priceSuffix),
+            // SCRUM-119 - a typed-in city that matched no known city still shows.
             'location'        => $this->city
                 ? $this->city->name . ($this->city->state ? ', ' . $this->city->state->name : '')
-                : null,
+                : (collect([($this->details ?: [])['loc_city'] ?? null, ($this->details ?: [])['loc_province'] ?? null])->filter()->implode(', ') ?: null),
             // Street address as entered on the listing (the "location" key
             // above is the city/state line).
             'address'         => $this->location,

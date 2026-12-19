@@ -62,17 +62,19 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                     ->name('upload');
                 Route::get('{property?}', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'show'])
                     ->name('show');
-                Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                    ->name('basics');
+                Route::post('{property}/information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                    ->name('information');
                 // First "Save & Continue" of a new listing - creates the record.
-                Route::post('basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                    ->name('basics.create');
+                Route::post('information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                    ->name('information.create');
                 Route::post('description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                     ->name('description-preview.create');
                 Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                     ->name('description-preview');
-                Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
-                    ->name('location');
+                Route::post('details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                    ->name('details-form.create');
+                Route::post('{property}/details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                    ->name('details-form');
                 Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])
                     ->name('media');
                 Route::post('{property}/finalize', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'finalize'])
@@ -590,17 +592,19 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 Route::group(['prefix' => 'wizard', 'as' => 'wizard.'], function () {
                     Route::get('{property?}', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'show'])
                         ->name('show');
-                    Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                        ->name('basics');
+                    Route::post('{property}/information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                        ->name('information');
                     // First "Save & Continue" of a new listing - creates the record.
-                    Route::post('basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                        ->name('basics.create');
+                    Route::post('information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                        ->name('information.create');
                     Route::post('description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                         ->name('description-preview.create');
                     Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                         ->name('description-preview');
-                    Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
-                        ->name('location');
+                    Route::post('details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                        ->name('details-form.create');
+                    Route::post('{property}/details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                        ->name('details-form');
                     Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])
                         ->name('media');
                     Route::post('{property}/finalize', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'finalize'])
@@ -693,17 +697,19 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
         Route::group(['prefix' => 'wizard/add-property', 'as' => 'general-property-wizard.'], function () {
             Route::get('{property?}', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'show'])
                 ->name('show');
-            Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                ->name('basics');
+            Route::post('{property}/information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                ->name('information');
             // First "Save & Continue" of a new listing - creates the record.
-            Route::post('basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                ->name('basics.create');
+            Route::post('information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                ->name('information.create');
             Route::post('description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                 ->name('description-preview.create');
             Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                 ->name('description-preview');
-            Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
-                ->name('location');
+            Route::post('details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                ->name('details-form.create');
+            Route::post('{property}/details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                ->name('details-form');
             Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])
                 ->name('media');
             Route::post('{property}/finalize', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'finalize'])
@@ -776,17 +782,19 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
             Route::group(['prefix' => 'member/properties/wizard', 'as' => 'public.member.properties.wizard.'], function () {
                 Route::get('{property?}', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'show'])
                     ->name('show');
-                Route::post('{property}/basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                    ->name('basics');
+                Route::post('{property}/information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                    ->name('information');
                 // First "Save & Continue" of a new listing - creates the record.
-                Route::post('basics', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveBasics'])
-                    ->name('basics.create');
+                Route::post('information', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveInformation'])
+                    ->name('information.create');
                 Route::post('description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                     ->name('description-preview.create');
                 Route::post('{property}/description-preview', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'previewDescription'])
                     ->name('description-preview');
-                Route::post('{property}/location', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveLocation'])
-                    ->name('location');
+                Route::post('details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                    ->name('details-form.create');
+                Route::post('{property}/details-form', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'detailsForm'])
+                    ->name('details-form');
                 Route::post('{property}/media', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'saveMedia'])
                     ->name('media');
                 Route::post('{property}/finalize', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'finalize'])

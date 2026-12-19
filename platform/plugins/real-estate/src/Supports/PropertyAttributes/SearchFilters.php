@@ -84,7 +84,18 @@ class SearchFilters
 
     public static function byCode(): array
     {
-        return [
+        // SCRUM-119 - every Plot type shares one form, so one filter set.
+        $plot = [
+            'square' => ['range', 'Plot Area'],
+            'loc_project' => ['text', 'Project Name / Location'],
+            'loc_sector' => ['text', 'Sector / Block / Phase'],
+            'street_width' => ['min'],
+            'plot_direction' => ['select'],
+            'development_status' => ['select'],
+            'possession_status' => ['select'],
+        ];
+
+        return array_fill_keys(TypeSchemas::GROUPS['PLOTS'], $plot) + [
             'COMMERCIAL_BUILDING' => [
                 'building_type' => ['select'],
                 'square' => ['range', 'Total Building Area'],
@@ -165,56 +176,6 @@ class SearchFilters
                 'furnishing' => ['select', 'Furnishing Status'],
                 'built_in' => ['range'],
                 'condition' => ['select', 'House Condition'],
-            ],
-            'COMMERCIAL_PLOT' => [
-                'square' => ['range', 'Plot Area'],
-                'plot_type' => ['select'],
-                'plot_width' => ['min', 'Plot Width'],
-                'plot_length' => ['min', 'Plot Length'],
-                'road_width' => ['min'],
-                'corner_plot' => ['bool'],
-                'main_road_facing' => ['bool'],
-                'development_status' => ['select'],
-                'possession_status' => ['select'],
-                'commercial_zoning' => ['text'],
-                'noc_status' => ['select', 'NOC Status'],
-            ],
-            'INDUSTRIAL_PLOT' => [
-                'square' => ['range', 'Plot Area'],
-                'industrial_zone|industrial_estate' => ['text', 'Industrial Zone / Estate'],
-                'plot_width' => ['min', 'Plot Width'],
-                'plot_length' => ['min', 'Plot Length'],
-                'road_width' => ['min'],
-                'corner_plot' => ['bool'],
-                'truck_access|heavy_vehicle_access' => ['bool', 'Truck / Heavy Vehicle Access'],
-                'development_status' => ['select'],
-                'possession_status' => ['select'],
-                'power_load' => ['range', 'Power Load Availability'],
-                'industrial_approval' => ['select', 'Industrial Approval / NOC'],
-            ],
-            'AGRICULTURAL_PLOT' => [
-                'total_acres' => ['range', 'Land Area (Acres)'],
-                'agri_land_type' => ['select', 'Land Type'],
-                'soil_type' => ['select'],
-                'irrigation_system' => ['select'],
-                'canal_water|tube_well' => ['bool', 'Canal / Tube Well Water'],
-                'electricity' => ['bool', 'Electricity Availability'],
-                'access_road' => ['bool'],
-                'orchard' => ['bool', 'Orchard Availability'],
-                'land_record' => ['select', 'Land Record / Ownership Status'],
-            ],
-            'RESIDENTIAL_PLOT' => [
-                'square' => ['range', 'Plot Area'],
-                'society_name' => ['text'],
-                'block_number' => ['text'],
-                'plot_width' => ['min', 'Plot Width'],
-                'plot_length' => ['min', 'Plot Length'],
-                'road_width' => ['min'],
-                'corner_plot' => ['bool'],
-                'park_facing' => ['bool'],
-                'development_status' => ['select'],
-                'possession_status' => ['select'],
-                'society_approval' => ['select', 'Society Approval / NOC'],
             ],
         ];
     }

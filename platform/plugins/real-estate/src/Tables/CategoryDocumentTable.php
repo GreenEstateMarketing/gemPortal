@@ -65,6 +65,8 @@ class CategoryDocumentTable extends TableAbstract
             'category_documents.id',
             'category_documents.category_id',
             'category_documents.document_id',
+            'category_documents.heading',
+            'category_documents.sub_heading',
             'category_documents.required',
             'category_documents.created_at'
         ];
@@ -91,6 +93,16 @@ class CategoryDocumentTable extends TableAbstract
                 'name' => 'category_documents.document_id',
                 'title' => 'Document',
                 'width' => '100px',
+            ],
+            'heading' => [
+                'name' => 'category_documents.heading',
+                'title' => 'Heading',
+                'class' => 'text-left',
+            ],
+            'sub_heading' => [
+                'name' => 'category_documents.sub_heading',
+                'title' => 'Sub heading',
+                'class' => 'text-left',
             ],
             'required' => [
                 'name' => 'category_documents.required',

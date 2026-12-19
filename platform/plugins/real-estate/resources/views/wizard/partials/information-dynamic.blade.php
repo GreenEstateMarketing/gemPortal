@@ -1,0 +1,114 @@
+{{--
+    SCRUM-119 - the parts of Step 1 (Property Information) that depend on the
+    chosen sub-category. Rendered on page load and again by the details-form
+    endpoint when the sub-category changes (property-wizard.js swaps them in
+    place, keeping values for fields both forms share).
+
+    Expects: $part ('specs' | 'sections'), $code (category code or null),
+             $p (property), $details (stored details), $detailsAreaUnit.
+--}}
+@php
+    $stepSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::stepSections($code);
+    $specsSection = collect($stepSections)->first(fn ($section) => $section['slot'] === 'specs');
+    $otherSections = array_filter($stepSections, fn ($section) => ! in_array($section['slot'], ['location', 'specs'], true));
+@endphp
+
+@if ($part === 'specs')
+    @if ($specsSection)
+        @include('plugins/real-estate::wizard.partials.details-fields', [
+            'fields' => $specsSection['fields'],
+            'details' => $details,
+            'areaUnit' => $detailsAreaUnit,
+            'subheadings' => $specsSection['subheadings'],
+            'property' => $p,
+        ])
+    @else
+        @php
+            // Non-plot types keep the Step 1 measurement columns they had before SCRUM-119.
+            $isIndustrialCategory = $code === 'INDUSTRIAL';
+            $industryTypeOptions = [
+                'Agriculture & Farming', 'Automotive & Transportation', 'Banking & Finance',
+                'Construction & Engineering', 'Education & Training', 'Energy & Power',
+                'Entertainment & Media', 'Fashion & Apparel', 'Food & Beverage',
+                'Healthcare & Medical', 'Hospitality & Tourism', 'Information Technology (IT)',
+                'Manufacturing & Production', 'Real Estate & Property', 'Retail & Wholesale',
+                'Telecommunications', 'Logistics & Supply Chain', 'Legal Services',
+                'Marketing & Advertising', 'E-commerce', 'Beauty & Personal Care',
+                'Sports & Fitness', 'Chemicals & Pharmaceuticals', 'Mining & Minerals',
+                'Oil & Gas', 'Environmental Services', 'Government & Public Administration',
+                'Security & Defense', 'Architecture & Interior Design', 'Consulting & Professional Services',
+                'Human Resources & Recruitment', 'Insurance', 'Textile & Garments',
+                'Printing & Publishing', 'Electronics & Electrical', 'Furniture & Home Decor',
+                'Travel & Transportation', 'Non-Profit & NGO', 'Research & Development',
+                'Marine & Shipping', 'Aviation & Aerospace', 'Event Management',
+                'Digital Services', 'Renewable Energy', 'Waste Management & Recycling',
+                'Water Supply & Sanitation', 'Beauty Salon & Spa', 'Photography & Videography',
+                'Home Improvement & Maintenance',
+            ];
+            $selectedIndustryType = old('industry_type', $p->industry_type);
+        @endphp
+        <div class="wizard-field-grid">
+            @include('plugins/real-estate::wizard.partials.square-input', ['p' => $p, 'label' => 'Area'])
+
+            <div class="wizard-field">
+                <label>{{ __('Built In') }} <span class="wizard-hint">({{ __('optional') }})</span></label>
+                <input type="text" class="wizard-input" data-field="built_in" value="{{ $p->built_in }}" placeholder="{{ __('e.g. 2019') }}">
+            </div>
+
+            <div class="wizard-field">
+                <label>{{ __('Bedrooms') }}</label>
+                <input type="number" min="0" class="wizard-input" data-field="number_bedroom" id="wizard-number-bedroom" value="{{ $p->number_bedroom }}" placeholder="{{ __('e.g. 3') }}">
+            </div>
+
+            <div class="wizard-field">
+                <label>{{ __('Bathrooms') }}</label>
+                <input type="number" min="0" class="wizard-input" data-field="number_bathroom" id="wizard-number-bathroom" value="{{ $p->number_bathroom }}" placeholder="{{ __('e.g. 2') }}">
+            </div>
+
+            <div class="wizard-field">
+                <label>{{ __('Floors') }}</label>
+                <input type="number" min="0" class="wizard-input" data-field="number_floor" id="wizard-number-floor" value="{{ $p->number_floor }}" placeholder="{{ __('e.g. 1') }}">
+            </div>
+
+            @if ($isIndustrialCategory)
+                <div class="wizard-field" data-industry-type-field>
+                    <label class="required">{{ __('Industry Type') }}</label>
+                    <select class="wizard-select" data-field="industry_type">
+                        <option value="">{{ __('Select an industry') }}</option>
+                        @foreach ($industryTypeOptions as $industryTypeOption)
+                            <option value="{{ $industryTypeOption }}" {{ $selectedIndustryType == $industryTypeOption ? 'selected' : '' }}>{{ $industryTypeOption }}</option>
+                        @endforeach
+                    </select>
+                    <div class="wizard-error" data-error-for="industry_type"></div>
+                </div>
+            @endif
+        </div>
+    @endif
+@else
+    @php
+        $hasAreaFields = collect($otherSections)->contains(fn ($section) => collect($section['fields'])->contains('type', 'area'));
+    @endphp
+
+    @if ($hasAreaFields)
+        <div class="wizard-details-unit">
+            <label for="wizard-details-area-unit">{{ __('Enter areas below in') }}</label>
+            <select class="wizard-select" id="wizard-details-area-unit" data-field="details_area_unit" data-previous-unit="{{ $detailsAreaUnit }}" data-area-factors="{{ json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]) }}" data-unit-labels="{{ json_encode(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS) }}">
+                @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS as $unitCode => $unitLabel)
+                    <option value="{{ $unitCode }}" {{ $detailsAreaUnit === $unitCode ? 'selected' : '' }}>{{ __($unitLabel) }}</option>
+                @endforeach
+            </select>
+        </div>
+    @endif
+
+    @foreach ($otherSections as $slug => $section)
+        <div class="wizard-block" data-section="{{ $slug }}">
+            <h3 class="wizard-block__title">{{ __($section['label']) }}</h3>
+            @include('plugins/real-estate::wizard.partials.details-fields', [
+                'fields' => $section['fields'],
+                'details' => $details,
+                'areaUnit' => $detailsAreaUnit,
+                'subheadings' => $section['subheadings'],
+            ])
+        </div>
+    @endforeach
+@endif

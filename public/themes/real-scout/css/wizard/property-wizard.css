@@ -2369,3 +2369,291 @@ html {
         font-size: 14px;
     }
 }
+
+/* =========================================================
+   SCRUM-119 - PROPERTY INFORMATION / DOCUMENTS & MEDIA
+   (3 sub-steps, plot forms, grouped documents, step tools)
+   ========================================================= */
+.wizard-sub-step__text {
+    display: inline-flex;
+    flex-direction: column;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.wizard-sub-step__sub {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+@media (max-width: 860px) {
+    .wizard-sub-step .wizard-sub-step__sub {
+        display: none !important;
+    }
+}
+
+/* Titled block inside a step ("Location", "Additional Details"...). */
+.wizard-block {
+    margin-top: 28px;
+}
+
+.wizard-block__title,
+.wizard-doc-group__title {
+    margin: 0 0 16px;
+    padding-left: 10px;
+    border-left: 4px solid var(--pw-green);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--pw-green-dark);
+}
+
+/* "Set-backs" style sub-header inside a field grid. */
+.wizard-subheading {
+    padding: 10px 14px;
+    border-left: 3px solid var(--pw-green-dark);
+    border-radius: 6px;
+    background: var(--pw-green-soft);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--pw-green-dark);
+}
+
+.wizard-field__label-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Unit button after an input ("Feet", "%") and the Plot Area unit select. */
+.wizard-input-group .wizard-input {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.wizard-input-addon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 72px;
+    padding: 0 14px;
+    border: 1px solid var(--pw-border);
+    border-radius: 10px;
+    background: var(--pw-green-soft);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pw-green-dark);
+}
+
+.wizard-select--unit {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 130px;
+}
+
+/* Option pills: multi-choice checkboxes, single-choice radios. */
+.wizard-pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wizard-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--pw-border);
+    border-radius: 10px;
+    background: var(--pw-white);
+    font-size: 13.5px;
+    font-weight: 500 !important;
+    color: var(--pw-navy);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.wizard-pill input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--pw-green);
+}
+
+/* Single-choice pills still look like the mockup's square checkboxes. */
+.wizard-pill input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 0 0 auto;
+    border: 1.5px solid #9aa3ab;
+    border-radius: 3px;
+    background: var(--pw-white);
+    display: inline-grid;
+    place-content: center;
+}
+
+.wizard-pill input[type="radio"]:checked {
+    border-color: var(--pw-green);
+    background: var(--pw-green);
+}
+
+.wizard-pill input[type="radio"]:checked::after {
+    content: "";
+    width: 9px;
+    height: 5px;
+    margin-top: -2px;
+    border-left: 2px solid var(--pw-white);
+    border-bottom: 2px solid var(--pw-white);
+    transform: rotate(-45deg);
+}
+
+.wizard-pill:has(input:checked) {
+    border-color: var(--pw-green);
+    background: var(--pw-green-soft);
+}
+
+.wizard-pill--inline {
+    padding: 4px 10px;
+    font-size: 12.5px;
+}
+
+.wizard-pill-group--plain .wizard-pill {
+    border-color: transparent;
+    background: transparent;
+    padding-left: 0;
+    font-weight: 600 !important;
+}
+
+.wizard-map {
+    width: 100%;
+    height: 320px;
+    border: 1px solid var(--pw-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.wizard-form--loading [data-info-specs],
+.wizard-form--loading [data-info-sections] {
+    opacity: 0.5;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+/* Documents & Media */
+.wizard-media-box {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px dashed #b9d8bb;
+    border-radius: 14px;
+    background: #fbfdfb;
+}
+
+.wizard-media-box:first-of-type {
+    margin-top: 0;
+}
+
+.wizard-media-box__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--pw-navy);
+}
+
+.wizard-media-box__title i {
+    color: var(--pw-green);
+}
+
+.wizard-media-box > .wizard-hint {
+    display: block;
+    margin-bottom: 18px;
+}
+
+.wizard-doc-group {
+    margin-top: 22px;
+}
+
+.wizard-doc-group__title {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.wizard-upload--compact {
+    padding: 14px 16px;
+    font-size: 13px;
+}
+
+.wizard-upload--compact i {
+    font-size: 18px;
+}
+
+/* Footer: Previous · Reset | Copy · Print · Continue */
+.wizard-panel__actions--split {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.wizard-panel__actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.wizard-btn--soft {
+    background: var(--pw-green-soft);
+    color: var(--pw-green-dark) !important;
+    border: 1px solid transparent;
+}
+
+.wizard-btn--soft:hover:not([disabled]) {
+    border-color: var(--pw-green);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 600px) {
+    .wizard-media-box {
+        padding: 16px;
+    }
+
+    .wizard-panel__actions--split,
+    .wizard-panel__actions-group {
+        width: 100%;
+    }
+
+    .wizard-panel__actions-group .wizard-btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* Print (the step's Print button): only the step's form. */
+@media print {
+    body.wizard-printing * {
+        visibility: hidden !important;
+    }
+
+    body.wizard-printing [data-printable],
+    body.wizard-printing [data-printable] * {
+        visibility: visible !important;
+    }
+
+    body.wizard-printing [data-printable] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+
+    body.wizard-printing [data-printable] .wizard-panel__actions,
+    body.wizard-printing [data-printable] .wizard-map,
+    body.wizard-printing [data-printable] .wizard-upload,
+    body.wizard-printing [data-printable] [data-facilities-block] button {
+        display: none !important;
+    }
+}

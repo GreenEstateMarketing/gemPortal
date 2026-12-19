@@ -10,8 +10,7 @@ use Botble\Location\Models\Country;
 use Botble\RealEstate\Enums\ModerationStatusEnum;
 use Botble\RealEstate\Enums\PropertyStatusEnum;
 use Botble\RealEstate\Http\Requests\PropertyWizardAgentStepRequest;
-use Botble\RealEstate\Http\Requests\PropertyWizardBasicsStepRequest;
-use Botble\RealEstate\Http\Requests\PropertyWizardLocationStepRequest;
+use Botble\RealEstate\Http\Requests\PropertyWizardInformationStepRequest;
 use Botble\RealEstate\Http\Requests\PropertyWizardMediaStepRequest;
 use Botble\RealEstate\Models\Account;
 use Botble\RealEstate\Models\Buyer;
@@ -110,12 +109,13 @@ class PropertyWizardController extends Controller
         // (see resolveForShow()), so until then only Step 1 exists.
         $isNew = ! $property->exists;
 
-        $furthestReachable = $property->isSubmitted() ? 4 : min(4, ((int) $property->wizard_step) + 1);
+        // SCRUM-119 - 3 sub-steps: Property Information, Documents & Media, Review & Save.
+        $furthestReachable = $property->isSubmitted() ? 3 : min(3, ((int) $property->wizard_step) + 1);
 
         $activeStep = (int) $request->query('step', $this->defaultStepFor($property));
         $activeStep = max(1, min($furthestReachable, $activeStep));
 
-        if ($activeStep === 4) {
+        if ($activeStep === 3) {
             $property = $this->service->markReviewReached($property);
         }
 
@@ -135,17 +135,17 @@ class PropertyWizardController extends Controller
             'showBaseUrl' => $showBaseUrl,
             'stepUrls' => $isNew ? [
                 // Posting Step 1 here is what creates the record.
-                'basics' => route($this->routeName($role, 'basics.create')),
-                'location' => null,
+                'information' => route($this->routeName($role, 'information.create')),
                 'media' => null,
                 'finalize' => null,
                 'description_preview' => route($this->routeName($role, 'description-preview.create')),
+                'details_form' => route($this->routeName($role, 'details-form.create')),
             ] : [
-                'basics' => route($this->routeName($role, 'basics'), ['property' => $property->id]),
-                'location' => route($this->routeName($role, 'location'), ['property' => $property->id]),
+                'information' => route($this->routeName($role, 'information'), ['property' => $property->id]),
                 'media' => route($this->routeName($role, 'media'), ['property' => $property->id]),
                 'finalize' => route($this->routeName($role, 'finalize'), ['property' => $property->id]),
                 'description_preview' => route($this->routeName($role, 'description-preview'), ['property' => $property->id]),
+                'details_form' => route($this->routeName($role, 'details-form'), ['property' => $property->id]),
             ],
             'chooseAgentUrl' => ! $isNew && $property->isSubmitted()
                 ? route($this->routeName($role, 'choose-agent'), ['property' => $property->id])
@@ -199,9 +199,7 @@ class PropertyWizardController extends Controller
             // Which document types the property's chosen category requires
             // (set up by admins in Real Estate > Category Documents) - the
             // media step turns each of these into its own upload slot.
-            'categoryDocuments' => $property->category_id
-                ? CategoryDocument::with('document')->where('category_id', $property->category_id)->orderBy('id')->get()
-                : collect(),
+            'categoryDocuments' => $this->categoryDocumentsFor($property),
         ];
 
         if ($role === 'guest') {
@@ -306,7 +304,67 @@ class PropertyWizardController extends Controller
         }
     }
 
-    public function saveBasics(PropertyWizardBasicsStepRequest $request, ?Property $property = null)
+    /**
+     * SCRUM-119 - documents a category asks for, in heading groups: rows
+     * sharing a heading stay together, groups in the order their first row
+     * was added. Rows without a heading are each their own group.
+     */
+    protected function categoryDocumentsFor(Property $property)
+    {
+        if (! $property->category_id) {
+            return collect();
+        }
+
+        $rows = CategoryDocument::with('document')
+            ->where('category_id', $property->category_id)
+            ->orderBy('id')
+            ->get()
+            ->filter(fn ($row) => $row->document);
+
+        $groupOrder = [];
+        foreach ($rows as $row) {
+            $groupKey = trim((string) $row->heading) !== '' ? mb_strtolower(trim($row->heading)) : 'doc-' . $row->id;
+            $groupOrder[$groupKey] = $groupOrder[$groupKey] ?? count($groupOrder);
+            $row->setAttribute('group_key', $groupKey);
+        }
+
+        return $rows->sortBy(fn ($row) => [$groupOrder[$row->group_key], $row->id])->values();
+    }
+
+    /**
+     * SCRUM-119 - re-render the sub-category dependent parts of Step 1
+     * (specifications + details sections) when the user switches
+     * sub-category, with this property's current values filled in.
+     */
+    public function detailsForm(Request $request, ?Property $property = null)
+    {
+        $role = $this->currentRole($request);
+
+        if ($property) {
+            $this->authorizeAccess($role, $property);
+        } else {
+            $property = $this->service->newDraft($this->contextFor($role));
+        }
+
+        $code = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeFor(Category::find($request->input('category_id')));
+        $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'][area_unit()] ?? 'ft2';
+
+        $render = fn (string $part) => view('plugins/real-estate::wizard.partials.information-dynamic', [
+            'part' => $part,
+            'code' => $code,
+            'p' => $property,
+            'details' => $property->details ?: [],
+            'detailsAreaUnit' => $detailsAreaUnit,
+        ])->render();
+
+        return response()->json([
+            'specs' => $render('specs'),
+            'sections' => $render('sections'),
+            'facilities' => ! $code || \Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::usesFacilities($code),
+        ]);
+    }
+
+    public function saveInformation(PropertyWizardInformationStepRequest $request, ?Property $property = null)
     {
         $role = $this->currentRole($request);
 
@@ -329,7 +387,11 @@ class PropertyWizardController extends Controller
         $property = DB::transaction(function () use ($property, $role, $request) {
             $property = $property ?: $this->service->startDraft($this->contextFor($role));
 
-            return $this->service->saveBasics($property, $request->validated());
+            return $this->service->saveInformation(
+                $property,
+                $request->validated(),
+                app(\Botble\RealEstate\Services\SaveFacilitiesService::class)
+            );
         });
 
         if ($role === 'guest') {
@@ -340,7 +402,7 @@ class PropertyWizardController extends Controller
         // is what used to fire these - without it, a property never gets a
         // row in the polymorphic slugs table, so $property->url silently
         // falls back to the bare site root everywhere it's linked from.
-        // Basics is the first (and only) step that sets a real name.
+        // Property Information is the first (and only) step that sets a real name.
         // Deliberately NOT always using UpdatedContentEvent: its "no
         // existing row" fallback stores the raw name unslugified (a quirk
         // in Botble\Slug\Listeners\UpdatedContentListener - only the
@@ -382,25 +444,22 @@ class PropertyWizardController extends Controller
             'price_unit', 'square', 'area_units', 'number_bedroom', 'number_bathroom', 'number_floor', 'built_in',
         ]));
 
+        // SCRUM-119 - details and location are on the same step now, so the
+        // preview can use them too ({city}, {development_status}...).
+        if (is_array($request->input('details'))) {
+            $draft->details = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::mergeStep(
+                \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($draft),
+                $draft->details ?: [],
+                $request->input('details'),
+                (string) ($request->input('details_area_unit') ?: 'ft2'),
+                \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::STEP_INFORMATION
+            ) ?: null;
+            $this->service->applyTypedLocation($draft, $draft->details ?: []);
+        }
+
         return response()->json([
             'description' => \Botble\RealEstate\Supports\PropertyAttributes\DescriptionTemplate::generate($draft),
         ]);
-    }
-
-    public function saveLocation(PropertyWizardLocationStepRequest $request, Property $property)
-    {
-        $role = $this->currentRole($request);
-        $this->authorizeAccess($role, $property);
-
-        abort_if($this->isEditingLocked($property, $role), 403);
-
-        $property = $this->service->saveLocation(
-            $property,
-            $request->validated(),
-            app(\Botble\RealEstate\Services\SaveFacilitiesService::class)
-        );
-
-        return $this->stepSavedResponse($role, $property, 3);
     }
 
     public function saveMedia(PropertyWizardMediaStepRequest $request, Property $property)
@@ -424,7 +483,7 @@ class PropertyWizardController extends Controller
 
         $property = $this->service->saveMedia($property, $data);
 
-        return $this->stepSavedResponse($role, $property, 4);
+        return $this->stepSavedResponse($role, $property, 3);
     }
 
     public function finalize(Request $request, Property $property)
@@ -696,9 +755,7 @@ class PropertyWizardController extends Controller
             'verified' => (bool) $property->verified,
             'verifiedByAdmin' => (bool) $property->verified_by_admin,
             'comments' => $property->comments()->orderBy('created_at')->get(),
-            'categoryDocuments' => $property->category_id
-                ? CategoryDocument::with('document')->where('category_id', $property->category_id)->orderBy('id')->get()
-                : collect(),
+            'categoryDocuments' => $this->categoryDocumentsFor($property),
             'chooseAgentUrl' => route($this->routeName($role, 'choose-agent'), ['property' => $property->id]),
             'showBaseUrl' => route($this->routeName($role, 'show'), ['property' => $property->id]),
             'verifyAgentUrl' => $role === 'agent'
@@ -1687,6 +1744,6 @@ class PropertyWizardController extends Controller
             return 1;
         }
 
-        return min(4, ((int) $property->wizard_step) + 1) ?: 1;
+        return min(3, ((int) $property->wizard_step) + 1) ?: 1;
     }
 }

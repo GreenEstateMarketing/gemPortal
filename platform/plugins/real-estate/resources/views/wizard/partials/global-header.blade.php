@@ -79,12 +79,12 @@
     $completedCount = collect($stepStates)->where('state', 'completed')->count();
 
     // Step 1 (Submit Ad) is the one exception: it has real sub-steps of its
-    // own (Basics/Location/Media/Review), each incrementing wizard_step on
+    // own (Property Information/Documents & Media/Review), each incrementing wizard_step on
     // its own Save & Continue, so it can get genuine partial credit for
     // those rather than an all-or-nothing jump.
     $step1PartialCredit = 0;
     if (($stepStates[1]['state'] ?? null) === 'current') {
-        $step1PartialCredit = min(4, max(0, (int) $property->wizard_step)) / 4;
+        $step1PartialCredit = min(3, max(0, (int) $property->wizard_step)) / 3;
     }
 
     // Step 6 has no further step after it to ever flip it to "completed" -

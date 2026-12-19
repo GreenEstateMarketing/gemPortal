@@ -4,6 +4,8 @@ namespace Botble\RealEstate\Http\Requests;
 
 use Botble\RealEstate\Http\Requests\Rules\ValidImageCount;
 use Botble\RealEstate\Models\CategoryDocument;
+use Botble\RealEstate\Models\Property;
+use Botble\RealEstate\Supports\PropertyAttributes\PropertySchema;
 use Botble\Support\Http\Requests\Request;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +25,24 @@ class PropertyWizardMediaStepRequest extends Request
             // automatically at a later stage of the listing journey.
             'moderation_status' => ['nullable', 'string', Rule::in(['pending', 'rejected', 'closed'])],
             'reject_reason' => 'nullable|string|required_if:moderation_status,rejected',
-        ];
+        ] + PropertySchema::rules($this->detailsCode(), PropertySchema::STEP_DOCUMENTS);
+    }
+
+    public function attributes(): array
+    {
+        return PropertySchema::validationAttributes($this->detailsCode(), PropertySchema::STEP_DOCUMENTS);
+    }
+
+    /** SCRUM-119 - detail fields on this step (plot approval) follow the saved category. */
+    protected function detailsCode(): ?string
+    {
+        $property = $this->route('property');
+
+        if (! $property instanceof Property) {
+            $property = $property ? Property::find($property) : null;
+        }
+
+        return $property ? PropertySchema::codeForProperty($property) : null;
     }
 
     /**

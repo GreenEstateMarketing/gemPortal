@@ -63,6 +63,32 @@ class CategoryDocumentForm extends FormAbstract
                     'class' => 'form-control select-full',
                 ],
                 'choices' => $categories,
+            ])->add('heading', 'text', [
+                'label' => 'Heading',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper' => [
+                    'class' => 'form-group col-md-6',
+                ],
+                'attr' => [
+                    'placeholder' => 'e.g. Ownership',
+                    'data-counter' => 120,
+                ],
+                'help_block' => [
+                    'text' => 'Documents with the same heading are grouped together in the wizard.',
+                ],
+            ])->add('sub_heading', 'text', [
+                'label' => 'Sub heading',
+                'label_attr' => ['class' => 'control-label'],
+                'wrapper' => [
+                    'class' => 'form-group col-md-6',
+                ],
+                'attr' => [
+                    'placeholder' => 'e.g. Allotment / Transfer Letter / Registry',
+                    'data-counter' => 120,
+                ],
+                'help_block' => [
+                    'text' => 'Shown above the upload field. Leave empty to use the document name.',
+                ],
             ])->add('required', 'onOff', [
                 'label' => 'Required?',
                 'label_attr' => ['class' => 'control-label'],

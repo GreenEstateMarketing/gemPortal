@@ -19,6 +19,12 @@ namespace Botble\RealEstate\Supports\PropertyAttributes;
  *  - column   (type=column) an existing re_properties column, collected by an
  *             earlier wizard step. Display-only here - never written to `details`.
  *  - format   (type=column) how to format the column value: int | area | text.
+ *  - display  (select / multiselect) 'pills' renders the options as bordered
+ *             checkbox pills (SCRUM-119); a select stays single-choice.
+ *  - addon    unit button shown after the input ("Feet", "%") - visual only.
+ *  - placeholder  input placeholder text (English; rendered through __()).
+ *  - inline   (bool) render next to the previous field's label (CAA next to
+ *             Height of the Building).
  *
  * Storage conventions (values live in re_properties.details JSON):
  *  - area     sq ft (same as re_properties.square), shown in the visitor's unit.
@@ -160,11 +166,33 @@ class AttributeRegistry
         'development_status' => [
             'developed' => 'Developed',
             'under_development' => 'Under Development',
-            'undeveloped' => 'Undeveloped',
+            'undeveloped' => 'Non-Developed',
         ],
         'possession_status' => [
-            'available' => 'Possession Available',
-            'awaited' => 'Possession Awaited',
+            'possessed' => 'Possessed',
+            'ready' => 'Ready for Possession',
+            'none' => 'No Possession',
+        ],
+        'plot_position' => [
+            'corner' => 'Corner',
+            'main_road' => 'Main Road',
+            'main_road_corner' => 'Main Road Corner',
+            'park_front' => 'Park Front',
+            'front_back_road' => 'Front and Back Road',
+            'regular' => 'Regular',
+        ],
+        'plot_utilities' => [
+            'road' => 'Road',
+            'electricity' => 'Electricity',
+            'water_supply' => 'Water Supply',
+            'sewerage' => 'Sewerage',
+            'drainage' => 'Drainage',
+            'gas' => 'Gas',
+            'telephone' => 'Telephone',
+        ],
+        'plot_approval' => [
+            'lop' => 'LOP',
+            'noc' => 'NOC',
         ],
         'ownership_status' => [
             'freehold' => 'Freehold',
@@ -255,6 +283,7 @@ class AttributeRegistry
             self::industrial(),
             self::utilities(),
             self::plot(),
+            self::plotForm(),
             self::agricultural(),
             self::legal(),
             self::financial(),
@@ -299,7 +328,7 @@ class AttributeRegistry
             'agri_land_type' => ['label' => 'Land Type', 'type' => 'select', 'options' => 'agri_land_type'],
             'shop_number' => ['label' => 'Shop Number', 'type' => 'text', 'max' => 40],
             'flat_number' => ['label' => 'Flat Number', 'type' => 'text', 'max' => 40],
-            'plot_number' => ['label' => 'Plot Number', 'type' => 'text', 'max' => 40],
+            'plot_number' => ['label' => 'Plot Number', 'type' => 'text', 'max' => 40, 'placeholder' => 'Enter Plot No'],
             'block_number' => ['label' => 'Block Number', 'type' => 'text', 'max' => 40],
             'floor_number' => ['label' => 'Floor Number', 'type' => 'int', 'max' => 300],
             'total_building_floors' => ['label' => 'Total Building Floors', 'type' => 'int', 'max' => 300],
@@ -460,13 +489,48 @@ class AttributeRegistry
             'land_condition' => ['label' => 'Land Condition', 'type' => 'select', 'options' => 'land_condition'],
             'commercial_zoning' => ['label' => 'Commercial Zoning', 'type' => 'text', 'max' => 150],
             'approved_usage' => ['label' => 'Approved Usage', 'type' => 'text', 'max' => 150],
-            'development_status' => ['label' => 'Development Status', 'type' => 'select', 'options' => 'development_status'],
-            'possession_status' => ['label' => 'Possession Status', 'type' => 'select', 'options' => 'possession_status'],
+            'development_status' => ['label' => 'Development Status', 'type' => 'select', 'options' => 'development_status', 'display' => 'pills'],
+            'possession_status' => ['label' => 'Possession Status', 'type' => 'select', 'options' => 'possession_status', 'display' => 'pills'],
             'allowed_floors' => ['label' => 'Allowed Floors', 'type' => 'int', 'max' => 300],
             'covered_area_permission' => ['label' => 'Covered Area Permission', 'type' => 'area'],
             'construction_restrictions' => ['label' => 'Construction Restrictions', 'type' => 'textarea', 'max' => 1000],
             'access_road' => ['label' => 'Access Road', 'type' => 'bool'],
             'fencing' => ['label' => 'Fencing', 'type' => 'bool'],
+        ];
+    }
+
+    /**
+     * SCRUM-119 - the Plot forms: free-text location (replacing the old
+     * country/state/city/area dropdowns), specifications, additional
+     * details, building by-laws and plot approval status.
+     */
+    protected static function plotForm(): array
+    {
+        return [
+            'loc_country' => ['label' => 'Country', 'type' => 'text', 'max' => 100, 'placeholder' => 'Enter Country'],
+            'loc_province' => ['label' => 'Province/ State/ Capital', 'type' => 'text', 'max' => 100, 'placeholder' => 'Enter Province/ State/ Capital'],
+            'loc_district' => ['label' => 'District', 'type' => 'text', 'max' => 100, 'placeholder' => 'Enter District'],
+            'loc_city' => ['label' => 'City', 'type' => 'text', 'max' => 100, 'placeholder' => 'Enter City'],
+            'loc_project' => ['label' => 'Project Name / Location', 'type' => 'text', 'max' => 150, 'placeholder' => 'Enter Project Name / Location'],
+            'loc_sector' => ['label' => 'Sector / Block / Phase', 'type' => 'text', 'max' => 100, 'placeholder' => 'Enter Sector / Block / Phase'],
+            'loc_sub_sector' => ['label' => 'Sub Sector / Block / Phase', 'type' => 'text', 'max' => 100, 'placeholder' => 'Enter Sub Sector / Block / Phase'],
+            'loc_street' => ['label' => 'Street Name / No', 'type' => 'text', 'max' => 100, 'placeholder' => 'Enter Street Name / No'],
+            'street_width' => ['label' => 'Street Width', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Street Width'],
+            'plot_dimensions' => ['label' => 'Plot Dimensions', 'type' => 'text', 'max' => 60, 'addon' => 'Feet', 'placeholder' => 'Enter Plot Dimensions'],
+            'plot_direction' => ['label' => 'Plot Direction', 'type' => 'select', 'options' => 'facing'],
+            'plot_position' => ['label' => 'Plot Position', 'type' => 'multiselect', 'options' => 'plot_position', 'display' => 'pills'],
+            'plot_utilities' => ['label' => 'Utilities Available', 'type' => 'multiselect', 'options' => 'plot_utilities', 'display' => 'pills'],
+            'setback_front' => ['label' => 'Front', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Front'],
+            'setback_back' => ['label' => 'Back', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Back'],
+            'setback_side_1' => ['label' => 'Side-1', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Side-1'],
+            'setback_side_2' => ['label' => 'Side-2', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Side-2'],
+            'building_height' => ['label' => 'Height of the Building', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Height of the Building'],
+            'caa_required' => ['label' => 'CAA', 'type' => 'bool', 'inline' => true],
+            'floors_allowed' => ['label' => 'No of Floors Allowed', 'type' => 'text', 'max' => 40, 'placeholder' => 'e.g. B+G+1'],
+            'far' => ['label' => 'Floor Area Ratio (FAR)', 'type' => 'text', 'max' => 20, 'placeholder' => 'Enter ratio e.g. 1:4'],
+            'ground_coverage' => ['label' => 'Ground Coverage', 'type' => 'decimal', 'max' => 100, 'addon' => '%', 'placeholder' => 'Enter percentage'],
+            'plot_approval' => ['label' => 'Approval Options', 'type' => 'multiselect', 'options' => 'plot_approval', 'display' => 'pills'],
+            'govt_department' => ['label' => 'Govt. Project Plot', 'type' => 'text', 'max' => 150, 'placeholder' => 'Enter department name'],
         ];
     }
 

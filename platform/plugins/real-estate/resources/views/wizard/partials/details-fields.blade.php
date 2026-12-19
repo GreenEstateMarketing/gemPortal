@@ -1,59 +1,116 @@
 {{--
-    SCRUM-116 - inputs for one property-details section, generated from
-    PropertySchema. Every input posts as details.<key> (see collectFormData in
-    property-wizard.js); yes/no attributes are grouped as a checkbox grid
-    after the other inputs.
+    SCRUM-116 / SCRUM-119 - inputs for one property-details section, generated
+    from PropertySchema. Every input posts as details.<key> (see collectFormData
+    in property-wizard.js); yes/no attributes are grouped as a checkbox grid
+    after the other inputs, except `inline` ones (shown beside the previous
+    field's label, e.g. CAA next to Height of the Building).
 
     Expects: $fields (key => definition), $details (stored values), $areaUnit (ascii code).
+    Optional: $subheadings (field key => sub-header shown before it),
+              $property (needed when the section holds the `square` column).
 --}}
 @php
-    $boolFields = array_filter($fields, fn ($d) => $d['type'] === 'bool');
+    $subheadings = $subheadings ?? [];
+    $boolFields = array_filter($fields, fn ($d) => $d['type'] === 'bool' && empty($d['inline']));
     $valueFields = array_diff_key($fields, $boolFields);
+
+    // Inline bools attach to the value field right before them.
+    $inlineFor = [];
+    $previousKey = null;
+    foreach ($valueFields as $key => $definition) {
+        if ($definition['type'] === 'bool') {
+            if ($previousKey) {
+                $inlineFor[$previousKey][$key] = $definition;
+            }
+            unset($valueFields[$key]);
+            continue;
+        }
+        $previousKey = $key;
+    }
 @endphp
 
 @if ($valueFields)
     <div class="wizard-field-grid">
         @foreach ($valueFields as $key => $definition)
+            @if (isset($subheadings[$key]))
+                <div class="wizard-subheading wizard-field--span2">{{ __($subheadings[$key]) }}</div>
+            @endif
+
+            @if ($definition['type'] === 'column')
+                @if (($definition['column'] ?? null) === 'square' && isset($property))
+                    @include('plugins/real-estate::wizard.partials.square-input', ['p' => $property, 'label' => $definition['label']])
+                @endif
+                @continue
+            @endif
+
             @php
                 $value = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::inputValue($details, $key, $definition, $areaUnit);
                 $fieldName = 'details.' . $key;
-                $wide = in_array($definition['type'], ['textarea', 'multiselect'], true);
+                $pills = ($definition['display'] ?? null) === 'pills';
+                $wide = ! $pills && in_array($definition['type'], ['textarea', 'multiselect'], true);
+                $addon = $definition['addon'] ?? null;
+                $placeholder = isset($definition['placeholder']) ? __($definition['placeholder']) : '';
             @endphp
-            <div class="wizard-field {{ $wide ? 'wizard-field--span2' : '' }}">
-                <label for="wizard-details-{{ $key }}">
-                    {{ __($definition['label']) }}
-                    @if ($definition['type'] === 'area')
-                        <span class="wizard-hint" data-details-area-unit-label>({{ \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS[$areaUnit] ?? $areaUnit }})</span>
-                    @elseif ($definition['type'] === 'length')
-                        <span class="wizard-hint">({{ __('ft') }})</span>
-                    @elseif (! empty($definition['suffix']))
-                        <span class="wizard-hint">({{ __($definition['suffix']) }})</span>
-                    @endif
-                </label>
+            <div class="wizard-field {{ $wide ? 'wizard-field--span2' : '' }}" data-details-key="{{ $key }}">
+                <div class="wizard-field__label-row">
+                    <label for="wizard-details-{{ $key }}">
+                        {{ __($definition['label']) }}
+                        @if (! $addon)
+                            @if ($definition['type'] === 'area')
+                                <span class="wizard-hint" data-details-area-unit-label>({{ \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS[$areaUnit] ?? $areaUnit }})</span>
+                            @elseif ($definition['type'] === 'length')
+                                <span class="wizard-hint">({{ __('ft') }})</span>
+                            @elseif (! empty($definition['suffix']))
+                                <span class="wizard-hint">({{ __($definition['suffix']) }})</span>
+                            @endif
+                        @endif
+                    </label>
+                    @foreach ($inlineFor[$key] ?? [] as $inlineKey => $inlineDefinition)
+                        <label class="wizard-pill wizard-pill--inline">
+                            <input type="checkbox" data-field="details.{{ $inlineKey }}" value="1" {{ ! empty($details[$inlineKey]) ? 'checked' : '' }}>
+                            <span>{{ __($inlineDefinition['label']) }}</span>
+                        </label>
+                    @endforeach
+                </div>
+
+                @if ($addon)
+                    <div class="wizard-input-group">
+                @endif
 
                 @switch($definition['type'])
                     @case('select')
-                        <select class="wizard-select" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}">
-                            <option value="">{{ __('Select') }}</option>
-                            @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::options($definition) as $optionValue => $optionLabel)
-                                <option value="{{ $optionValue }}" {{ (string) $value === (string) $optionValue ? 'selected' : '' }}>{{ __($optionLabel) }}</option>
-                            @endforeach
-                        </select>
+                        @if ($pills)
+                            <div class="wizard-pill-group" data-pill-single>
+                                @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::options($definition) as $optionValue => $optionLabel)
+                                    <label class="wizard-pill">
+                                        <input type="radio" name="wizard-pill-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $optionValue }}" {{ (string) $value === (string) $optionValue ? 'checked' : '' }}>
+                                        <span>{{ __($optionLabel) }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        @else
+                            <select class="wizard-select" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}">
+                                <option value="">{{ __('Select :label', ['label' => __($definition['label'])]) }}</option>
+                                @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::options($definition) as $optionValue => $optionLabel)
+                                    <option value="{{ $optionValue }}" {{ (string) $value === (string) $optionValue ? 'selected' : '' }}>{{ __($optionLabel) }}</option>
+                                @endforeach
+                            </select>
+                        @endif
                         @break
 
                     @case('multiselect')
-                        <div class="wizard-checkbox-grid">
+                        <div class="{{ $pills ? 'wizard-pill-group' : 'wizard-checkbox-grid' }}">
                             @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::options($definition) as $optionValue => $optionLabel)
-                                <label class="wizard-checkbox">
+                                <label class="{{ $pills ? 'wizard-pill' : 'wizard-checkbox' }}">
                                     <input type="checkbox" data-field="{{ $fieldName }}" data-multiple="true" value="{{ $optionValue }}" {{ in_array($optionValue, (array) $value, true) ? 'checked' : '' }}>
-                                    {{ __($optionLabel) }}
+                                    <span>{{ __($optionLabel) }}</span>
                                 </label>
                             @endforeach
                         </div>
                         @break
 
                     @case('textarea')
-                        <textarea class="wizard-textarea" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" rows="3" maxlength="{{ $definition['max'] ?? 1000 }}">{{ $value }}</textarea>
+                        <textarea class="wizard-textarea" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" rows="3" maxlength="{{ $definition['max'] ?? 1000 }}" placeholder="{{ $placeholder }}">{{ $value }}</textarea>
                         @break
 
                     @case('date')
@@ -65,16 +122,22 @@
                         @break
 
                     @case('text')
-                        <input type="text" class="wizard-input" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $value }}" maxlength="{{ $definition['max'] ?? 255 }}">
+                        <input type="text" class="wizard-input" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $value }}" maxlength="{{ $definition['max'] ?? 255 }}" placeholder="{{ $placeholder }}">
                         @break
 
                     @default
                         {{-- int / year / decimal / money / area / length --}}
                         <input type="number" class="wizard-input" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $value }}" min="{{ $definition['type'] === 'year' ? 1800 : 0 }}"
                                step="{{ in_array($definition['type'], ['int', 'year'], true) ? 1 : '0.01' }}"
+                               @if (isset($definition['max']) && $definition['type'] !== 'text') max="{{ $definition['max'] }}" @endif
                                @if ($definition['type'] === 'area') data-details-area @endif
-                               @if ($definition['type'] === 'year') placeholder="{{ __('e.g. 2019') }}" @endif>
+                               placeholder="{{ $definition['type'] === 'year' ? __('e.g. 2019') : $placeholder }}">
                 @endswitch
+
+                @if ($addon)
+                        <span class="wizard-input-addon">{{ __($addon) }}</span>
+                    </div>
+                @endif
 
                 <div class="wizard-error" data-error-for="{{ $fieldName }}"></div>
             </div>

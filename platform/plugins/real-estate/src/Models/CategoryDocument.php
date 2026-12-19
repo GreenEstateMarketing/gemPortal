@@ -12,7 +12,9 @@ class CategoryDocument extends BaseModel
     protected $fillable = [
         'category_id',
         'document_id',
-        'required'
+        'required',
+        'heading',
+        'sub_heading',
     ];
 
     public function category()

@@ -35,7 +35,7 @@
                                         far
                                          fa-heart"></i></a>--}}
                                             <a href="{{ $property->url }}"><h5>{{ $property->name }}</h5>
-                                                <p class="dia_chi"><i class="fas fa-map-marker-alt"></i> {{ $property->city->name }}, {{ $property->city->state->name }}</p>
+                                                <p class="dia_chi"><i class="fas fa-map-marker-alt"></i> {{ $property->city ? $property->city->name . ($property->city->state ? ', ' . $property->city->state->name : '') : (($property->details ?: [])['loc_city'] ?? $property->location) }}</p>
                                                 <p class="bold500">{{ __('Price') }}: <span {!! price_tooltip_attributes($property->price, $property->currency) !!}>{{ format_price($property->price, $property->currency) }}</span></p>
                                             </a>
                                             <p class="threemt bold500">

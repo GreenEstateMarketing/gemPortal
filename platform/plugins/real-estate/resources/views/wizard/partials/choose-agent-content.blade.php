@@ -51,7 +51,7 @@
             </div>
 
             <div class="wizard-panel__actions">
-                <a href="{{ $showBaseUrl }}?step=4" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
+                <a href="{{ $showBaseUrl }}?step=3" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
                 <span></span>
             </div>
         @else
@@ -93,7 +93,7 @@
                 <div class="wizard-agent-card" data-agent-card></div>
 
                 <div class="wizard-panel__actions">
-                    <a href="{{ $showBaseUrl }}?step=4" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
+                    <a href="{{ $showBaseUrl }}?step=3" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
                     @if ($locked)
                         <a href="{{ $adVerificationUrl }}" class="wizard-btn wizard-btn--primary">
                             {{ __('Next') }} <i class="fas fa-arrow-right"></i>

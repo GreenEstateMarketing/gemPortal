@@ -15,6 +15,10 @@ class PropertySchema
     /** Attribute types stored in the `details` JSON (everything except columns). */
     protected const NUMERIC_TYPES = ['int', 'decimal', 'money', 'area', 'length', 'year'];
 
+    /** Wizard steps that collect `details` (SCRUM-119): sections default to 'information'. */
+    public const STEP_INFORMATION = 'information';
+    public const STEP_DOCUMENTS = 'documents';
+
     /** Area units the wizard accepts, as the ASCII codes getSqFeet() understands. */
     public const AREA_INPUT_UNITS = ['ft2' => 'sq ft', 'm2' => 'sq m', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'];
 
@@ -61,13 +65,15 @@ class PropertySchema
             return [];
         }
 
-        $layout = TypeSchemas::for($code);
+        $layout = TypeSchemas::LOCATION + TypeSchemas::for($code);
 
-        foreach (TypeSchemas::COMMON as $slug => $common) {
-            if (isset($layout[$slug])) {
-                $layout[$slug]['fields'] = array_merge($layout[$slug]['fields'], $common['fields']);
-            } else {
-                $layout[$slug] = $common;
+        if (TypeSchemas::usesCommon($code)) {
+            foreach (TypeSchemas::COMMON as $slug => $common) {
+                if (isset($layout[$slug])) {
+                    $layout[$slug]['fields'] = array_merge($layout[$slug]['fields'], $common['fields']);
+                } else {
+                    $layout[$slug] = $common;
+                }
             }
         }
 
@@ -92,35 +98,89 @@ class PropertySchema
             }
 
             if ($fields) {
-                $sections[$slug] = ['label' => $section['label'], 'fields' => $fields];
+                $sections[$slug] = [
+                    'label' => $section['label'],
+                    'fields' => $fields,
+                    'slot' => $section['slot'] ?? null,
+                    'step' => $section['step'] ?? self::STEP_INFORMATION,
+                    'subheadings' => $section['subheadings'] ?? [],
+                ];
             }
         }
 
         return $sections;
     }
 
-    /** Sections reduced to the fields Step 2 collects (column-backed fields belong to Step 1). */
-    public static function inputSections(?string $code): array
+    /**
+     * Sections reduced to the `details` fields the wizard collects
+     * (column-backed fields are real re_properties columns), optionally
+     * only those of one wizard step.
+     */
+    public static function inputSections(?string $code, ?string $step = null): array
     {
         $sections = [];
 
         foreach (self::sections($code) as $slug => $section) {
+            if ($step !== null && $section['step'] !== $step) {
+                continue;
+            }
+
             $fields = array_filter($section['fields'], fn ($definition) => $definition['type'] !== 'column');
 
             if ($fields) {
-                $sections[$slug] = ['label' => $section['label'], 'fields' => $fields];
+                $sections[$slug] = ['fields' => $fields] + $section;
             }
         }
 
         return $sections;
     }
 
-    /** Flat key => definition map of every `details` attribute a type collects. */
-    public static function inputFields(?string $code): array
+    /**
+     * Sections a wizard step renders. Like inputSections(), except a 'specs'
+     * slot keeps its column fields (Plot Area = the square column), since
+     * there they are real inputs rather than display-only references.
+     */
+    public static function stepSections(?string $code, string $step = self::STEP_INFORMATION): array
+    {
+        $sections = [];
+
+        foreach (self::sections($code) as $slug => $section) {
+            if ($section['step'] !== $step) {
+                continue;
+            }
+
+            if ($section['slot'] !== 'specs') {
+                $section['fields'] = array_filter($section['fields'], fn ($definition) => $definition['type'] !== 'column');
+            }
+
+            if ($section['fields']) {
+                $sections[$slug] = $section;
+            }
+        }
+
+        return $sections;
+    }
+
+    /** SCRUM-119 - the free-text location fields every type collects (TypeSchemas::LOCATION). */
+    public static function locationFields(): array
     {
         $fields = [];
 
-        foreach (self::inputSections($code) as $section) {
+        foreach (TypeSchemas::LOCATION['location']['fields'] as $key) {
+            if ($definition = AttributeRegistry::get($key)) {
+                $fields[$key] = $definition;
+            }
+        }
+
+        return $fields;
+    }
+
+    /** Flat key => definition map of every `details` attribute a type collects (optionally on one step). */
+    public static function inputFields(?string $code, ?string $step = null): array
+    {
+        $fields = [];
+
+        foreach (self::inputSections($code, $step) as $section) {
             $fields += $section['fields'];
         }
 
@@ -132,14 +192,14 @@ class PropertySchema
         return AttributeRegistry::OPTIONS[$definition['options'] ?? ''] ?? [];
     }
 
-    public static function rules(?string $code): array
+    public static function rules(?string $code, ?string $step = null): array
     {
         $rules = [
             'details' => 'nullable|array',
             'details_area_unit' => 'nullable|in:' . implode(',', array_keys(self::AREA_INPUT_UNITS)),
         ];
 
-        foreach (self::inputFields($code) as $key => $definition) {
+        foreach (self::inputFields($code, $step) as $key => $definition) {
             $max = $definition['max'] ?? null;
             $field = 'details.' . $key;
 
@@ -189,11 +249,11 @@ class PropertySchema
     }
 
     /** Human field names for validation messages ("Parking Spaces" instead of "details.parking spaces"). */
-    public static function validationAttributes(?string $code): array
+    public static function validationAttributes(?string $code, ?string $step = null): array
     {
         $attributes = [];
 
-        foreach (self::inputFields($code) as $key => $definition) {
+        foreach (self::inputFields($code, $step) as $key => $definition) {
             $attributes['details.' . $key] = __($definition['label']);
         }
 
@@ -205,11 +265,11 @@ class PropertySchema
      * values and unchecked booleans are dropped (absent = "not provided").
      * Areas are converted from the submitted unit into sq ft.
      */
-    public static function sanitize(?string $code, array $input, string $areaUnit = 'ft2'): array
+    public static function sanitize(?string $code, array $input, string $areaUnit = 'ft2', ?string $step = null): array
     {
         $clean = [];
 
-        foreach (self::inputFields($code) as $key => $definition) {
+        foreach (self::inputFields($code, $step) as $key => $definition) {
             if (! array_key_exists($key, $input)) {
                 continue;
             }
@@ -261,6 +321,18 @@ class PropertySchema
         }
 
         return $clean;
+    }
+
+    /**
+     * SCRUM-119 - details are collected on two wizard steps. Saving one step
+     * replaces only that step's keys: the other step's values are kept, and
+     * keys outside the type's schema (e.g. after a category switch) dropped.
+     */
+    public static function mergeStep(?string $code, array $existing, array $input, string $areaUnit, string $step): array
+    {
+        $otherStepKeys = array_diff_key(self::inputFields($code), self::inputFields($code, $step));
+
+        return array_intersect_key($existing, $otherStepKeys) + self::sanitize($code, $input, $areaUnit, $step);
     }
 
     /** Stored value prepared for a wizard input (areas converted into the wizard's unit). */

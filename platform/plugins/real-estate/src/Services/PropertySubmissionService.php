@@ -6,9 +6,10 @@ use Botble\RealEstate\Supports\FeatureFlag;
 use Botble\RealEstate\Supports\PropertyAttributes\DescriptionTemplate;
 use Botble\RealEstate\Supports\PropertyAttributes\PropertySchema;
 use Botble\Location\Models\City;
+use Botble\Location\Models\Country;
+use Botble\Location\Models\State;
 use Botble\RealEstate\Models\Account;
 use Botble\RealEstate\Models\Member;
-use Botble\RealEstate\Models\Project;
 use Botble\RealEstate\Models\Property;
 use Illuminate\Support\Arr;
 
@@ -102,124 +103,88 @@ class PropertySubmissionService
         $property->description = DescriptionTemplate::generate($property) ?: null;
     }
 
-    public function saveBasics(Property $property, array $data): Property
+    /**
+     * SCRUM-119 - save Step 1 "Property Information" (the old Basics and
+     * Location & Details steps in one): basics, the typed-in location, the
+     * map pin, the type's Step 1 details and facilities.
+     *
+     * Details collected on the Documents & Media step (plot approval) are
+     * kept as they are - see PropertySchema::mergeStep().
+     */
+    public function saveInformation(Property $property, array $data, SaveFacilitiesService $saveFacilitiesService): Property
     {
-        $previousProjectId = (int) $property->project_id;
-
         $this->fillBasics($property, $data);
 
-        // Picking a (different) project is a strong signal of where the
-        // property actually is - default its location to the project's
-        // own, so the Location step opens pre-filled instead of blank.
-        // Only triggers when the project selection actually changes, so it
-        // doesn't clobber location details already customized on a later
-        // revisit to this step with the same project still selected.
-        if ($property->project_id && $property->project_id !== $previousProjectId) {
-            $this->copyLocationFromProject($property);
-        } elseif (!$property->project_id && !$property->country_id) {
-            // No project chosen and nothing's been set yet (by a project or
-            // by hand) - the project always takes precedence when there is
-            // one, so this only ever fills in the gap it leaves behind.
-            $this->copyLocationFromVisitorLocation($property);
-        }
-
-        // After the location defaults above, so {city} / {city_area} can be filled.
-        $this->applyDescription($property, $data);
-
-        return $this->markStepComplete($property, 1);
-    }
-
-    /**
-     * Copies a project's own location (city/area/address/coordinates) onto
-     * the property, deriving state/country from the city since Project
-     * itself only stores city_id/city_area_id.
-     */
-    protected function copyLocationFromProject(Property $property): void
-    {
-        $project = Project::find($property->project_id);
-
-        if (!$project) {
-            return;
-        }
-
-        $property->city_id = $project->city_id;
-        $property->city_area_id = $project->city_area_id;
-        $property->location = $project->location;
-        $property->latitude = $project->latitude;
-        $property->longitude = $project->longitude;
-
-        if ($project->city_id && ($city = City::find($project->city_id))) {
-            $property->state_id = $city->state_id;
-            $property->country_id = $city->country_id;
-        }
-    }
-
-    /**
-     * Defaults the property's country/state/city to the visitor's own
-     * resolved location (session('visitor_location') - see GeoIpService /
-     * ResolveVisitorLocation middleware), so the Location step opens
-     * pre-filled from wherever they actually are instead of blank. Only
-     * copies what's genuinely known: city_area never gets resolved this way
-     * (too fine-grained for IP/browser geolocation to match), and the
-     * site's bare "couldn't tell where you are" fallback (source
-     * 'default') isn't a real location worth pre-filling with - it would
-     * otherwise silently pick the same country for every fresh draft
-     * regardless of who's actually creating it.
-     */
-    protected function copyLocationFromVisitorLocation(Property $property): void
-    {
-        $location = session('visitor_location', []);
-        $source = Arr::get($location, 'source');
-        $countryId = Arr::get($location, 'country_id');
-
-        if (!$countryId || $source === 'default') {
-            return;
-        }
-
-        $property->country_id = $countryId;
-        $property->state_id = Arr::get($location, 'state_id');
-        $property->city_id = Arr::get($location, 'city_id');
-    }
-
-    /**
-     * Save the "Location & Details" step (sub-step 2): location, the per-type
-     * property details (SCRUM-116) and facilities.
-     *
-     * The legacy re_property_features pivot is deliberately no longer synced
-     * here - amenities now live in `details`, and syncing an absent field
-     * would wipe the old rows.
-     */
-    public function saveLocation(Property $property, array $data, SaveFacilitiesService $saveFacilitiesService): Property
-    {
-        $property->fill(Arr::only($data, [
-            'country_id', 'state_id', 'city_id', 'city_area_id',
-            'location', 'latitude', 'longitude',
-        ]));
-
-        // Replaced wholesale: anything not in the current category's schema
-        // (e.g. after switching category in Step 1) is dropped here.
-        $details = PropertySchema::sanitize(
-            PropertySchema::codeForProperty($property),
+        $code = PropertySchema::codeForProperty($property);
+        $details = PropertySchema::mergeStep(
+            $code,
+            $property->details ?: [],
             (array) Arr::get($data, 'details', []),
-            Arr::get($data, 'details_area_unit') ?: 'ft2'
+            Arr::get($data, 'details_area_unit') ?: 'ft2',
+            PropertySchema::STEP_INFORMATION
         );
         $property->details = $details ?: null;
 
-        // Re-generate now that the per-type details exist, so the template's
-        // detail placeholders ({furnishing}, {parking_spaces}...) are filled.
-        if (! $property->description_custom) {
-            $property->description = DescriptionTemplate::generate($property) ?: $property->description;
-        }
+        $property->latitude = Arr::get($data, 'latitude');
+        $property->longitude = Arr::get($data, 'longitude');
+        $this->applyTypedLocation($property, $details);
+
+        // After the location and details, so every placeholder can be filled.
+        $this->applyDescription($property, $data);
 
         $property->save();
 
         $saveFacilitiesService->execute($property, Arr::get($data, 'facilities', []));
 
-        return $this->markStepComplete($property, 2);
+        return $this->markStepComplete($property, 1);
     }
 
     /**
-     * Save the "Media & Documents" step (sub-step 3).
+     * The location is free text now. `location` becomes the composed address
+     * (narrowest part first), and country/state/city ids are set wherever the
+     * typed name matches a known location, so city search, Similar Listings
+     * and city labels keep working. Anything unmatched is left null.
+     */
+    public function applyTypedLocation(Property $property, array $details): void
+    {
+        $parts = array_map(fn ($key) => trim((string) ($details[$key] ?? '')), [
+            'loc_street', 'loc_sub_sector', 'loc_sector', 'loc_project',
+            'loc_city', 'loc_district', 'loc_province', 'loc_country',
+        ]);
+        $property->location = mb_substr(implode(', ', array_unique(array_filter($parts))), 0, 255) ?: null;
+
+        $country = $this->matchByName(Country::query(), $details['loc_country'] ?? null);
+        $state = $this->matchByName(
+            State::query()->when($country, fn ($query) => $query->where('country_id', $country->id)),
+            $details['loc_province'] ?? null
+        );
+        $city = $this->matchByName(
+            City::query()
+                ->when($state, fn ($query) => $query->where('state_id', $state->id))
+                ->when(! $state && $country, fn ($query) => $query->where('country_id', $country->id)),
+            $details['loc_city'] ?? null
+        );
+
+        $property->country_id = $country ? $country->id : ($city ? $city->country_id : null);
+        $property->state_id = $state ? $state->id : ($city ? $city->state_id : null);
+        $property->city_id = $city ? $city->id : null;
+        // Areas are too fine-grained to match reliably from free text.
+        $property->city_area_id = null;
+    }
+
+    protected function matchByName($query, ?string $name)
+    {
+        $name = trim((string) $name);
+
+        if ($name === '') {
+            return null;
+        }
+
+        return $query->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($name)])->first();
+    }
+
+    /**
+     * Save the "Documents & Media" step (sub-step 2).
      *
      * Images/documents are uploaded ahead of time via the existing media
      * upload endpoints (the same AJAX-upload-then-store-URL pattern the old
@@ -232,6 +197,19 @@ class PropertySubmissionService
         $property->images = json_encode(Arr::get($data, 'images', []));
         $property->documents = json_encode(Arr::get($data, 'documents', []));
         $property->auto_renew = (bool) Arr::get($data, 'auto_renew', false);
+
+        // SCRUM-119 - details collected on this step (plot approval status);
+        // Step 1's details are kept as they are.
+        if (array_key_exists('details', $data)) {
+            $details = PropertySchema::mergeStep(
+                PropertySchema::codeForProperty($property),
+                $property->details ?: [],
+                (array) $data['details'],
+                'ft2',
+                PropertySchema::STEP_DOCUMENTS
+            );
+            $property->details = $details ?: null;
+        }
         $property->never_expired = (bool) Arr::get($data, 'never_expired', false);
 
         if (array_key_exists('is_featured', $data)) {
@@ -247,7 +225,7 @@ class PropertySubmissionService
                 : null;
         }
 
-        return $this->markStepComplete($property, 3);
+        return $this->markStepComplete($property, 2);
     }
 
     /**
@@ -255,7 +233,7 @@ class PropertySubmissionService
      */
     public function markReviewReached(Property $property): Property
     {
-        return $this->markStepComplete($property, 4);
+        return $this->markStepComplete($property, 3);
     }
 
     /**
@@ -275,7 +253,7 @@ class PropertySubmissionService
         }
 
         $property->submission_status = 'submitted';
-        $property->wizard_step = 5;
+        $property->wizard_step = 4;
         $property->last_wizard_activity_at = now();
         $property->save();
 

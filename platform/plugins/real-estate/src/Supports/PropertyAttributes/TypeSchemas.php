@@ -21,7 +21,35 @@ class TypeSchemas
     public const GROUPS = [
         'COMMERCIAL' => ['COMMERCIAL_BUILDING', 'FACTORY', 'INDUSTRIAL', 'OFFICE', 'SHOP'],
         'HOME' => ['FLAT', 'HOUSE'],
-        'PLOTS' => ['COMMERCIAL_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT', 'RESIDENTIAL_PLOT'],
+        'PLOTS' => [
+            'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT',
+            'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT', 'MIXED_USE_PLOT',
+        ],
+    ];
+
+    /**
+     * SCRUM-119 - top-level categories the wizard offers for new listings.
+     * A listing already in another group still sees its own group.
+     */
+    public const WIZARD_GROUPS = ['PLOTS'];
+
+    /** Plot types that also collect CAA / FAR / Ground Coverage. */
+    public const COMMERCIAL_PLOT_CODES = ['COMMERCIAL_PLOT', 'APARTMENT_PLOT'];
+
+    /**
+     * Free-text location every type collects first (SCRUM-119 - replaces the
+     * country/state/city/area dropdowns). Rendered above the type's own
+     * sections and drives the map.
+     */
+    public const LOCATION = [
+        'location' => [
+            'label' => 'Location',
+            'slot' => 'location',
+            'fields' => [
+                'loc_country', 'loc_province', 'loc_district', 'loc_city',
+                'loc_project', 'loc_sector', 'loc_sub_sector', 'loc_street',
+            ],
+        ],
     ];
 
     /** Sections every type gets, after its own (merged by slug if a type also defines one). */
@@ -40,6 +68,23 @@ class TypeSchemas
         ],
     ];
 
+    public static function isPlot(?string $code): bool
+    {
+        return $code !== null && in_array($code, self::GROUPS['PLOTS'], true);
+    }
+
+    /** Whether the COMMON sections (highlights, availability...) apply - not to the Plot forms. */
+    public static function usesCommon(?string $code): bool
+    {
+        return ! self::isPlot($code);
+    }
+
+    /** Whether the Nearby Facilities repeater applies - not to the Plot forms. */
+    public static function usesFacilities(?string $code): bool
+    {
+        return ! self::isPlot($code);
+    }
+
     public static function codes(): array
     {
         return array_merge(...array_values(self::GROUPS));
@@ -52,7 +97,12 @@ class TypeSchemas
 
     public static function all(): array
     {
-        return [
+        $plots = [];
+        foreach (self::GROUPS['PLOTS'] as $code) {
+            $plots[$code] = self::plotSchema(in_array($code, self::COMMERCIAL_PLOT_CODES, true));
+        }
+
+        return $plots + [
             'COMMERCIAL_BUILDING' => [
                 'property_information' => ['label' => 'Property Information', 'fields' => [
                     'building_name', 'building_type', 'construction_status',
@@ -213,93 +263,43 @@ class TypeSchemas
                 ]],
             ],
 
-            'COMMERCIAL_PLOT' => [
-                'property_information' => ['label' => 'Property Information', 'fields' => ['plot_type']],
-                'plot_details' => ['label' => 'Plot Details', 'fields' => [
-                    'plot_number', 'block_number', 'square' => 'Total Plot Area', 'plot_length' => 'Plot Length',
-                    'plot_width' => 'Plot Width', 'plot_shape', 'front_width', 'road_width', 'corner_plot',
-                    'main_road_facing', 'facing_direction' => 'Plot Facing Direction',
-                ]],
-                'land_details' => ['label' => 'Land Details', 'fields' => [
-                    'land_type', 'commercial_zoning', 'approved_usage', 'development_status',
-                    'possession_status', 'boundary_wall', 'land_condition',
-                ]],
-                'utilities' => ['label' => 'Utilities', 'fields' => [
-                    'electricity', 'gas', 'water_supply', 'sewerage', 'internet',
-                ]],
-                'legal_details' => ['label' => 'Legal Details', 'fields' => [
-                    'ownership_status', 'registry_status', 'noc_status', 'approved_map', 'building_permission',
-                    'annual_property_tax' => 'Property Taxes',
-                ]],
-            ],
+        ];
+    }
 
-            'INDUSTRIAL_PLOT' => [
-                'property_information' => ['label' => 'Property Information', 'fields' => [
-                    'plot_number', 'industrial_zone', 'industrial_estate',
-                ]],
-                'plot_measurements' => ['label' => 'Plot Measurements', 'fields' => [
-                    'square' => 'Total Plot Area', 'plot_length' => 'Plot Length', 'plot_width' => 'Plot Width',
-                    'front_width', 'road_width', 'plot_shape', 'corner_plot',
-                ]],
-                'industrial_details' => ['label' => 'Industrial Details', 'fields' => [
-                    'permitted_industrial_use', 'industrial_category', 'development_status', 'possession_status',
-                    'truck_access', 'heavy_vehicle_access', 'loading_area', 'boundary_wall',
-                ]],
-                'utilities' => ['label' => 'Utilities', 'fields' => [
-                    'electricity' => 'Electricity Availability', 'power_load', 'three_phase_electricity',
-                    'gas' => 'Gas Availability', 'water_supply', 'drainage_system', 'sewerage',
-                ]],
-                'legal_details' => ['label' => 'Legal Details', 'fields' => [
-                    'ownership_status', 'registry_status' => 'Registry', 'noc_status' => 'NOC',
-                    'industrial_approval', 'environmental_approval', 'annual_property_tax' => 'Property Taxes',
-                ]],
-            ],
+    /**
+     * SCRUM-119 - one form for every Plot type, from the mockups: Residential,
+     * Industrial, Agricultural and Mixed-Use share it; Commercial and
+     * Apartment add CAA, FAR and Ground Coverage.
+     *
+     * Section keys beyond label/fields:
+     *  - slot         'specs' renders right after the location inputs (before
+     *                 price and the map); column fields (square) are inputs there.
+     *  - step         'documents' = collected on the Documents & Media step.
+     *  - subheadings  field key => sub-header shown before that field.
+     */
+    protected static function plotSchema(bool $commercial): array
+    {
+        $bylaws = ['setback_front', 'setback_back', 'setback_side_1', 'setback_side_2', 'building_height'];
+        $bylaws = array_merge($bylaws, $commercial
+            ? ['caa_required', 'far', 'floors_allowed', 'ground_coverage']
+            : ['floors_allowed']);
 
-            'AGRICULTURAL_PLOT' => [
-                'property_information' => ['label' => 'Property Information', 'fields' => ['agri_land_type']],
-                'land_measurements' => ['label' => 'Land Measurements', 'fields' => [
-                    'square' => 'Total Land Area', 'plot_length', 'plot_width', 'total_acres',
-                    'plot_shape' => 'Land Shape', 'land_condition',
-                ]],
-                'agricultural_details' => ['label' => 'Agricultural Details', 'fields' => [
-                    'soil_type', 'soil_quality', 'land_fertility', 'current_crop', 'crop_production', 'orchard',
-                    'number_of_trees', 'irrigation_system', 'tube_well', 'canal_water', 'bore_water',
-                    'water_source',
-                ]],
-                'facilities' => ['label' => 'Facilities', 'fields' => [
-                    'electricity', 'water_supply', 'access_road', 'boundary_wall', 'fencing', 'farmhouse',
-                    'storage_rooms', 'agricultural_equipment', 'worker_accommodation',
-                ]],
-                'legal_details' => ['label' => 'Legal Details', 'fields' => [
-                    'ownership_status', 'registry_status' => 'Land Registry', 'land_record', 'mutation_status',
-                    'agricultural_approval', 'annual_property_tax' => 'Property Taxes',
-                ]],
+        return [
+            'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'fields' => [
+                'street_width', 'plot_number' => 'Plot No', 'square' => 'Plot Area',
+                'plot_dimensions', 'plot_direction',
+            ]],
+            'additional_details' => ['label' => 'Additional Details', 'fields' => [
+                'plot_position', 'development_status', 'possession_status', 'plot_utilities',
+            ]],
+            'building_bylaws' => [
+                'label' => 'Building By-laws',
+                'subheadings' => ['setback_front' => 'Set-backs'],
+                'fields' => $bylaws,
             ],
-
-            'RESIDENTIAL_PLOT' => [
-                'property_information' => ['label' => 'Property Information', 'fields' => [
-                    'plot_number', 'block_number', 'society_name',
-                ]],
-                'plot_measurements' => ['label' => 'Plot Measurements', 'fields' => [
-                    'square' => 'Total Plot Area', 'plot_length' => 'Plot Length', 'plot_width' => 'Plot Width',
-                    'plot_shape', 'front_width', 'road_width',
-                ]],
-                'plot_features' => ['label' => 'Plot Features', 'fields' => [
-                    'corner_plot', 'park_facing', 'main_road_facing', 'facing_direction', 'boundary_wall',
-                    'main_gate', 'land_condition' => 'Plot Condition',
-                ]],
-                'development_details' => ['label' => 'Development Details', 'fields' => [
-                    'development_status', 'possession_status', 'society_approval', 'approved_building_plan',
-                    'allowed_floors', 'covered_area_permission', 'construction_restrictions',
-                ]],
-                'utilities' => ['label' => 'Utilities', 'fields' => [
-                    'electricity', 'gas', 'water_supply', 'sewerage', 'internet',
-                ]],
-                'legal_details' => ['label' => 'Legal Details', 'fields' => [
-                    'ownership_status', 'registry_status' => 'Registry', 'transfer_status',
-                    'noc_status' => 'NOC', 'society_documentation', 'annual_property_tax' => 'Property Taxes',
-                ]],
-            ],
+            'plot_approval' => ['label' => 'Plot Approval Status', 'step' => 'documents', 'fields' => [
+                'plot_approval', 'govt_department',
+            ]],
         ];
     }
 }

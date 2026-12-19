@@ -19,15 +19,13 @@
 
     @include('plugins/real-estate::wizard.partials.sub-header')
 
-    @if ($activeStep >= 1 && $activeStep <= 3)
+    @if ($activeStep >= 1 && $activeStep <= 2)
         <p class="wizard-required-notice">{{ __('Fields marked with a red') }} <span class="wizard-required-notice__mark">*</span> {{ __('are required.') }}</p>
     @endif
 
     @if ($activeStep === 1)
-        @include('plugins/real-estate::wizard.steps.basics')
+        @include('plugins/real-estate::wizard.steps.information')
     @elseif ($activeStep === 2)
-        @include('plugins/real-estate::wizard.steps.location')
-    @elseif ($activeStep === 3)
         @include('plugins/real-estate::wizard.steps.media')
     @else
         @include('plugins/real-estate::wizard.steps.review')

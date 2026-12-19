@@ -209,10 +209,19 @@ class DescriptionTemplate
                 return (string) $property->built_in;
             case 'industry_type':
                 return (string) $property->industry_type;
+            // SCRUM-119 - the location is typed in now; the matched city (if
+            // any) still wins so spelling stays consistent across listings.
             case 'city':
-                return $property->city_id ? (string) optional($property->city)->name : '';
+                return $property->city_id && $property->city
+                    ? (string) $property->city->name
+                    : (string) (($property->details ?: [])['loc_city'] ?? '');
             case 'city_area':
-                return $property->city_area_id ? (string) optional($property->cityArea)->city_area_name : '';
+                if ($property->city_area_id && $property->cityArea) {
+                    return (string) $property->cityArea->city_area_name;
+                }
+                $details = $property->details ?: [];
+
+                return (string) ($details['loc_sector'] ?? $details['loc_project'] ?? '');
             case 'address':
                 return (string) $property->location;
         }

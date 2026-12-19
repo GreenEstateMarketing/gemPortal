@@ -18,9 +18,23 @@ class CategoryDocumentRequest extends Request
                 'integer',
                 Rule::unique('category_documents')->where(function ($query) {
                     return $query->where('category_id', $this->category_id);
-                })->ignore($this->route('category_document')),
+                })->ignore($this->categoryDocumentId()),
             ],
+            'heading' => 'nullable|string|max:120',
+            'sub_heading' => 'nullable|string|max:120',
         ];
+    }
+
+    /**
+     * The row being edited, so the unique rule ignores it. The resource
+     * parameter is named "category-document" (routes/web.php), not
+     * "category_document", and it may arrive as a model or a raw id.
+     */
+    protected function categoryDocumentId()
+    {
+        $value = $this->route('category-document') ?? $this->route('category_document');
+
+        return $value instanceof CategoryDocument ? $value->getKey() : $value;
     }
 
     public function messages()

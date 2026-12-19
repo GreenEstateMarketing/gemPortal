@@ -43,7 +43,7 @@
 
         <div class="wizard-panel__actions">
             {{-- An agent has no Choose Agent step to go back to - they're already the assigned agent - so their Back goes to Submit Ad's review instead. --}}
-            <a href="{{ $role === 'agent' ? $showBaseUrl . '?step=4' : $chooseAgentUrl }}" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
+            <a href="{{ $role === 'agent' ? $showBaseUrl . '?step=3' : $chooseAgentUrl }}" class="wizard-btn wizard-btn--ghost"><i class="fas fa-arrow-left"></i> {{ __('Back') }}</a>
 
             @if ($role === 'agent' && ! $isVerifiedByAgent)
                 <form method="post" action="{{ $verifyAgentUrl }}" data-disable-on-submit>

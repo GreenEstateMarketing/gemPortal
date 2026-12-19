@@ -238,8 +238,12 @@
 
         // Changing the details area unit converts every area value already
         // typed, so switching units never silently changes the actual size.
-        var unitSelect = root.querySelector('[data-field="details_area_unit"]');
-        if (unitSelect) {
+        // Delegated: the select is re-rendered on a sub-category switch (SCRUM-119).
+        root.addEventListener('change', function (event) {
+            var unitSelect = event.target;
+            if (!unitSelect.matches || !unitSelect.matches('[data-field="details_area_unit"]')) {
+                return;
+            }
             var factors = {};
             var labels = {};
             try {
@@ -248,7 +252,7 @@
             } catch (e) {
                 factors = {};
             }
-            unitSelect.addEventListener('change', function () {
+            (function () {
                 var from = unitSelect.getAttribute('data-previous-unit') || 'ft2';
                 var to = unitSelect.value;
                 var fromFactor = parseFloat(factors[from]) || 1;
@@ -263,8 +267,8 @@
                     label.textContent = '(' + (labels[to] || to) + ')';
                 });
                 unitSelect.setAttribute('data-previous-unit', to);
-            });
-        }
+            })();
+        });
     }
 
     function setLoading(button, loading) {
@@ -377,21 +381,23 @@
         kanal: 'kanal'
     };
 
+    // Delegated from the root (not bound to the select itself) because
+    // SCRUM-119's Step 1 re-renders the Area input when the sub-category
+    // changes - see initDetailsSwap.
     function initAreaUnitSync(root) {
-        var select = root.querySelector('[data-field="area_units"]');
-        var squareInput = root.querySelector('[data-field="square"]');
-        if (!select) {
-            return;
-        }
+        root.addEventListener('change', function (event) {
+            var select = event.target;
+            if (!select.matches || !select.matches('[data-field="area_units"]')) {
+                return;
+            }
+            var squareInput = root.querySelector('[data-field="square"]');
+            var factors = {};
+            try {
+                factors = JSON.parse(select.getAttribute('data-area-factors') || '{}');
+            } catch (e) {
+                factors = {};
+            }
 
-        var factors = {};
-        try {
-            factors = JSON.parse(select.getAttribute('data-area-factors') || '{}');
-        } catch (e) {
-            factors = {};
-        }
-
-        select.addEventListener('change', function () {
             // Convert the entered area value right away so it keeps
             // representing the same real-world size instead of being
             // silently relabeled - e.g. 20 marla shouldn't turn into
@@ -1488,6 +1494,8 @@
             syncIndustryTypeField(id);
             if (triggerFetch) {
                 refreshDescriptionPreview({ force: true });
+                // SCRUM-119 - initDetailsSwap re-renders the type's form.
+                form.dispatchEvent(new CustomEvent('wizard:category-changed', { detail: { id: id || '' } }));
             }
         }
 
@@ -1545,6 +1553,10 @@
             });
 
             if (tops.length === 0) {
+                var empty = document.createElement('span');
+                empty.className = 'wizard-hint';
+                empty.textContent = categoryRow.getAttribute('data-empty-label') || '';
+                categoryRow.appendChild(empty);
                 return null;
             }
 
@@ -1973,6 +1985,292 @@
         });
     }
 
+    // ---------------------------------------------------------------
+    // SCRUM-119 - Step 1 "Property Information"
+    // ---------------------------------------------------------------
+
+    // Current values of every [data-field] inside `container`, keyed by
+    // field name: arrays for multi-checkboxes, the checked value for radios.
+    function snapshotFields(container) {
+        var values = {};
+        container.querySelectorAll('[data-field]').forEach(function (el) {
+            var name = el.getAttribute('data-field');
+            if (el.type === 'checkbox' && el.dataset.multiple === 'true') {
+                values[name] = values[name] || [];
+                if (el.checked) {
+                    values[name].push(el.value);
+                }
+            } else if (el.type === 'checkbox') {
+                values[name] = el.checked;
+            } else if (el.type === 'radio') {
+                if (el.checked) {
+                    values[name] = el.value;
+                } else if (!(name in values)) {
+                    values[name] = null;
+                }
+            } else {
+                values[name] = el.value;
+            }
+        });
+        return values;
+    }
+
+    function restoreFields(container, values) {
+        container.querySelectorAll('[data-field]').forEach(function (el) {
+            var name = el.getAttribute('data-field');
+            if (!(name in values)) {
+                return;
+            }
+            var value = values[name];
+            if (el.type === 'checkbox' && el.dataset.multiple === 'true') {
+                el.checked = Array.isArray(value) && value.indexOf(el.value) !== -1;
+            } else if (el.type === 'checkbox') {
+                el.checked = !!value;
+            } else if (el.type === 'radio') {
+                el.checked = value !== null && String(el.value) === String(value);
+            } else if (el.tagName === 'SELECT') {
+                if (Array.prototype.some.call(el.options, function (o) { return o.value === value; })) {
+                    el.value = value;
+                    if (el.hasAttribute('data-previous-unit')) {
+                        el.setAttribute('data-previous-unit', value);
+                    }
+                }
+            } else {
+                el.value = value;
+            }
+        });
+    }
+
+    // Switching sub-category swaps the type-specific parts of the form
+    // (specifications + details sections) for the new type's, rendered by
+    // the server. Values of fields both types share carry over.
+    function initDetailsSwap(root) {
+        var form = root.querySelector('form[data-details-form-url]');
+        if (!form || !form.getAttribute('data-details-form-url')) {
+            return;
+        }
+        var url = form.getAttribute('data-details-form-url');
+        var specs = form.querySelector('[data-info-specs]');
+        var sections = form.querySelector('[data-info-sections]');
+        var facilitiesBlock = form.querySelector('[data-facilities-block]');
+        var seq = 0;
+        // Everything typed so far, across every type shown this visit - so
+        // going Residential -> Rent (no form) -> back loses nothing.
+        var remembered = {};
+
+        form.addEventListener('wizard:category-changed', function (event) {
+            var categoryId = event.detail && event.detail.id;
+            var current = seq += 1;
+            var values = Object.assign(remembered, specs ? snapshotFields(specs) : {}, sections ? snapshotFields(sections) : {});
+
+            form.classList.add('wizard-form--loading');
+
+            postJson(url, { category_id: categoryId }).then(function (result) {
+                if (current !== seq || !result.ok || !result.json) {
+                    return;
+                }
+                if (specs) {
+                    specs.innerHTML = result.json.specs || '';
+                    restoreFields(specs, values);
+                }
+                if (sections) {
+                    sections.innerHTML = result.json.sections || '';
+                    restoreFields(sections, values);
+                }
+                if (facilitiesBlock) {
+                    facilitiesBlock.style.display = result.json.facilities ? '' : 'none';
+                }
+                // Lets the description preview pick up the new form's values.
+                var categoryInput = document.getElementById('wizard-category-id');
+                if (categoryInput) {
+                    categoryInput.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }).catch(function () {
+                // Keep the current form; saving still validates against the chosen type.
+            }).finally(function () {
+                if (current === seq) {
+                    form.classList.remove('wizard-form--loading');
+                }
+            });
+        });
+    }
+
+    // Single-choice pills are radios, which normally can't be unticked -
+    // clicking the ticked one again clears it, like the mockup's checkboxes.
+    function initPills(root) {
+        root.addEventListener('mousedown', function (event) {
+            var label = event.target.closest && event.target.closest('.wizard-pill');
+            var input = label && label.querySelector('input[type="radio"]');
+            if (input) {
+                input.dataset.wasChecked = input.checked ? '1' : '0';
+            }
+        });
+        root.addEventListener('click', function (event) {
+            var input = event.target;
+            if (!input.matches || !input.matches('.wizard-pill input[type="radio"]')) {
+                return;
+            }
+            if (input.dataset.wasChecked === '1' && input.getAttribute('data-field') !== 'currency_id') {
+                input.checked = false;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            input.dataset.wasChecked = input.checked ? '1' : '0';
+        });
+    }
+
+    function fieldLabelText(field) {
+        var label = field.querySelector('label:not(.wizard-pill):not(.wizard-checkbox)');
+        if (!label) {
+            return '';
+        }
+        var clone = label.cloneNode(true);
+        clone.querySelectorAll('.wizard-hint').forEach(function (hint) { hint.remove(); });
+        return clone.textContent.replace(/\s+/g, ' ').trim();
+    }
+
+    function fieldValueText(field) {
+        var parts = [];
+        field.querySelectorAll('[data-field]').forEach(function (el) {
+            if (el.type === 'hidden') {
+                return;
+            }
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                if (el.checked) {
+                    var text = el.closest('label') ? el.closest('label').textContent : el.value;
+                    parts.push(text.replace(/\s+/g, ' ').trim());
+                }
+            } else if (el.tagName === 'SELECT') {
+                if (el.value !== '') {
+                    parts.push(el.options[el.selectedIndex].text.trim());
+                }
+            } else if (String(el.value || '').trim() !== '') {
+                var addon = el.parentNode.querySelector('.wizard-input-addon');
+                parts.push(el.value.trim() + (addon ? ' ' + addon.textContent.trim() : ''));
+            }
+        });
+        // "Plot Area 10 Marla": the number and its unit select are one value.
+        return parts.join(' ').trim();
+    }
+
+    // A plain-text "Label: value" summary of everything filled in on this step.
+    function stepSummary(form) {
+        var lines = [];
+        var heading = document.querySelector('.wizard-panel__heading');
+        if (heading) {
+            lines.push(heading.textContent.trim());
+            lines.push('');
+        }
+        var categoryName = form.querySelector('#wizard-category-name');
+        if (categoryName && categoryName.value) {
+            lines.push(categoryName.value);
+        }
+        form.querySelectorAll('.wizard-block__title, .wizard-doc-group__title, .wizard-field').forEach(function (el) {
+            if (el.offsetParent === null && !el.closest('fieldset[disabled]')) {
+                return; // hidden (e.g. rent-only fields on a sale listing)
+            }
+            if (!el.classList.contains('wizard-field')) {
+                lines.push('');
+                lines.push(el.textContent.trim());
+                return;
+            }
+            var value = fieldValueText(el);
+            if (value) {
+                var label = fieldLabelText(el);
+                lines.push(label ? label + ': ' + value : value);
+            }
+        });
+        return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+        return new Promise(function (resolve, reject) {
+            var area = document.createElement('textarea');
+            area.value = text;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(area);
+            if (ok) {
+                resolve();
+            } else {
+                reject();
+            }
+        });
+    }
+
+    // Footer tools on Property Information / Documents & Media.
+    function initStepTools(root) {
+        var form = root.querySelector('form[data-printable]');
+        if (!form) {
+            return;
+        }
+
+        var resetButton = form.querySelector('[data-step-reset]');
+        if (resetButton) {
+            resetButton.addEventListener('click', function () {
+                if (!window.confirm(resetButton.getAttribute('data-confirm') || 'Reset?')) {
+                    return;
+                }
+                // Nothing is saved until Continue, so this only clears the
+                // inputs. Listing type, category and currency keep their
+                // choice; uploads stay (remove them individually).
+                form.querySelectorAll('[data-field]').forEach(function (el) {
+                    var name = el.getAttribute('data-field');
+                    if (['type', 'category_id', 'currency_id', 'area_units', 'details_area_unit', 'description_edited'].indexOf(name) !== -1) {
+                        return;
+                    }
+                    if (el.type === 'checkbox' || el.type === 'radio') {
+                        el.checked = false;
+                    } else if (el.tagName === 'SELECT') {
+                        el.selectedIndex = 0;
+                    } else {
+                        el.value = '';
+                    }
+                });
+                form.querySelectorAll('[data-facility-row]').forEach(function (row) { row.remove(); });
+                clearErrors(form);
+                document.dispatchEvent(new CustomEvent('wizard:step-reset'));
+                var categoryInput = document.getElementById('wizard-category-id');
+                if (categoryInput) {
+                    categoryInput.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        }
+
+        var copyButton = form.querySelector('[data-step-copy]');
+        if (copyButton) {
+            copyButton.addEventListener('click', function () {
+                var text = stepSummary(form);
+                var original = copyButton.textContent;
+                if (!text) {
+                    copyButton.textContent = copyButton.getAttribute('data-empty-label') || original;
+                    setTimeout(function () { copyButton.textContent = original; }, 1500);
+                    return;
+                }
+                copyText(text).then(function () {
+                    copyButton.textContent = copyButton.getAttribute('data-copied-label') || original;
+                    setTimeout(function () { copyButton.textContent = original; }, 1500);
+                }).catch(function () {
+                    window.prompt('', text);
+                });
+            });
+        }
+
+        var printButton = form.querySelector('[data-step-print]');
+        if (printButton) {
+            printButton.addEventListener('click', function () {
+                document.body.classList.add('wizard-printing');
+                window.print();
+                setTimeout(function () { document.body.classList.remove('wizard-printing'); }, 500);
+            });
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         var root = document.querySelector('.property-wizard');
         if (!root) {
@@ -2003,5 +2301,8 @@
         initModerationStatus(root);
         initAgentPicker(root);
         initDisableOnSubmit(root);
+        initDetailsSwap(root);
+        initPills(root);
+        initStepTools(root);
     });
 })();
