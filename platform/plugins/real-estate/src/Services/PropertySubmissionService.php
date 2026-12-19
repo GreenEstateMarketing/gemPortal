@@ -153,6 +153,16 @@ class PropertySubmissionService
         ]);
         $property->location = mb_substr(implode(', ', array_unique(array_filter($parts))), 0, 255) ?: null;
 
+        // There is no separate Ad Title any more - the title is the location
+        // without province/country ("Street 5, Sector C, DHA Phase 6, Lahore").
+        $title = $this->composeTitle($details);
+        if ($title === '' && $property->category_id) {
+            $title = (string) optional($property->category)->name;
+        }
+        if ($title !== '') {
+            $property->name = $title;
+        }
+
         $country = $this->matchByName(Country::query(), $details['loc_country'] ?? null);
         $state = $this->matchByName(
             State::query()->when($country, fn ($query) => $query->where('country_id', $country->id)),
@@ -170,6 +180,23 @@ class PropertySubmissionService
         $property->city_id = $city ? $city->id : null;
         // Areas are too fine-grained to match reliably from free text.
         $property->city_area_id = null;
+    }
+
+    /**
+     * The listing title from the typed location, narrowest part first, down
+     * to the city/district (province and country are left out).
+     */
+    public function composeTitle(array $details): string
+    {
+        $parts = [];
+        foreach (['loc_street', 'loc_sub_sector', 'loc_sector', 'loc_project', 'loc_city', 'loc_district'] as $key) {
+            $part = trim((string) ($details[$key] ?? ''));
+            if ($part !== '' && ! in_array(mb_strtolower($part), array_map('mb_strtolower', $parts), true)) {
+                $parts[] = $part;
+            }
+        }
+
+        return trim(mb_substr(implode(', ', $parts), 0, 120), ' ,');
     }
 
     protected function matchByName($query, ?string $name)

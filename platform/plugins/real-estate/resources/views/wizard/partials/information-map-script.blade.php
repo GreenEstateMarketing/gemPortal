@@ -3,9 +3,10 @@
     District, City, Project, Sector, Sub Sector, Street) and the map follows:
     each field geocodes the filled parts, narrowest first ("Street 5, Sector C,
     DHA Phase 6, Lahore, Punjab, Pakistan"), so every new field zooms in
-    further. From City down the pin moves too, which sets latitude/longitude.
-    Dragging or clicking the pin fine-tunes it; reverse geocoding then only
-    fills location fields that are still empty, never what the user typed.
+    further, and the pin follows. Latitude/longitude are always wherever the
+    pin is. Dragging or clicking the pin fine-tunes it; reverse geocoding then
+    only fills location fields that are still empty, never what the user typed.
+    A compass (N/E/S/W) sits in the bottom-left corner.
 --}}
 <script src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key') }}&libraries=places,geometry"></script>
 <script>
@@ -23,16 +24,16 @@
         var mapNotice = document.getElementById('wizard-map-notice');
 
         // Broadest first. zoom = used when Google returns no viewport;
-        // pin = from this level down, the result is precise enough to move the pin.
+        // Every level moves the pin: latitude/longitude are wherever the pin is.
         var LEVELS = [
-            { key: 'loc_country', zoom: 5, pin: false },
-            { key: 'loc_province', zoom: 7, pin: false },
-            { key: 'loc_district', zoom: 9, pin: false },
-            { key: 'loc_city', zoom: 11, pin: true },
-            { key: 'loc_project', zoom: 13, pin: true },
-            { key: 'loc_sector', zoom: 14, pin: true },
-            { key: 'loc_sub_sector', zoom: 15, pin: true },
-            { key: 'loc_street', zoom: 17, pin: true }
+            { key: 'loc_country', zoom: 5 },
+            { key: 'loc_province', zoom: 7 },
+            { key: 'loc_district', zoom: 9 },
+            { key: 'loc_city', zoom: 11 },
+            { key: 'loc_project', zoom: 13 },
+            { key: 'loc_sector', zoom: 14 },
+            { key: 'loc_sub_sector', zoom: 15 },
+            { key: 'loc_street', zoom: 17 }
         ];
 
         function inputFor(key) {
@@ -67,6 +68,22 @@
             clickable: false
         });
         var geocoder = new google.maps.Geocoder();
+
+        // Compass in the bottom-left corner (the map is always north-up).
+        var compass = document.createElement('div');
+        compass.className = 'wizard-map-compass';
+        compass.setAttribute('aria-hidden', 'true');
+        compass.innerHTML = '<svg viewBox="0 0 64 64" width="64" height="64">'
+            + '<circle cx="32" cy="32" r="30" fill="#fff" stroke="#d6dde3"/>'
+            + '<polygon points="32,14 36.5,32 27.5,32" fill="#c0392b"/>'
+            + '<polygon points="32,50 36.5,32 27.5,32" fill="#9aa3ab"/>'
+            + '<circle cx="32" cy="32" r="2.5" fill="#1b2a3a"/>'
+            + '<text x="32" y="11" text-anchor="middle" font-size="9" font-weight="700" fill="#1b2a3a">N</text>'
+            + '<text x="32" y="60" text-anchor="middle" font-size="8" font-weight="600" fill="#1b2a3a">S</text>'
+            + '<text x="57" y="35" text-anchor="middle" font-size="8" font-weight="600" fill="#1b2a3a">E</text>'
+            + '<text x="7" y="35" text-anchor="middle" font-size="8" font-weight="600" fill="#1b2a3a">W</text>'
+            + '</svg>';
+        map.controls[google.maps.ControlPosition.LEFT_BOTTOM].push(compass);
 
         requestAnimationFrame(function () {
             google.maps.event.trigger(map, 'resize');
@@ -266,9 +283,7 @@
                     map.setCenter(geometry.location);
                     map.setZoom(level.zoom);
                 }
-                if (level.pin) {
-                    setPin(geometry.location);
-                }
+                setPin(geometry.location);
             });
         }
 
@@ -296,11 +311,17 @@
         document.addEventListener('wizard:step-reset', function () {
             map.setCenter(fallback);
             map.setZoom(6);
+            setPin(fallback);
         });
 
         if (hasSavedPosition) {
             return;
         }
+
+        // The pin is on the map, so its position counts until the typed
+        // location or the browser's position moves it.
+        setPin(fallback);
+        locationCommitted = false;
 
         if (narrowestLevel()) {
             // A new draft pre-filled from the visitor's location.

@@ -410,6 +410,10 @@ class PropertyWizardController extends Controller
         // CreatedContentListener always slugifies, so it's used for the
         // property's first-ever slug; every later rename goes through
         // UpdatedContentEvent, which by then finds the existing row.
+        // The slug listeners read the request's "name" first; the title is
+        // composed from the location server-side (SCRUM-119), so hand it over.
+        $request->merge(['name' => $property->name]);
+
         if ($hadSlug) {
             event(new UpdatedContentEvent(PROPERTY_MODULE_SCREEN_NAME, $request, $property));
         } else {

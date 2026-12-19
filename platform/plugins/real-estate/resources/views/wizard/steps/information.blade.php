@@ -1,6 +1,6 @@
 {{--
     SCRUM-119 - Step 1 "Property Information": what is being listed (type,
-    category, title, project, description), the free-text location, the
+    category, description - the title is composed from the location), the free-text location, the
     type's specifications, price, the map and the type's details. Replaces
     the old Basics & Price + Location & Details steps.
 --}}
@@ -156,29 +156,6 @@
 
             <input type="hidden" data-field="category_id" id="wizard-category-id" value="{{ $effectiveCategoryId }}">
             <input type="hidden" id="wizard-category-name" value="{{ $categoryNameValue }}">
-
-            <div class="wizard-field wizard-field--span2">
-                <label class="required">{{ __('Ad Title') }} <span class="wizard-hint">({{ __('be clear and specific - this is the first thing buyers see') }})</span></label>
-                <input type="text" class="wizard-input" data-field="name" value="{{ $p->name === 'Untitled draft' ? '' : $p->name }}" placeholder="{{ __('e.g. 10 Marla Residential Plot in DHA Phase 6') }}">
-                <div class="wizard-error" data-error-for="name"></div>
-            </div>
-
-            <div class="wizard-field wizard-field--span2">
-                <label>{{ __('Project') }} <span class="wizard-hint">({{ __('optional') }})</span></label>
-                <select class="wizard-select" data-field="project_id">
-                    <option value="">{{ __('No project - standalone listing') }}</option>
-                    @foreach ($projects as $project)
-                        <option value="{{ $project->id }}" {{ ($p->project_id == $project->id) ? 'selected' : '' }}>{{ $project->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="wizard-field wizard-field--span2">
-                <label>{{ __('Description') }}</label>
-                <textarea class="wizard-textarea" data-field="description" id="wizard-description" data-preview-url="{{ $stepUrls['description_preview'] ?? '' }}" data-description-custom="{{ $p->description_custom ? '1' : '0' }}" data-description-editable="{{ ($descriptionEditable ?? false) ? '1' : '0' }}" {{ ($descriptionEditable ?? false) ? '' : 'readonly' }} placeholder="{{ __('Generated automatically from the details you enter below.') }}">{{ $p->description }}</textarea>
-                <span class="wizard-hint">{{ ($descriptionEditable ?? false) ? __('Generated from the template for this property type - feel free to edit it. Clear it to go back to the generated text.') : __('Generated from the template for this property type as you fill in the form.') }}</span>
-                <input type="hidden" data-field="description_edited" id="wizard-description-edited" value="{{ $p->description_custom ? '1' : '0' }}">
-            </div>
         </div>
 
         <div class="wizard-block">
@@ -191,6 +168,17 @@
 
         <div class="wizard-block" data-info-specs>
             @include('plugins/real-estate::wizard.partials.information-dynamic', ['part' => 'specs', 'code' => $code, 'p' => $p, 'details' => $details, 'detailsAreaUnit' => $detailsAreaUnit])
+        </div>
+
+        {{-- After the specifications (Plot Direction is the last one), outside
+             [data-info-specs] so a sub-category swap doesn't replace it. --}}
+        <div class="wizard-field-grid" style="margin-bottom:20px;">
+            <div class="wizard-field wizard-field--span2">
+                <label>{{ __('Description') }}</label>
+                <textarea class="wizard-textarea" data-field="description" id="wizard-description" data-preview-url="{{ $stepUrls['description_preview'] ?? '' }}" data-description-custom="{{ $p->description_custom ? '1' : '0' }}" data-description-editable="{{ ($descriptionEditable ?? false) ? '1' : '0' }}" {{ ($descriptionEditable ?? false) ? '' : 'readonly' }} placeholder="{{ __('Generated automatically from the details you enter below.') }}">{{ $p->description }}</textarea>
+                <span class="wizard-hint">{{ ($descriptionEditable ?? false) ? __('Generated from the template for this property type - feel free to edit it. Clear it to go back to the generated text.') : __('Generated from the template for this property type as you fill in the form.') }}</span>
+                <input type="hidden" data-field="description_edited" id="wizard-description-edited" value="{{ $p->description_custom ? '1' : '0' }}">
+            </div>
         </div>
 
         <div class="wizard-field-grid">

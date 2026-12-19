@@ -11,7 +11,8 @@ class PropertyWizardBasicsStepRequest extends Request
     public function rules(): array
     {
         return [
-            'name' => 'required|min:5|max:120',
+            // SCRUM-119 - no Ad Title input any more; composed from the location.
+            'name' => 'nullable|string|max:255',
             'type' => ['required', Rule::in(['sale', 'rent'])],
             'category_id' => [
                 'required',

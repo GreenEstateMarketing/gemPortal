@@ -245,6 +245,14 @@ class PropertySchema
             }
         }
 
+        // While a "fills" bool is ticked its target holds text, not a number;
+        // sanitize() sets that text itself.
+        foreach (self::fillOverrides($code, $step) as $targetKey => $override) {
+            if (isset($rules['details.' . $targetKey])) {
+                $rules['details.' . $targetKey] = 'exclude_if:details.' . $override['key'] . ',true,1|' . $rules['details.' . $targetKey];
+            }
+        }
+
         return $rules;
     }
 
@@ -320,7 +328,40 @@ class PropertySchema
             }
         }
 
+        // A ticked "fills" bool (CAA) sets its target field to its text.
+        foreach (self::fillOverrides($code, $step) as $targetKey => $override) {
+            if (! empty($clean[$override['key']])) {
+                $clean[$targetKey] = $override['text'];
+            }
+        }
+
         return $clean;
+    }
+
+    /**
+     * Inline bools that fill another field with text while ticked, e.g. CAA
+     * makes Height of the Building "CAA (Civil Aviation Authority)".
+     *
+     * @return array target key => ['key' => bool key, 'text' => label]
+     */
+    public static function fillOverrides(?string $code, ?string $step = null): array
+    {
+        static $memo = [];
+        $memoKey = $code . '|' . $step;
+
+        if (isset($memo[$memoKey])) {
+            return $memo[$memoKey];
+        }
+
+        $overrides = [];
+
+        foreach (self::inputFields($code, $step) as $key => $definition) {
+            if (! empty($definition['fills']) && ! empty($definition['fills_key'])) {
+                $overrides[$definition['fills_key']] = ['key' => $key, 'text' => $definition['fills']];
+            }
+        }
+
+        return $memo[$memoKey] = $overrides;
     }
 
     /**
@@ -406,6 +447,16 @@ class PropertySchema
             }
 
             return (string) $value;
+        }
+
+        // The CAA tick shows as the Height value itself, not its own "Yes" row.
+        if (! empty($definition['fills'])) {
+            return null;
+        }
+
+        $override = self::fillOverrides(self::codeForProperty($property))[$key] ?? null;
+        if ($override && ! empty($details[$override['key']])) {
+            return __($override['text']);
         }
 
         $value = $details[$key] ?? null;

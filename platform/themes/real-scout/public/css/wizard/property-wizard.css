@@ -2708,3 +2708,16 @@ html {
         display: none !important;
     }
 }
+
+/* Compass in the map's bottom-left corner. */
+.wizard-map-compass {
+    margin: 0 0 28px 10px;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    line-height: 0;
+    pointer-events: none;
+}
+
+.wizard-map-compass svg text {
+    font-family: inherit;
+}

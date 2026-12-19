@@ -525,7 +525,7 @@ class AttributeRegistry
             'setback_side_1' => ['label' => 'Side-1', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Side-1'],
             'setback_side_2' => ['label' => 'Side-2', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Side-2'],
             'building_height' => ['label' => 'Height of the Building', 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => 'Enter Height of the Building'],
-            'caa_required' => ['label' => 'CAA', 'type' => 'bool', 'inline' => true],
+            'caa_required' => ['label' => 'CAA', 'type' => 'bool', 'inline' => true, 'fills' => 'CAA (Civil Aviation Authority)', 'fills_key' => 'building_height'],
             'floors_allowed' => ['label' => 'No of Floors Allowed', 'type' => 'text', 'max' => 40, 'placeholder' => 'e.g. B+G+1'],
             'far' => ['label' => 'Floor Area Ratio (FAR)', 'type' => 'text', 'max' => 20, 'placeholder' => 'Enter ratio e.g. 1:4'],
             'ground_coverage' => ['label' => 'Ground Coverage', 'type' => 'decimal', 'max' => 100, 'addon' => '%', 'placeholder' => 'Enter percentage'],

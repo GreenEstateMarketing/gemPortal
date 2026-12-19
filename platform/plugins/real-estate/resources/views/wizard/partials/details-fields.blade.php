@@ -3,7 +3,9 @@
     from PropertySchema. Every input posts as details.<key> (see collectFormData
     in property-wizard.js); yes/no attributes are grouped as a checkbox grid
     after the other inputs, except `inline` ones (shown beside the previous
-    field's label, e.g. CAA next to Height of the Building).
+    field's label, e.g. CAA next to Height of the Building). An inline bool with
+    `fills` writes its text into that field's input while ticked (CAA ->
+    "CAA (Civil Aviation Authority)"); see initInlineFills in property-wizard.js.
 
     Expects: $fields (key => definition), $details (stored values), $areaUnit (ascii code).
     Optional: $subheadings (field key => sub-header shown before it),
@@ -50,6 +52,14 @@
                 $wide = ! $pills && in_array($definition['type'], ['textarea', 'multiselect'], true);
                 $addon = $definition['addon'] ?? null;
                 $placeholder = isset($definition['placeholder']) ? __($definition['placeholder']) : '';
+                $fillText = null;
+                $fillActive = false;
+                foreach ($inlineFor[$key] ?? [] as $inlineKey => $inlineDefinition) {
+                    if (! empty($inlineDefinition['fills'])) {
+                        $fillText = __($inlineDefinition['fills']);
+                        $fillActive = ! empty($details[$inlineKey]);
+                    }
+                }
             @endphp
             <div class="wizard-field {{ $wide ? 'wizard-field--span2' : '' }}" data-details-key="{{ $key }}">
                 <div class="wizard-field__label-row">
@@ -67,7 +77,7 @@
                     </label>
                     @foreach ($inlineFor[$key] ?? [] as $inlineKey => $inlineDefinition)
                         <label class="wizard-pill wizard-pill--inline">
-                            <input type="checkbox" data-field="details.{{ $inlineKey }}" value="1" {{ ! empty($details[$inlineKey]) ? 'checked' : '' }}>
+                            <input type="checkbox" data-field="details.{{ $inlineKey }}" value="1" {{ ! empty($details[$inlineKey]) ? 'checked' : '' }} @if (! empty($inlineDefinition['fills'])) data-inline-fills @endif>
                             <span>{{ __($inlineDefinition['label']) }}</span>
                         </label>
                     @endforeach
@@ -127,10 +137,15 @@
 
                     @default
                         {{-- int / year / decimal / money / area / length --}}
+                        @if ($fillActive)
+                            <input type="text" class="wizard-input" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $fillText }}" data-fill-text="{{ $fillText }}">
+                            @break
+                        @endif
                         <input type="number" class="wizard-input" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $value }}" min="{{ $definition['type'] === 'year' ? 1800 : 0 }}"
                                step="{{ in_array($definition['type'], ['int', 'year'], true) ? 1 : '0.01' }}"
                                @if (isset($definition['max']) && $definition['type'] !== 'text') max="{{ $definition['max'] }}" @endif
                                @if ($definition['type'] === 'area') data-details-area @endif
+                               @if ($fillText) data-fill-text="{{ $fillText }}" @endif
                                placeholder="{{ $definition['type'] === 'year' ? __('e.g. 2019') : $placeholder }}">
                 @endswitch
 
@@ -138,6 +153,7 @@
                         <span class="wizard-input-addon">{{ __($addon) }}</span>
                     </div>
                 @endif
+
 
                 <div class="wizard-error" data-error-for="{{ $fieldName }}"></div>
             </div>

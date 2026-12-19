@@ -2203,6 +2203,40 @@
         });
     }
 
+    // An inline tick that fills its field's input with text (CAA -> Height
+    // of the Building reads "CAA (Civil Aviation Authority)"); unticking
+    // turns it back into a number input. Delegated, so it keeps working
+    // after a sub-category swap re-renders the fields.
+    function initInlineFills(root) {
+        function apply(checkbox) {
+            var field = checkbox.closest('.wizard-field');
+            var input = field && field.querySelector('input[data-fill-text]');
+            if (!input) {
+                return;
+            }
+            var text = input.getAttribute('data-fill-text');
+            if (checkbox.checked) {
+                input.type = 'text';
+                input.value = text;
+            } else {
+                if (input.value === text) {
+                    input.value = '';
+                }
+                input.type = 'number';
+            }
+        }
+
+        root.addEventListener('change', function (event) {
+            if (event.target.matches && event.target.matches('[data-inline-fills]')) {
+                apply(event.target);
+            }
+        });
+
+        document.addEventListener('wizard:step-reset', function () {
+            root.querySelectorAll('[data-inline-fills]').forEach(apply);
+        });
+    }
+
     // Footer tools on Property Information / Documents & Media.
     function initStepTools(root) {
         var form = root.querySelector('form[data-printable]');
@@ -2304,5 +2338,6 @@
         initDetailsSwap(root);
         initPills(root);
         initStepTools(root);
+        initInlineFills(root);
     });
 })();
