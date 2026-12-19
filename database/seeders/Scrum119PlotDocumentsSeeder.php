@@ -23,7 +23,7 @@ class Scrum119PlotDocumentsSeeder extends Seeder
 
     protected const PLOT_CODES = [
         'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT',
-        'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT', 'MIXED_USE_PLOT',
+        'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
     ];
 
     /** [document name, heading, sub heading, required], in display order. */

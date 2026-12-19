@@ -74,7 +74,7 @@ These come from the per-type detail fields in wizard Step 1 (and Plot Approval S
 | `{house_type}` | House Type | Option | House |
 | `{shop_number}` | Shop Number | Text | Shop |
 | `{flat_number}` | Flat Number | Text | Flat |
-| `{plot_number}` | Plot Number | Text | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
+| `{plot_number}` | Plot Number | Text | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
 | `{floor_number}` | Floor Number | Number | Building, Office, Shop, Flat |
 | `{total_building_floors}` | Total Building Floors | Number | Office, Flat |
 | `{renovation_year}` | Renovation Year | Year | House |
@@ -179,8 +179,8 @@ These come from the per-type detail fields in wizard Step 1 (and Plot Approval S
 | `{sewerage}` | Sewerage | Yes/No (label when Yes) | Building, Flat, House |
 | `{internet}` | Internet | Yes/No (label when Yes) | Building, Office, Flat, House |
 | `{boundary_wall}` | Boundary Wall | Yes/No (label when Yes) | House |
-| `{development_status}` | Development Status | Option | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{possession_status}` | Possession Status | Option | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
+| `{development_status}` | Development Status | Option | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{possession_status}` | Possession Status | Option | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
 | `{loc_country}` | Country | Text | All types |
 | `{loc_province}` | Province/ State/ Capital | Text | All types |
 | `{loc_district}` | District | Text | All types |
@@ -189,22 +189,22 @@ These come from the per-type detail fields in wizard Step 1 (and Plot Approval S
 | `{loc_sector}` | Sector / Block / Phase | Text | All types |
 | `{loc_sub_sector}` | Sub Sector / Block / Phase | Text | All types |
 | `{loc_street}` | Street Name / No | Text | All types |
-| `{street_width}` | Street Width | Length (ft) | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{plot_dimensions}` | Plot Dimensions | Text | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{plot_direction}` | Plot Direction | Option | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{plot_position}` | Plot Position | Options list | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{plot_utilities}` | Utilities Available | Options list | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{setback_front}` | Front | Length (ft) | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{setback_back}` | Back | Length (ft) | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{setback_side_1}` | Side-1 | Length (ft) | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{setback_side_2}` | Side-2 | Length (ft) | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{building_height}` | Height of the Building | Length (ft) | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{caa_required}` | CAA | Yes/No (label when Yes) | Commercial Plot, Apartment Plot |
-| `{floors_allowed}` | No of Floors Allowed | Text | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{far}` | Floor Area Ratio (FAR) | Text | Commercial Plot, Apartment Plot |
-| `{ground_coverage}` | Ground Coverage | Number | Commercial Plot, Apartment Plot |
-| `{plot_approval}` | Approval Options | Options list | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
-| `{govt_department}` | Govt. Project Plot | Text | Residential Plot, Commercial Plot, Apartment Plot, Industrial Plot, Agricultural Plot, Mixed-Use Plot |
+| `{street_width}` | Street Width | Length (ft) | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{plot_dimensions}` | Plot Dimensions | Text | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{plot_direction}` | Plot Direction | Option | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{plot_position}` | Plot Position | Options list | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{plot_utilities}` | Utilities Available | Options list | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{setback_front}` | Front | Length (ft) | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{setback_back}` | Back | Length (ft) | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{setback_side_1}` | Side-1 | Length (ft) | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{setback_side_2}` | Side-2 | Length (ft) | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{building_height}` | Height of the Building | Length (ft) | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{caa_required}` | CAA | Yes/No (label when Yes) | Commercial/Mixed-Use Plot, Apartment Plot |
+| `{floors_allowed}` | No of Floors Allowed | Text | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{far}` | Floor Area Ratio (FAR) | Text | Commercial/Mixed-Use Plot, Apartment Plot |
+| `{ground_coverage}` | Ground Coverage | Number | Commercial/Mixed-Use Plot, Apartment Plot |
+| `{plot_approval}` | Approval Options | Options list | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
+| `{govt_department}` | Govt. Project Plot | Text | Residential Plot, Commercial/Mixed-Use Plot, Apartment Plot, Industrial Plot, Agricultural Land |
 | `{noc_status}` | NOC Status | Option | Industrial |
 | `{industrial_zoning}` | Industrial Zoning | Option | Industrial |
 | `{approved_industrial_use}` | Approved Industrial Use | Option | Industrial |

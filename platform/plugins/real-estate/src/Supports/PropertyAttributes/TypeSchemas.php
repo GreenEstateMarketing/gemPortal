@@ -23,7 +23,7 @@ class TypeSchemas
         'HOME' => ['FLAT', 'HOUSE'],
         'PLOTS' => [
             'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT',
-            'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT', 'MIXED_USE_PLOT',
+            'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
         ],
     ];
 
@@ -268,7 +268,7 @@ class TypeSchemas
 
     /**
      * SCRUM-119 - one form for every Plot type, from the mockups: Residential,
-     * Industrial, Agricultural and Mixed-Use share it; Commercial and
+     * Industrial and Agricultural Land share it; Commercial/Mixed-Use and
      * Apartment add CAA, FAR and Ground Coverage.
      *
      * Section keys beyond label/fields:
