@@ -43,7 +43,12 @@ class RenamePlotCategoriesDropMixedUse extends Migration
                 ->where('reference_type', 'Botble\\RealEstate\\Models\\Category')
                 ->where('reference_id', $mixedUse->id)
                 ->delete();
-            DB::table('re_categories')->where('id', $mixedUse->id)->delete();
+            // re_categories has FK children; clear them first, then delete the
+            // row unprepared - on the shared cPanel MySQL a prepared DELETE
+            // here fails with 1615 "Prepared statement needs to be re-prepared".
+            DB::table('re_account_categories')->where('category_id', $mixedUse->id)->delete();
+            DB::table('re_agent_application_categories')->where('category_id', $mixedUse->id)->delete();
+            DB::unprepared('DELETE FROM `re_categories` WHERE `id` = ' . (int) $mixedUse->id);
         }
 
         foreach (self::ORDER as $order => $code) {
