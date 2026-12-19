@@ -2521,11 +2521,62 @@ html {
     font-size: 12.5px;
 }
 
+/* Currency (PKR | USD): a segmented toggle, the radio itself is hidden. */
+.wizard-pill-group--plain {
+    display: inline-flex;
+    align-self: flex-start;
+    width: max-content;
+    gap: 0;
+    padding: 3px;
+    border: 1px solid var(--pw-border);
+    border-radius: 10px;
+    background: var(--pw-white);
+}
+
 .wizard-pill-group--plain .wizard-pill {
-    border-color: transparent;
+    position: relative;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
     background: transparent;
-    padding-left: 0;
-    font-weight: 600 !important;
+}
+
+.wizard-pill-group--plain .wizard-pill:has(input:checked) {
+    border: 0;
+    background: transparent;
+}
+
+.wizard-pill-group--plain .wizard-pill input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.wizard-pill-group--plain .wizard-pill span {
+    display: inline-block;
+    min-width: 64px;
+    padding: 6px 16px;
+    border-radius: 7px;
+    text-align: center;
+    font-weight: 600;
+    color: #6b7680;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.wizard-pill-group--plain .wizard-pill:hover span {
+    color: var(--pw-navy);
+}
+
+.wizard-pill-group--plain .wizard-pill input:checked + span {
+    background: var(--pw-green);
+    color: var(--pw-white);
+}
+
+.wizard-pill-group--plain .wizard-pill input:focus-visible + span {
+    outline: 2px solid var(--pw-green);
+    outline-offset: 2px;
 }
 
 .wizard-map {
