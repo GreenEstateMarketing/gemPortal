@@ -88,7 +88,10 @@
                     data-label-listing="{{ __('Listing #:number') }}"
                     data-label-count="{{ __(':count listings') }}"
                     data-label-count-one="{{ __('1 listing') }}"
-                    data-label-empty="{{ __('No matching places') }}"></ul>
+                    data-label-empty="{{ __('No matching places') }}"
+                    data-label-history="{{ __('Recent searches') }}"
+                    data-label-history-clear="{{ __('Clear all') }}"
+                    data-label-history-remove="{{ __('Remove from history') }}"></ul>
                 <button type="button" class="properties-search__clear" id="properties-boundary-clear"
                     aria-label="{{ __('Clear location') }}" @if ($boundary === '' && trim($locationValue) === '') hidden @endif>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
