@@ -75,7 +75,7 @@
 .properties-search__location input {
     width: 100%;
     height: 50px;
-    padding: 0 16px 0 48px;
+    padding: 0 48px; /* pin on the left, clear (x) on the right */
     border: 1px solid transparent;
     border-radius: 10px;
     background: transparent;
@@ -199,7 +199,6 @@
 /* Boundary drawn on the map: the box reads "Custom Boundary" (disabled so
    it isn't sent as a typed location) with a clear (x) button. */
 .properties-search__location input.is-boundary {
-    padding-right: 48px;
     color: var(--ps-green-dark);
     font-weight: 600;
     opacity: 1;
@@ -887,11 +886,7 @@ body.properties-filters-open {
 }
 
 [dir="rtl"] .properties-search__location input {
-    padding: 0 48px 0 16px;
-}
-
-[dir="rtl"] .properties-search__location input.is-boundary {
-    padding-left: 48px;
+    padding: 0 48px; /* pin on the right, clear (x) on the left */
 }
 
 [dir="rtl"] .properties-search__clear {

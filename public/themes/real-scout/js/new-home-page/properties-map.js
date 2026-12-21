@@ -1463,9 +1463,7 @@
                 locationBox.classList.remove('is-boundary');
             }
         }
-        if (boundaryClear) {
-            boundaryClear.hidden = !value;
-        }
+        refreshClearButton();
         if (value && searchForm) {
             // The boundary is the location now - drop a city/area handed
             // over from the home page.
@@ -1496,10 +1494,42 @@
         searchAgain();
     }
 
+    // The x in the location box clears whatever it holds - a drawn
+    // boundary, or typed / picked text (with any city/area that came with
+    // it) - and searches again in place.
+    function refreshClearButton() {
+        if (boundaryClear) {
+            var hasBoundary = !!(boundaryInput && boundaryInput.value);
+            var hasText = !!(locationBox && locationBox.value.trim());
+            boundaryClear.hidden = !(hasBoundary || hasText);
+        }
+    }
+
+    function clearLocation() {
+        if (locationBox) {
+            locationBox.value = '';
+        }
+        if (searchForm) {
+            searchForm.querySelectorAll('[data-passthrough="city_id"], [data-passthrough="keyword"]').forEach(function (el) {
+                el.remove();
+            });
+        }
+        refreshClearButton();
+        searchAgain();
+    }
+
+    if (locationBox) {
+        locationBox.addEventListener('input', refreshClearButton);
+    }
+
     if (boundaryClear) {
         boundaryClear.addEventListener('click', function (event) {
             event.preventDefault();
-            clearBoundary();
+            if (boundaryInput && boundaryInput.value) {
+                clearBoundary();
+            } else {
+                clearLocation();
+            }
             if (locationBox) {
                 locationBox.focus();
             }

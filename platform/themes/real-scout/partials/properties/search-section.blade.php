@@ -90,7 +90,7 @@
                     data-label-count-one="{{ __('1 listing') }}"
                     data-label-empty="{{ __('No matching places') }}"></ul>
                 <button type="button" class="properties-search__clear" id="properties-boundary-clear"
-                    aria-label="{{ __('Clear custom boundary') }}" @if ($boundary === '') hidden @endif>
+                    aria-label="{{ __('Clear location') }}" @if ($boundary === '' && trim($locationValue) === '') hidden @endif>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                 </button>
                 <input type="hidden" name="boundary" id="properties-boundary-input" value="{{ $boundary }}">
