@@ -18,6 +18,7 @@ Route::group(['namespace' => 'Theme\FlexHome\Http\Controllers', 'middleware' => 
 
         Route::get('ajax/cities', 'FlexHomeController@ajaxGetCities')->name('public.ajax.cities');
         Route::get('ajax/properties', 'FlexHomeController@ajaxGetProperties')->name('public.ajax.properties');
+        Route::get('ajax/location-suggestions', 'FlexHomeController@ajaxLocationSuggestions')->name('public.ajax.location-suggestions');
         Route::get('ajax/posts', 'FlexHomeController@ajaxGetPosts')->name('public.ajax.posts');
         Route::get('agents', 'FlexHomeController@getAgents')->name('public.agent.list');
         Route::get('how-it-works/buyer', 'FlexHomeController@getHowItWorksBuyer')->name('public.how-it-works-buyer');

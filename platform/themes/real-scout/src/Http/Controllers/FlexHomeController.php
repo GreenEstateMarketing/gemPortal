@@ -937,6 +937,185 @@ class FlexHomeController extends PublicController
             'data' => $cities,
         ]);
     }
+    /**
+     * Properties the /properties search can show - the same conditions as
+     * PropertyRepository::getPropertiesByMap(), so a suggestion never points
+     * at a listing the search would hide.
+     */
+    private function visiblePropertiesQuery()
+    {
+        return Property::query()
+            ->notExpired()
+            ->notDisabled()
+            ->whereNotIn('re_properties.status', [PropertyStatusEnum::UNPUBLISHED])
+            ->where('re_properties.moderation_status', ModerationStatusEnum::APPROVED)
+            ->where('re_properties.date_published', '>=', Property::publishWindowCutoff());
+    }
+
+    /**
+     * Suggestions for the /properties location box while typing: cities,
+     * neighbourhoods (city areas), addresses and - for digits - listing
+     * numbers. Cities/areas filter the search; addresses/listings open the
+     * property. Only places that currently have visible listings are offered.
+     */
+    public function ajaxLocationSuggestions(Request $request)
+    {
+        $term = trim(explode(',', (string) $request->input('q', ''))[0]);
+        $empty = ['cities' => [], 'areas' => [], 'addresses' => [], 'listings' => []];
+
+        $isNumber = $term !== '' && ctype_digit($term);
+        if (mb_strlen($term) < 2) {
+            return response()->json(['data' => $empty]);
+        }
+
+        $cacheKey = 'location-suggestions:' . app()->getLocale() . ':' . md5(mb_strtolower($term));
+
+        $data = Cache::remember($cacheKey, 600, function () use ($term, $isNumber) {
+            $like = '%' . addcslashes($term, '%_\\') . '%';
+            $prefix = addcslashes($term, '%_\\') . '%';
+
+            // Cities - with how many visible listings each has.
+            $cities = DB::table('cities')
+                ->leftJoin('states', 'states.id', '=', 'cities.state_id')
+                ->where('cities.status', BaseStatusEnum::PUBLISHED)
+                ->where('cities.name', 'LIKE', $like)
+                ->limit(50)
+                ->get(['cities.id', 'cities.name', 'states.name as state']);
+
+            $cityCounts = $cities->isEmpty() ? collect() : $this->visiblePropertiesQuery()
+                ->whereIn('re_properties.city_id', $cities->pluck('id'))
+                ->groupBy('re_properties.city_id')
+                ->selectRaw('re_properties.city_id, COUNT(*) as total')
+                ->pluck('total', 'city_id');
+
+            $lower = mb_strtolower($term);
+            $cities = $cities
+                ->map(function ($city) use ($cityCounts) {
+                    $city->count = (int) ($cityCounts[$city->id] ?? 0);
+                    return $city;
+                })
+                ->filter(function ($city) {
+                    return $city->count > 0;
+                })
+                ->sortBy(function ($city) use ($lower) {
+                    // Names starting with the term first, then the busiest.
+                    return [str_starts_with(mb_strtolower($city->name), $lower) ? 0 : 1, -$city->count];
+                })
+                ->values();
+            $matchedCityIds = $cities->pluck('id')->all();
+            $cities = $cities->take(5)->values();
+
+            // Neighbourhoods matching by name, or in a matching city. Counts
+            // include sub-areas, as the area filter does.
+            $areaRows = DB::table('city_area')
+                ->join('cities', 'cities.id', '=', 'city_area.city_id')
+                ->where(function ($query) use ($like, $matchedCityIds) {
+                    $query->where('city_area.city_area_name', 'LIKE', $like);
+                    if ($matchedCityIds) {
+                        $query->orWhereIn('city_area.city_id', $matchedCityIds);
+                    }
+                })
+                ->limit(200)
+                ->get(['city_area.id', 'city_area.city_area_name as name', 'city_area.city_id', 'cities.name as city']);
+
+            $areas = collect();
+            if ($areaRows->isNotEmpty()) {
+                $allAreas = DB::table('city_area')
+                    ->whereIn('city_id', $areaRows->pluck('city_id')->unique())
+                    ->get(['id', 'parent_id']);
+                $children = [];
+                foreach ($allAreas as $row) {
+                    $children[$row->parent_id][] = $row->id;
+                }
+                $descendants = function ($id) use (&$descendants, $children) {
+                    $ids = [$id];
+                    foreach ($children[$id] ?? [] as $childId) {
+                        $ids = array_merge($ids, $descendants($childId));
+                    }
+                    return $ids;
+                };
+
+                $areaCounts = $this->visiblePropertiesQuery()
+                    ->whereIn('re_properties.city_id', $areaRows->pluck('city_id')->unique())
+                    ->whereNotNull('re_properties.city_area_id')
+                    ->groupBy('re_properties.city_area_id')
+                    ->selectRaw('re_properties.city_area_id, COUNT(*) as total')
+                    ->pluck('total', 'city_area_id');
+
+                $areas = $areaRows
+                    ->map(function ($area) use ($descendants, $areaCounts) {
+                        $area->count = (int) collect($descendants($area->id))->sum(function ($id) use ($areaCounts) {
+                            return $areaCounts[$id] ?? 0;
+                        });
+                        return $area;
+                    })
+                    ->filter(function ($area) {
+                        return $area->count > 0;
+                    })
+                    ->sortBy(function ($area) use ($lower) {
+                        return [str_contains(mb_strtolower($area->name), $lower) ? 0 : 1, -$area->count];
+                    })
+                    ->take(5)
+                    ->values();
+            }
+
+            // Addresses - typed text in the address, or in a matching city.
+            $addresses = $this->visiblePropertiesQuery()
+                ->whereNotNull('re_properties.location')
+                ->where('re_properties.location', '!=', '')
+                ->where(function ($query) use ($like, $matchedCityIds) {
+                    $query->where('re_properties.location', 'LIKE', $like);
+                    if ($matchedCityIds) {
+                        $query->orWhereIn('re_properties.city_id', $matchedCityIds);
+                    }
+                })
+                ->orderByDesc('re_properties.created_at')
+                ->orderByDesc('re_properties.id')
+                ->limit(5)
+                ->with('slugable')
+                ->get(['re_properties.id', 're_properties.location', 're_properties.name'])
+                ->map(function ($property) {
+                    return ['id' => $property->id, 'address' => $property->location, 'url' => $property->url];
+                })
+                ->values();
+
+            // Listing numbers (the id stands in until gem_listing_number is filled).
+            $listings = collect();
+            if ($isNumber) {
+                $listings = $this->visiblePropertiesQuery()
+                    ->where(function ($query) use ($term, $prefix) {
+                        $query->where('re_properties.id', (int) $term)
+                            ->orWhere('re_properties.gem_listing_number', 'LIKE', $prefix);
+                    })
+                    ->limit(3)
+                    ->with('slugable')
+                    ->get(['re_properties.id', 're_properties.location', 're_properties.name', 're_properties.gem_listing_number'])
+                    ->map(function ($property) {
+                        return [
+                            'id' => $property->id,
+                            'number' => (string) ($property->gem_listing_number ?: $property->id),
+                            'address' => $property->location ?: $property->name,
+                            'url' => $property->url,
+                        ];
+                    })
+                    ->values();
+            }
+
+            return [
+                'cities' => $cities->map(function ($city) {
+                    return ['id' => $city->id, 'name' => $city->name, 'state' => $city->state, 'count' => $city->count];
+                })->all(),
+                'areas' => $areas->map(function ($area) {
+                    return ['id' => $area->id, 'name' => $area->name, 'city_id' => $area->city_id, 'city' => $area->city, 'count' => $area->count];
+                })->all(),
+                'addresses' => $addresses->all(),
+                'listings' => $listings->all(),
+            ];
+        });
+
+        return response()->json(['data' => $data]);
+    }
+
     public function getSearchAreaList(Request $request, PropertyInterface $propertyRepository, ProjectInterface $projectRepository, BaseHttpResponse $response)
     {
         if (!$request->ajax()) {

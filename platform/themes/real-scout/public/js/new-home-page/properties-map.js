@@ -1692,6 +1692,272 @@
     drawControl.refresh();
 
     // ---------------------------------------------------------------
+    // Location suggestions: typing in the location box lists matching
+    // cities, neighbourhoods, addresses and (for digits) listing numbers.
+    // A city/neighbourhood pick filters via the same hidden city_id /
+    // keyword[] inputs the home-page handover uses (editing the text again
+    // drops them - see the input listener in the Search block); an
+    // address/listing pick opens that property.
+    // ---------------------------------------------------------------
+    function initLocationSuggestions(input) {
+        var list = document.getElementById('properties-location-suggestions');
+        if (!input || !list || !searchForm) {
+            return;
+        }
+
+        var url = list.getAttribute('data-url');
+        var timer = null;
+        var requestId = 0;
+        var items = [];      // [{ type, data }] in display order
+        var activeIndex = -1;
+
+        function text(key, replacements) {
+            var value = list.getAttribute('data-label-' + key) || '';
+            Object.keys(replacements || {}).forEach(function (name) {
+                value = value.replace(':' + name, replacements[name]);
+            });
+            return value;
+        }
+
+        // Escaped label with the typed part in bold.
+        function highlight(value, term) {
+            value = String(value || '');
+            var index = term ? value.toLowerCase().indexOf(term.toLowerCase()) : -1;
+            if (index === -1) {
+                return escapeHtml(value);
+            }
+            return escapeHtml(value.slice(0, index)) +
+                '<strong>' + escapeHtml(value.slice(index, index + term.length)) + '</strong>' +
+                escapeHtml(value.slice(index + term.length));
+        }
+
+        var ICONS = {
+            city: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 9h.01M15 9h.01M9 13h.01M15 13h.01"/>',
+            area: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+            address: '<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+            listing: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>'
+        };
+
+        function setExpanded(open) {
+            list.hidden = !open;
+            input.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (!open) {
+                activeIndex = -1;
+                input.removeAttribute('aria-activedescendant');
+            }
+        }
+
+        function close() {
+            setExpanded(false);
+        }
+
+        function countLabel(count) {
+            return count === 1 ? text('count-one') : text('count', { count: Number(count).toLocaleString() });
+        }
+
+        function render(data, term) {
+            items = [];
+            var html = '';
+
+            function group(type, labelKey, rows, rowHtml) {
+                if (!rows || !rows.length) {
+                    return;
+                }
+                html += '<li class="properties-search__suggest-group" role="presentation">' + escapeHtml(text(labelKey)) + '</li>';
+                rows.forEach(function (row) {
+                    var index = items.length;
+                    items.push({ type: type, data: row });
+                    html += '<li class="properties-search__suggest-item" role="option" id="properties-suggest-' + index + '"' +
+                        ' data-index="' + index + '" aria-selected="false">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[type] + '</svg>' +
+                        rowHtml(row) + '</li>';
+                });
+            }
+
+            group('listing', 'listings', data.listings, function (row) {
+                return '<span class="properties-search__suggest-text"><span class="properties-search__suggest-main">' +
+                    highlight(text('listing', { number: row.number }), term) + '</span>' +
+                    '<span class="properties-search__suggest-sub">' + escapeHtml(row.address || '') + '</span></span>';
+            });
+            group('city', 'cities', data.cities, function (row) {
+                return '<span class="properties-search__suggest-text"><span class="properties-search__suggest-main">' + highlight(row.name, term) + '</span>' +
+                    (row.state ? '<span class="properties-search__suggest-sub">' + escapeHtml(row.state) + '</span>' : '') + '</span>' +
+                    '<span class="properties-search__suggest-count">' + escapeHtml(countLabel(row.count)) + '</span>';
+            });
+            group('area', 'areas', data.areas, function (row) {
+                return '<span class="properties-search__suggest-text"><span class="properties-search__suggest-main">' + highlight(row.name, term) + '</span>' +
+                    '<span class="properties-search__suggest-sub">' + highlight(row.city, term) + '</span></span>' +
+                    '<span class="properties-search__suggest-count">' + escapeHtml(countLabel(row.count)) + '</span>';
+            });
+            group('address', 'addresses', data.addresses, function (row) {
+                return '<span class="properties-search__suggest-text"><span class="properties-search__suggest-main">' + highlight(row.address, term) + '</span></span>';
+            });
+
+            if (!items.length) {
+                html = '<li class="properties-search__suggest-empty" role="presentation">' + escapeHtml(text('empty')) + '</li>';
+            }
+
+            list.innerHTML = html;
+            activeIndex = -1;
+            input.removeAttribute('aria-activedescendant');
+            setExpanded(document.activeElement === input);
+        }
+
+        function setActive(index) {
+            var rows = list.querySelectorAll('.properties-search__suggest-item');
+            if (!rows.length) {
+                return;
+            }
+            if (index < 0) {
+                index = rows.length - 1;
+            } else if (index >= rows.length) {
+                index = 0;
+            }
+            Array.prototype.forEach.call(rows, function (row, i) {
+                var on = i === index;
+                row.classList.toggle('is-active', on);
+                row.setAttribute('aria-selected', on ? 'true' : 'false');
+                if (on) {
+                    row.scrollIntoView({ block: 'nearest' });
+                }
+            });
+            activeIndex = index;
+            input.setAttribute('aria-activedescendant', 'properties-suggest-' + index);
+        }
+
+        function setHidden(name, value) {
+            var field = searchForm.querySelector('[data-passthrough="' + (name === 'keyword[]' ? 'keyword' : name) + '"]');
+            if (!field) {
+                field = document.createElement('input');
+                field.type = 'hidden';
+                field.name = name;
+                field.setAttribute('data-passthrough', name === 'keyword[]' ? 'keyword' : name);
+                searchForm.appendChild(field);
+            }
+            field.value = value;
+        }
+
+        function dropHidden() {
+            searchForm.querySelectorAll('[data-passthrough="city_id"], [data-passthrough="keyword"]').forEach(function (el) {
+                el.remove();
+            });
+        }
+
+        function submitSearch() {
+            if (typeof searchForm.requestSubmit === 'function') {
+                searchForm.requestSubmit();
+            } else {
+                searchForm.dispatchEvent(new Event('submit', { cancelable: true }));
+            }
+        }
+
+        function pick(index) {
+            var item = items[index];
+            if (!item) {
+                return;
+            }
+            close();
+            requestId++; // ignore any response still on its way
+
+            if (item.type === 'address' || item.type === 'listing') {
+                window.location.href = item.data.url;
+                return;
+            }
+
+            dropHidden();
+            if (item.type === 'city') {
+                input.value = item.data.name;
+                setHidden('city_id', item.data.id);
+            } else {
+                input.value = item.data.name + (item.data.city && item.data.name.indexOf(item.data.city) === -1 ? ', ' + item.data.city : '');
+                setHidden('city_id', item.data.city_id);
+                setHidden('keyword[]', item.data.id);
+            }
+            submitSearch();
+        }
+
+        function fetchSuggestions() {
+            var term = input.value.split(',')[0].trim();
+            var id = ++requestId;
+
+            if (term.length < 2) {
+                items = [];
+                list.innerHTML = '';
+                close();
+                return;
+            }
+
+            fetch(url + '?q=' + encodeURIComponent(term), {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (json) {
+                    if (id !== requestId) {
+                        return; // the visitor kept typing
+                    }
+                    render((json && json.data) || {}, term);
+                })
+                .catch(function () {
+                    if (id === requestId) {
+                        close();
+                    }
+                });
+        }
+
+        input.addEventListener('input', function () {
+            clearTimeout(timer);
+            timer = setTimeout(fetchSuggestions, 250);
+        });
+
+        input.addEventListener('keydown', function (event) {
+            var open = !list.hidden;
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (!open) {
+                    if (items.length) {
+                        setExpanded(true);
+                    }
+                    return;
+                }
+                event.preventDefault();
+                setActive(activeIndex + (event.key === 'ArrowDown' ? 1 : -1));
+            } else if (event.key === 'Enter') {
+                if (open && activeIndex > -1) {
+                    event.preventDefault();
+                    pick(activeIndex);
+                } else {
+                    close(); // plain free-text search, as before
+                }
+            } else if (event.key === 'Escape' && open) {
+                event.preventDefault();
+                close();
+            }
+        });
+
+        // mousedown (not click) so the box keeps focus until the pick.
+        list.addEventListener('mousedown', function (event) {
+            event.preventDefault();
+        });
+        list.addEventListener('click', function (event) {
+            var row = event.target.closest('.properties-search__suggest-item');
+            if (row) {
+                pick(parseInt(row.getAttribute('data-index'), 10));
+            }
+        });
+        list.addEventListener('mousemove', function (event) {
+            var row = event.target.closest('.properties-search__suggest-item');
+            if (row && parseInt(row.getAttribute('data-index'), 10) !== activeIndex) {
+                setActive(parseInt(row.getAttribute('data-index'), 10));
+            }
+        });
+
+        input.addEventListener('blur', function () {
+            setTimeout(close, 120);
+        });
+        searchForm.addEventListener('submit', close);
+    }
+
+    // ---------------------------------------------------------------
     // Search
     // ---------------------------------------------------------------
 
@@ -1742,6 +2008,8 @@
                 });
             });
         }
+
+        initLocationSuggestions(locationInput);
 
         var sortSelect = document.getElementById('properties-sort');
         if (sortSelect) {

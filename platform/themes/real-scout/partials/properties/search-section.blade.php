@@ -74,7 +74,21 @@
                     value="{{ $boundary !== '' ? __('Custom Boundary') : $locationValue }}"
                     placeholder="{{ __('City, Neighborhood, Address or MLS Number') }}" autocomplete="off"
                     data-boundary-label="{{ __('Custom Boundary') }}"
+                    role="combobox" aria-autocomplete="list" aria-expanded="false"
+                    aria-controls="properties-location-suggestions"
                     @if ($boundary !== '') class="is-boundary" disabled @endif>
+                {{-- Typing suggestions - filled by properties-map.js from public.ajax.location-suggestions. --}}
+                <ul class="properties-search__suggest" id="properties-location-suggestions" role="listbox" hidden
+                    aria-label="{{ __('Location suggestions') }}"
+                    data-url="{{ route('public.ajax.location-suggestions') }}"
+                    data-label-cities="{{ __('Cities') }}"
+                    data-label-areas="{{ __('Neighbourhoods') }}"
+                    data-label-addresses="{{ __('Addresses') }}"
+                    data-label-listings="{{ __('Listings') }}"
+                    data-label-listing="{{ __('Listing #:number') }}"
+                    data-label-count="{{ __(':count listings') }}"
+                    data-label-count-one="{{ __('1 listing') }}"
+                    data-label-empty="{{ __('No matching places') }}"></ul>
                 <button type="button" class="properties-search__clear" id="properties-boundary-clear"
                     aria-label="{{ __('Clear custom boundary') }}" @if ($boundary === '') hidden @endif>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>

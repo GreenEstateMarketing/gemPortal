@@ -55,6 +55,7 @@
 /* ---------- Location ---------- */
 .properties-search__location {
     position: relative;
+    z-index: 2; /* its suggestions list must cover the selects below it on narrow screens */
     flex: 1 1 auto;
     min-width: 0;
     margin: 0;
@@ -91,6 +92,108 @@
     outline: none;
     border-color: var(--ps-green);
     background: #ffffff;
+}
+
+/* ---------- Location suggestions (properties-map.js) ----------
+   The section sits above the map below it (Leaflet controls are z 1000)
+   but under the sticky navbar (1030), so the list floats over the map. */
+.properties-search {
+    position: relative;
+    z-index: 1010;
+}
+
+.properties-search__suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: min(420px, 60vh);
+    margin: 0;
+    padding: 6px 0;
+    overflow-y: auto;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid var(--ps-field-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(16, 24, 32, 0.16);
+}
+
+.properties-search__suggest[hidden] {
+    display: none;
+}
+
+.properties-search__suggest-group {
+    padding: 10px 16px 4px;
+    color: var(--ps-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.properties-search__suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 16px;
+    color: var(--ps-text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.properties-search__suggest-item svg {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    color: var(--ps-muted);
+}
+
+.properties-search__suggest-item.is-active {
+    background: #eef7ec;
+}
+
+.properties-search__suggest-item.is-active svg {
+    color: var(--ps-green);
+}
+
+.properties-search__suggest-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.properties-search__suggest-main,
+.properties-search__suggest-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.properties-search__suggest-main strong {
+    color: var(--ps-green-dark);
+    font-weight: 700;
+}
+
+.properties-search__suggest-sub {
+    color: var(--ps-muted);
+    font-size: 12px;
+}
+
+.properties-search__suggest-count {
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ps-field-bg);
+    color: var(--ps-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.properties-search__suggest-empty {
+    padding: 12px 16px;
+    color: var(--ps-muted);
+    font-size: 14px;
 }
 
 /* Boundary drawn on the map: the box reads "Custom Boundary" (disabled so
