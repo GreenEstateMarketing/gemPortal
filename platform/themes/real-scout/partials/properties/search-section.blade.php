@@ -33,7 +33,12 @@
     // the box so it's clear what's being filtered, and clearing the box
     // searches all properties. Only when that city actually has listings,
     // so nobody lands on an empty page.
-    if ($locationValue === '' && ! request()->hasAny(['location', 'city_id', 'keyword'])) {
+    // A boundary drawn on the map (?boundary=lat,lng|...) replaces the
+    // typed location - the box just says "Custom Boundary" (see
+    // properties-map.js, which draws the shape back on load).
+    $boundary = is_string(request('boundary')) ? (string) request('boundary') : '';
+
+    if ($locationValue === '' && $boundary === '' && ! request()->hasAny(['location', 'city_id', 'keyword'])) {
         $visitorLocation = session('visitor_location', []);
         $visitorCityId = ($visitorLocation['source'] ?? 'default') !== 'default' ? ($visitorLocation['city_id'] ?? null) : null;
 
@@ -65,8 +70,16 @@
             <label class="properties-search__location">
                 <svg class="properties-search__pin" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
                 <span class="sr-only">{{ __('Location') }}</span>
-                <input type="text" name="location" id="properties-search-location" value="{{ $locationValue }}"
-                    placeholder="{{ __('City, Neighborhood, Address or MLS Number') }}" autocomplete="off">
+                <input type="text" name="location" id="properties-search-location"
+                    value="{{ $boundary !== '' ? __('Custom Boundary') : $locationValue }}"
+                    placeholder="{{ __('City, Neighborhood, Address or MLS Number') }}" autocomplete="off"
+                    data-boundary-label="{{ __('Custom Boundary') }}"
+                    @if ($boundary !== '') class="is-boundary" disabled @endif>
+                <button type="button" class="properties-search__clear" id="properties-boundary-clear"
+                    aria-label="{{ __('Clear custom boundary') }}" @if ($boundary === '') hidden @endif>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
+                <input type="hidden" name="boundary" id="properties-boundary-input" value="{{ $boundary }}">
             </label>
 
             <div class="properties-search__controls">
@@ -133,11 +146,11 @@
             </div>
 
             @foreach ($passThrough as $field)
-                @if (filled($searchInput[$field] ?? null) && ! is_array($searchInput[$field]))
+                @if (filled($searchInput[$field] ?? null) && ! is_array($searchInput[$field]) && ! ($boundary !== '' && $field === 'city_id'))
                     <input type="hidden" name="{{ $field }}" value="{{ $searchInput[$field] }}" data-passthrough="{{ $field }}">
                 @endif
             @endforeach
-            @foreach ((array) request('keyword', []) as $areaId)
+            @foreach ($boundary !== '' ? [] : (array) request('keyword', []) as $areaId)
                 @if (is_scalar($areaId) && ctype_digit((string) $areaId))
                     <input type="hidden" name="keyword[]" value="{{ $areaId }}" data-passthrough="keyword">
                 @endif

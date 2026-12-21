@@ -69,7 +69,13 @@
             data-login-url="{{ url('/member-login') }}"
             data-visitor-lat="{{ session('visitor_location.lat') }}"
             data-visitor-lng="{{ session('visitor_location.lng') }}"
-            data-visitor-source="{{ session('visitor_location.source') }}"></div>
+            data-visitor-source="{{ session('visitor_location.source') }}"
+            data-label-draw="{{ __('Draw boundary') }}"
+            data-label-redraw="{{ __('Redraw boundary') }}"
+            data-label-draw-hint="{{ __('Click on the map to add points. Click the first point to finish.') }}"
+            data-label-draw-undo="{{ __('Undo point') }}"
+            data-label-draw-finish="{{ __('Finish') }}"
+            data-label-draw-cancel="{{ __('Cancel') }}"></div>
     </div>
 </section>
 

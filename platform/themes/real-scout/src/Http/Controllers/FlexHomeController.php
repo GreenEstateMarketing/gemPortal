@@ -206,7 +206,7 @@ class FlexHomeController extends PublicController
         $skipDefault = !empty($filters['no_location_default']);
         unset($filters['no_location_default']);
 
-        $userSuppliedLocation = !empty($filters['city_id']) || !empty($filters['location']);
+        $userSuppliedLocation = !empty($filters['city_id']) || !empty($filters['location']) || !empty($filters['boundary']);
 
         if ($userSuppliedLocation || $skipDefault) {
             return app(PropertyInterface::class)->getPropertiesByMap($filters, $params);
@@ -269,6 +269,22 @@ class FlexHomeController extends PublicController
             ],
             'order_by' => ['re_properties.created_at' => 'DESC'],
         ];
+
+        // A boundary drawn on the map came back empty: show what's outside it
+        // (same other filters) before relaxing anything else.
+        if (!empty($filters['boundary'])) {
+            $filters['boundary'] = null;
+
+            $properties = app(PropertyInterface::class)->getPropertiesByMap($filters, $suggestionParams);
+
+            if ($properties->total() > 0) {
+                return [
+                    'scope' => 'boundary',
+                    'text' => __('Properties outside your boundary.'),
+                    'data' => PropertyResource::collection($properties),
+                ];
+            }
+        }
 
         if (!empty($filters['keyword'])) {
             $withoutArea = $filters;

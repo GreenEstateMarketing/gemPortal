@@ -856,7 +856,8 @@
             return;
         }
         pendingFit = false;
-        map.fitBounds(clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
+        // A drawn boundary is what the visitor asked to look at - keep it in view.
+        map.fitBounds(boundaryLayer ? boundaryLayer.getBounds() : clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
     }
 
     if (listPane) {
@@ -1392,6 +1393,305 @@
     })();
 
     // ---------------------------------------------------------------
+    // Custom boundary: click points on the map to outline an area and
+    // search only inside it. Sent as boundary=lat,lng|lat,lng|... (a
+    // hidden form field, so list, pins, the Filters count and the URL all
+    // carry it). While it's set, the location box reads "Custom Boundary"
+    // and is disabled; its x clears the boundary and searches again.
+    // ---------------------------------------------------------------
+    var MAX_BOUNDARY_POINTS = 100;
+    var BOUNDARY_STYLE = { color: '#2e8b22', weight: 3, fillColor: '#2e8b22', fillOpacity: 0.12 };
+    var boundaryLayer = null;
+    var boundaryInput = document.getElementById('properties-boundary-input');
+    var boundaryClear = document.getElementById('properties-boundary-clear');
+    var locationBox = document.getElementById('properties-search-location');
+
+    function canvasLabel(key, fallback) {
+        return canvas.getAttribute('data-label-' + key) || fallback;
+    }
+
+    function serializeBoundary(latlngs) {
+        return latlngs.map(function (latlng) {
+            var p = L.latLng(latlng).wrap();
+            return p.lat.toFixed(6) + ',' + p.lng.toFixed(6);
+        }).join('|');
+    }
+
+    function parseBoundary(value) {
+        var points = String(value || '').split('|').map(function (pair) {
+            var parts = pair.split(',');
+            var lat = parseFloat(parts[0]);
+            var lng = parseFloat(parts[1]);
+            return parts.length === 2 && !isNaN(lat) && !isNaN(lng) ? L.latLng(lat, lng) : null;
+        });
+        return points.length >= 3 && points.indexOf(null) === -1 ? points : null;
+    }
+
+    function syncUrlFromForm() {
+        if (!searchForm) {
+            return;
+        }
+        var raw = buildRawQueryParams(searchForm);
+        history.replaceState(null, '', window.location.pathname + (raw.toString() ? '?' + raw.toString() : ''));
+    }
+
+    function showBoundary(latlngs) {
+        if (boundaryLayer) {
+            map.removeLayer(boundaryLayer);
+        }
+        boundaryLayer = L.polygon(latlngs, BOUNDARY_STYLE).addTo(map);
+        boundaryLayer.bringToBack();
+        if (canvas.clientWidth && canvas.clientHeight) {
+            map.fitBounds(boundaryLayer.getBounds(), { padding: [40, 40] });
+        }
+        drawControl.refresh();
+    }
+
+    // Reflects the boundary in the search bar (no search run here).
+    function setBoundaryField(value) {
+        if (boundaryInput) {
+            boundaryInput.value = value;
+        }
+        if (locationBox) {
+            if (value) {
+                locationBox.value = locationBox.getAttribute('data-boundary-label') || 'Custom Boundary';
+                locationBox.disabled = true;
+                locationBox.classList.add('is-boundary');
+            } else if (locationBox.disabled) {
+                locationBox.value = '';
+                locationBox.disabled = false;
+                locationBox.classList.remove('is-boundary');
+            }
+        }
+        if (boundaryClear) {
+            boundaryClear.hidden = !value;
+        }
+        if (value && searchForm) {
+            // The boundary is the location now - drop a city/area handed
+            // over from the home page.
+            searchForm.querySelectorAll('[data-passthrough="city_id"], [data-passthrough="keyword"]').forEach(function (el) {
+                el.remove();
+            });
+        }
+    }
+
+    function searchAgain() {
+        syncUrlFromForm();
+        runSearch(buildSearchParams(searchForm), 1);
+    }
+
+    function applyBoundary(latlngs) {
+        showBoundary(latlngs);
+        setBoundaryField(serializeBoundary(latlngs));
+        searchAgain();
+    }
+
+    function clearBoundary() {
+        if (boundaryLayer) {
+            map.removeLayer(boundaryLayer);
+            boundaryLayer = null;
+        }
+        setBoundaryField('');
+        drawControl.refresh();
+        searchAgain();
+    }
+
+    if (boundaryClear) {
+        boundaryClear.addEventListener('click', function (event) {
+            event.preventDefault();
+            clearBoundary();
+            if (locationBox) {
+                locationBox.focus();
+            }
+        });
+    }
+
+    // --- Drawing mode ---
+    var drawing = null; // { points, vertices, line, guide } while drawing
+
+    function stopDrawing() {
+        if (!drawing) {
+            return;
+        }
+        map.removeLayer(drawing.vertices);
+        map.removeLayer(drawing.line);
+        map.removeLayer(drawing.guide);
+        map.off('click', onDrawClick);
+        map.off('mousemove', onDrawMove);
+        map.off('dblclick', onDrawDblClick);
+        document.removeEventListener('keydown', onDrawKey, true);
+        map.doubleClickZoom.enable();
+        canvas.classList.remove('is-drawing');
+        if (boundaryLayer) {
+            boundaryLayer.setStyle({ opacity: 1, fillOpacity: BOUNDARY_STYLE.fillOpacity });
+        }
+        drawing = null;
+        drawControl.refresh();
+    }
+
+    function finishDrawing() {
+        if (!drawing || drawing.points.length < 3) {
+            return;
+        }
+        var points = drawing.points.slice();
+        stopDrawing();
+        applyBoundary(points);
+    }
+
+    function redrawSketch() {
+        drawing.vertices.clearLayers();
+        drawing.points.forEach(function (latlng, index) {
+            var vertex = L.circleMarker(latlng, {
+                radius: index === 0 ? 7 : 5,
+                color: '#2e8b22',
+                weight: 2,
+                fillColor: '#ffffff',
+                fillOpacity: 1,
+                bubblingMouseEvents: false,
+                className: index === 0 ? 'gp-draw-vertex gp-draw-vertex--first' : 'gp-draw-vertex'
+            });
+            if (index === 0) {
+                vertex.on('click', function () {
+                    finishDrawing();
+                });
+            }
+            drawing.vertices.addLayer(vertex);
+        });
+        drawing.line.setLatLngs(drawing.points);
+        drawing.guide.setLatLngs([]);
+        drawControl.refresh();
+    }
+
+    function onDrawClick(event) {
+        var last = drawing.points[drawing.points.length - 1];
+        // The two clicks of a double-click land on the same spot - only one point.
+        if (last && map.latLngToContainerPoint(last).distanceTo(event.containerPoint) < 6) {
+            return;
+        }
+        drawing.points.push(event.latlng);
+        redrawSketch();
+        if (drawing.points.length >= MAX_BOUNDARY_POINTS) {
+            finishDrawing();
+        }
+    }
+
+    function onDrawMove(event) {
+        var last = drawing.points[drawing.points.length - 1];
+        drawing.guide.setLatLngs(last ? [last, event.latlng, drawing.points[0]] : []);
+    }
+
+    function onDrawDblClick() {
+        finishDrawing();
+    }
+
+    function undoPoint() {
+        if (drawing && drawing.points.length) {
+            drawing.points.pop();
+            redrawSketch();
+        }
+    }
+
+    function onDrawKey(event) {
+        var tag = event.target && event.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+            return;
+        }
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            stopDrawing();
+        } else if (event.key === 'Backspace' || event.key === 'Delete') {
+            event.preventDefault();
+            undoPoint();
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            finishDrawing();
+        }
+    }
+
+    function startDrawing() {
+        if (drawing) {
+            return;
+        }
+        if (typeof clearHoverBubble === 'function') {
+            clearHoverBubble();
+        }
+        map.closePopup();
+        drawing = {
+            points: [],
+            vertices: L.layerGroup().addTo(map),
+            line: L.polyline([], { color: '#2e8b22', weight: 3, interactive: false }).addTo(map),
+            guide: L.polyline([], { color: '#2e8b22', weight: 2, dashArray: '6 6', interactive: false }).addTo(map)
+        };
+        // The old boundary stays (faded) until the new one is finished.
+        if (boundaryLayer) {
+            boundaryLayer.setStyle({ opacity: 0.35, fillOpacity: 0.04 });
+        }
+        map.doubleClickZoom.disable();
+        canvas.classList.add('is-drawing');
+        map.on('click', onDrawClick);
+        map.on('mousemove', onDrawMove);
+        map.on('dblclick', onDrawDblClick);
+        document.addEventListener('keydown', onDrawKey, true);
+        drawControl.refresh();
+    }
+
+    var DrawControl = L.Control.extend({
+        options: { position: 'topleft' },
+        onAdd: function () {
+            var box = L.DomUtil.create('div', 'gp-draw-control');
+            box.innerHTML =
+                '<button type="button" class="gp-draw-control__start">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                        '<path d="M5 19 3 7l9-4 9 6-3 10z"/><circle cx="3" cy="7" r="1.6" fill="currentColor"/><circle cx="12" cy="3" r="1.6" fill="currentColor"/><circle cx="21" cy="9" r="1.6" fill="currentColor"/><circle cx="18" cy="19" r="1.6" fill="currentColor"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/>' +
+                    '</svg><span></span>' +
+                '</button>' +
+                '<div class="gp-draw-control__panel" hidden>' +
+                    '<p class="gp-draw-control__hint"></p>' +
+                    '<div class="gp-draw-control__actions">' +
+                        '<button type="button" class="gp-draw-control__btn" data-draw="undo"></button>' +
+                        '<button type="button" class="gp-draw-control__btn gp-draw-control__btn--primary" data-draw="finish"></button>' +
+                        '<button type="button" class="gp-draw-control__btn" data-draw="cancel"></button>' +
+                    '</div>' +
+                '</div>';
+            box.querySelector('.gp-draw-control__hint').textContent = canvasLabel('draw-hint', 'Click on the map to add points. Click the first point to finish.');
+            box.querySelector('[data-draw="undo"]').textContent = canvasLabel('draw-undo', 'Undo point');
+            box.querySelector('[data-draw="finish"]').textContent = canvasLabel('draw-finish', 'Finish');
+            box.querySelector('[data-draw="cancel"]').textContent = canvasLabel('draw-cancel', 'Cancel');
+
+            L.DomEvent.disableClickPropagation(box);
+            L.DomEvent.disableScrollPropagation(box);
+
+            box.querySelector('.gp-draw-control__start').addEventListener('click', startDrawing);
+            box.querySelector('[data-draw="undo"]').addEventListener('click', undoPoint);
+            box.querySelector('[data-draw="finish"]').addEventListener('click', finishDrawing);
+            box.querySelector('[data-draw="cancel"]').addEventListener('click', stopDrawing);
+
+            this._box = box;
+            return box;
+        },
+        refresh: function () {
+            var box = this._box;
+            if (!box) {
+                return;
+            }
+            var start = box.querySelector('.gp-draw-control__start');
+            start.hidden = !!drawing;
+            start.querySelector('span').textContent = boundaryLayer
+                ? canvasLabel('redraw', 'Redraw boundary')
+                : canvasLabel('draw', 'Draw boundary');
+            box.querySelector('.gp-draw-control__panel').hidden = !drawing;
+            if (drawing) {
+                box.querySelector('[data-draw="undo"]').disabled = !drawing.points.length;
+                box.querySelector('[data-draw="finish"]').disabled = drawing.points.length < 3;
+            }
+        }
+    });
+
+    var drawControl = new DrawControl();
+    map.addControl(drawControl);
+    drawControl.refresh();
+
+    // ---------------------------------------------------------------
     // Search
     // ---------------------------------------------------------------
 
@@ -1416,6 +1716,19 @@
         // first load is just a normal search with whatever it holds (no
         // filters = the server's visitor-location default, as before).
         var initialPage = parseInt(new URLSearchParams(window.location.search).get('page'), 10);
+
+        // ?boundary= (reload / shared link): draw it back. An unreadable
+        // value is dropped so the box doesn't claim a boundary that isn't there.
+        if (boundaryInput && boundaryInput.value) {
+            var initialBoundary = parseBoundary(boundaryInput.value);
+            if (initialBoundary) {
+                showBoundary(initialBoundary);
+                setBoundaryField(boundaryInput.value);
+            } else {
+                setBoundaryField('');
+            }
+        }
+
         runSearch(buildSearchParams(searchForm), initialPage > 0 ? initialPage : 1);
 
         // A city/area handed over from the home page sits in hidden inputs

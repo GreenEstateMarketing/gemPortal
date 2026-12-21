@@ -1199,3 +1199,119 @@
     right: auto;
     left: 10px;
 }
+
+/* =========================================================
+   CUSTOM BOUNDARY DRAW CONTROL (properties-map.js)
+   ========================================================= */
+.gp-draw-control {
+    font-family: var(--header-font-body);
+}
+
+.gp-draw-control__start {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--gp-line);
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--gp-text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 10px rgba(16, 24, 32, 0.18);
+    cursor: pointer;
+}
+
+.gp-draw-control__start svg {
+    width: 18px;
+    height: 18px;
+    color: var(--gp-green);
+}
+
+.gp-draw-control__start:hover,
+.gp-draw-control__start:focus-visible {
+    border-color: var(--gp-green);
+    color: var(--gp-green-dark);
+    outline: none;
+}
+
+.gp-draw-control__start[hidden],
+.gp-draw-control__panel[hidden] {
+    display: none;
+}
+
+.gp-draw-control__panel {
+    width: 250px;
+    max-width: calc(100vw - 90px);
+    padding: 12px;
+    border: 1px solid var(--gp-line);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(16, 24, 32, 0.18);
+}
+
+.gp-draw-control__hint {
+    margin: 0 0 10px;
+    color: var(--gp-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.gp-draw-control__actions {
+    display: flex;
+    gap: 6px;
+}
+
+.gp-draw-control__btn {
+    flex: 1 1 auto;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--gp-line);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--gp-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gp-draw-control__btn--primary {
+    border-color: var(--gp-green);
+    background: var(--gp-green);
+    color: #ffffff;
+}
+
+.gp-draw-control__btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.gp-draw-control__btn:not(:disabled):hover {
+    border-color: var(--gp-green);
+}
+
+.gp-draw-control__btn--primary:not(:disabled):hover {
+    background: var(--gp-green-dark);
+}
+
+/* While drawing, clicks go to the map: pins and popups are not clickable. */
+.properties-map-canvas.is-drawing,
+.properties-map-canvas.is-drawing .leaflet-interactive {
+    cursor: crosshair;
+}
+
+.properties-map-canvas.is-drawing .leaflet-marker-pane,
+.properties-map-canvas.is-drawing .leaflet-popup-pane {
+    pointer-events: none;
+}
+
+.properties-map-canvas.is-drawing .leaflet-marker-pane * {
+    pointer-events: none !important;
+}
+
+.properties-map-canvas.is-drawing .gp-draw-vertex--first {
+    cursor: pointer;
+}

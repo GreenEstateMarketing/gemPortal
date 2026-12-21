@@ -436,7 +436,19 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             'longitude' => null,
             'points' => null,
             'f' => null,
+            'boundary' => null,
         ], $filters);
+
+        // A boundary drawn on the /properties map is the location filter:
+        // it replaces any city/area/typed location in the same search.
+        $boundary = $this->parseBoundary($filters['boundary']);
+        if ($boundary) {
+            $filters['keyword'] = null;
+            $filters['city_id'] = null;
+            $filters['city'] = null;
+            $filters['location'] = null;
+            $filters['country_id'] = null;
+        }
 
         switch ($filters['sort_by']) {
             case 'date_asc':
@@ -664,34 +676,21 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                     return $query;
                 });
         }
-        if (isset($filters['coordinates']) && count($filters['coordinates']) > 0) {
+        if ($boundary) {
+            // Bounding box first (indexed, cheap), then the exact
+            // point-in-polygon test. The WKT is a binding, never inlined.
+            $lats = array_column($boundary, 0);
+            $lngs = array_column($boundary, 1);
+            $wkt = 'POLYGON((' . implode(',', array_map(function ($point) {
+                return $point[1] . ' ' . $point[0];
+            }, $boundary)) . '))';
+
             $this->model = $this->model
-                ->where(function ($query) use ($filters) {
-
-                    $coordinates = $filters['coordinates'];
-
-                    // Round coordinates to 6 decimal places for better comparison
-                    $polygon = [];
-                    foreach ($coordinates as $coordinate) {
-                        $polygon[] = [round($coordinate['lng'], 6), round($coordinate['lat'], 6)]; // GeoJSON format: [longitude, latitude]
-                    }
-
-                    // Add the first point again to close the polygon
-                    $polygon[] = [round($coordinates[0]['lng'], 6), round($coordinates[0]['lat'], 6)];
-
-                    // Debug the generated polygon
-                    $polygonText = "POLYGON((" . implode(',', array_map(function ($point) {
-                        return $point[0] . ' ' . $point[1];
-                    }, $polygon)) . "))";
-
-                    // Use a spatial query to check if the point is inside the polygon
-                    $query->whereRaw('ST_Contains(
-                        ST_GeomFromText("' . $polygonText . '"), 
-                        POINT(longitude, latitude)
-                    )');
-
-                    return $query;
-                });
+                ->whereNotNull('re_properties.latitude')
+                ->whereNotNull('re_properties.longitude')
+                ->whereBetween('re_properties.latitude', [min($lats), max($lats)])
+                ->whereBetween('re_properties.longitude', [min($lngs), max($lngs)])
+                ->whereRaw('ST_Contains(ST_GeomFromText(?), POINT(re_properties.longitude, re_properties.latitude))', [$wkt]);
         }
 
         if ($filters['city'] !== null) {
@@ -947,5 +946,48 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
         }
 
         return $query;
+    }
+
+    /**
+     * Parse a map-drawn boundary ("lat,lng|lat,lng|...") into a closed ring
+     * of [lat, lng] pairs. Anything malformed returns null, so the filter is
+     * simply skipped rather than erroring.
+     *
+     * @param mixed $value
+     * @return array<int, array{0: float, 1: float}>|null
+     */
+    protected function parseBoundary($value): ?array
+    {
+        if (!is_string($value) || $value === '' || strlen($value) > 5000) {
+            return null;
+        }
+
+        $points = [];
+        foreach (explode('|', $value) as $pair) {
+            $parts = explode(',', $pair);
+            if (count($parts) !== 2 || !is_numeric($parts[0]) || !is_numeric($parts[1])) {
+                return null;
+            }
+
+            $lat = round((float) $parts[0], 6);
+            $lng = round((float) $parts[1], 6);
+            if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) {
+                return null;
+            }
+
+            $points[] = [$lat, $lng];
+        }
+
+        if ($points && $points[0] === end($points)) {
+            array_pop($points);
+        }
+
+        if (count($points) < 3 || count($points) > 100) {
+            return null;
+        }
+
+        $points[] = $points[0];
+
+        return $points;
     }
 }

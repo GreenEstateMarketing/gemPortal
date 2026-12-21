@@ -93,6 +93,51 @@
     background: #ffffff;
 }
 
+/* Boundary drawn on the map: the box reads "Custom Boundary" (disabled so
+   it isn't sent as a typed location) with a clear (x) button. */
+.properties-search__location input.is-boundary {
+    padding-right: 48px;
+    color: var(--ps-green-dark);
+    font-weight: 600;
+    opacity: 1;
+    -webkit-text-fill-color: var(--ps-green-dark);
+    cursor: default;
+}
+
+.properties-search__clear {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ps-field-border);
+    color: var(--ps-text);
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.properties-search__clear[hidden] {
+    display: none;
+}
+
+.properties-search__clear svg {
+    width: 14px;
+    height: 14px;
+}
+
+.properties-search__clear:hover,
+.properties-search__clear:focus-visible {
+    background: var(--ps-green);
+    color: #ffffff;
+    outline: none;
+}
+
 /* ---------- Selects + buttons ---------- */
 .properties-search__controls {
     display: flex;
@@ -740,6 +785,15 @@ body.properties-filters-open {
 
 [dir="rtl"] .properties-search__location input {
     padding: 0 48px 0 16px;
+}
+
+[dir="rtl"] .properties-search__location input.is-boundary {
+    padding-left: 48px;
+}
+
+[dir="rtl"] .properties-search__clear {
+    right: auto;
+    left: 10px;
 }
 
 [dir="rtl"] .properties-search__select::after {
