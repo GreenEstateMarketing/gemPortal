@@ -83,7 +83,7 @@
             <div class="hero__content">
                 <span class="hero__eyebrow">
                     <i class="icon-home"></i>
-                    {{ __('Find Your Perfect Place') }}
+                    {{ __('Find Your Perfect Space') }}
                 </span>
                 @php
                     // Same visibility rules as the public listing
@@ -100,8 +100,8 @@
                     });
                 @endphp
                 <h1 class="hero__heading">
-                    {{ __('Find a Place') }}<br>
-                    <span class="hero__heading--accent">{{ __('from :count listings from verified realtors', ['count' => number_format($heroPropertyCount)]) }}</span>
+                    {{ __('Start your search with') }}<br>
+                    <span class="hero__heading--accent">{{ __(':count verified listings from trusted local realtors', ['count' => number_format($heroPropertyCount)]) }}</span>
                 </h1>
                 <p class="hero__text">
                     {{ __('Discover premium homes, apartments, commercial properties and plots with GREEN PROPERTIES. Your trusted partner for buying, selling and renting real estate.') }}
