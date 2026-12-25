@@ -85,10 +85,12 @@ class Category extends BaseModel
         // that TTL happened to expire.
         static::saved(function () {
             Cache::forget('wizard_ref_categories_v3');
+            \Botble\RealEstate\Supports\OfferedCategories::forget();
         });
 
         static::deleted(function () {
             Cache::forget('wizard_ref_categories_v3');
+            \Botble\RealEstate\Supports\OfferedCategories::forget();
         });
     }
 }

@@ -463,20 +463,13 @@
                                             // and the identical "project" tab block below both reuse it.
                                             // Cached in English (db_untranslated) and translated for
                                             // the visitor's locale after reading.
-                                            $categoryTree = \Illuminate\Support\Facades\Cache::remember('public_category_tree', now()->addMinutes(30), fn () => db_untranslated(function () {
-                                                $categoryRepo = app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class);
-                                                $tree = [];
-                                                foreach ($categoryRepo->pluck('re_categories.name', 're_categories.id', ['parent_id' => 0]) as $categoryId => $categoryName) {
-                                                    $tree[$categoryId] = [
-                                                        'name' => $categoryName,
-                                                        'children' => $categoryRepo->pluck('re_categories.name', 're_categories.id', ['parent_id' => $categoryId]),
-                                                    ];
-                                                }
-                                                return $tree;
-                                            }));
-                                            foreach ($categoryTree as $treeId => $treeNode) {
-                                                $categoryTree[$treeId]['name'] = db_trans($treeNode['name']);
-                                                $categoryTree[$treeId]['children'] = db_trans_list($treeNode['children']);
+                                            // SCRUM-122 - the categories the site offers (already translated).
+                                            $categoryTree = [];
+                                            foreach (\Botble\RealEstate\Supports\OfferedCategories::tree() as $offeredGroup) {
+                                                $categoryTree[$offeredGroup->id] = [
+                                                    'name' => $offeredGroup->name,
+                                                    'children' => collect($offeredGroup->children)->pluck('name', 'id'),
+                                                ];
                                             }
                                         @endphp
                                         <div class="property-category-search-dropdown" style="display:none">

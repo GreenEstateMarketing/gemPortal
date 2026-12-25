@@ -33,6 +33,8 @@
     $propertyCategoryCards = \Botble\RealEstate\Models\Category::query()
         ->where('status', \Botble\Base\Enums\BaseStatusEnum::PUBLISHED)
         ->where('parent_id', '!=', 0)
+        // SCRUM-122 - only the sub-categories the site offers.
+        ->whereIn('id', \Botble\RealEstate\Supports\OfferedCategories::ids())
         ->inRandomOrder()
         ->limit(5)
         ->get();

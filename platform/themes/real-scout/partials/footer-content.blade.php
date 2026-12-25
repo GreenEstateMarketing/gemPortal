@@ -12,9 +12,8 @@
     See footer.blade.php for notes on the dynamic data used below.
 --}}
 @php
-    $footerCategoryIds = \Botble\RealEstate\Models\Category::query()
-        ->whereIn('name', ['House', 'Flat', 'COMMERCIAL', 'PLOTS'])
-        ->pluck('id', 'name');
+    // SCRUM-122 - the main categories the site offers (Residential, Plots...).
+    $footerCategories = \Botble\RealEstate\Supports\OfferedCategories::tree();
 
     $footerPageNames = ['About us', 'Contact', 'Privacy Policy', 'Terms & Conditions', 'FAQ', 'Shipping/Delivery Policy', 'Disclaimer'];
     $footerPages = \Botble\Page\Models\Page::query()->whereIn('name', $footerPageNames)->pluck('id', 'name');
@@ -106,27 +105,13 @@
             <div class="site-footer__col">
                 <h4 class="site-footer__heading">{{ __('Property Types') }}</h4>
                 <ul class="site-footer__links">
-                    <li>
-                        <a href="{{ route('public.properties', ['category_id' => $footerCategoryIds->get('House')]) }}">
-                            {{ __('Houses') }}
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('public.properties', ['category_id' => $footerCategoryIds->get('Flat')]) }}">
-                            {{ __('Apartments') }}
-                        </a>
-                    </li>
-                    <li><a href="{{ route('public.properties') }}">{{ __('Villas') }}</a></li>
-                    <li>
-                        <a href="{{ route('public.properties', ['category_id' => $footerCategoryIds->get('COMMERCIAL')]) }}">
-                            {{ __('Commercial') }}
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('public.properties', ['category_id' => $footerCategoryIds->get('PLOTS')]) }}">
-                            {{ __('Plots & Land') }}
-                        </a>
-                    </li>
+                    @foreach ($footerCategories as $footerCategory)
+                        <li>
+                            <a href="{{ route('public.properties', ['category_id' => $footerCategory->id]) }}">
+                                {{ __($footerCategory->name) }}
+                            </a>
+                        </li>
+                    @endforeach
                     <li><a href="{{ route('wanted') }}">{{ __('Wanted Properties') }}</a></li>
                 </ul>
             </div>

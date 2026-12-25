@@ -17,7 +17,8 @@ class AgentApplicationApplyController extends Controller
      */
     public function create()
     {
-        $categories = Category::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->get(['id', 'name']);
+        // SCRUM-122 - specialties are the categories the site offers.
+        $categories = collect(\Botble\RealEstate\Supports\OfferedCategories::flat());
 
         return Theme::scope('real-estate.agent-application.create', compact('categories'))->render();
     }

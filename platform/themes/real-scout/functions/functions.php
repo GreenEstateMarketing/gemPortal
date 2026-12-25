@@ -961,46 +961,11 @@ if (! function_exists('theme_search_category_tree')) {
      */
     function theme_search_category_tree(): array
     {
-        // Cached in English and translated per visitor after reading, so one
-        // cache entry serves every locale.
-        $tree = \Illuminate\Support\Facades\Cache::remember('search_bar_category_tree_v1', now()->addDay(), fn () => db_untranslated(function () {
-            $repository = app(\Botble\RealEstate\Repositories\Interfaces\CategoryInterface::class);
-            $columns = ['id', 'name', 'parent_id', 'for_sale', 'for_rent'];
-            $toPlain = function ($category) {
-                return (object) [
-                    'id' => $category->id,
-                    'name' => $category->name,
-                    'for_sale' => (bool) $category->for_sale,
-                    'for_rent' => (bool) $category->for_rent,
-                ];
-            };
-
-            $tree = [];
-            foreach ($repository->allBy(['parent_id' => 0], [], $columns) as $parent) {
-                $node = $toPlain($parent);
-                $node->children = $repository->allBy(['parent_id' => $parent->id], [], $columns)
-                    ->map($toPlain)
-                    ->all();
-                $tree[] = $node;
-            }
-
-            return $tree;
-        }));
-
-        $translate = function ($node) {
-            $node = clone $node;
-            $node->name = db_trans($node->name);
-
-            return $node;
-        };
-
-        return array_map(function ($parent) use ($translate) {
-            $parent = $translate($parent);
-            $parent->children = array_map($translate, $parent->children ?? []);
-
-            return $parent;
-        }, $tree);
+        // SCRUM-122 - the categories the site offers (OfferedCategories),
+        // already translated for the visitor.
+        return \Botble\RealEstate\Supports\OfferedCategories::tree();
     }
+
 }
 
 if (! function_exists('theme_search_cities')) {

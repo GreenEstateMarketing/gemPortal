@@ -2,7 +2,7 @@
     /properties advanced Filters modal ("Advanced Search Filters" spec).
 
     What it shows comes from SearchFilters (plugins/real-estate/.../PropertyAttributes):
-      - a property-type picker (All / Home / Plots / Commercial + subcategory chips)
+      - a property-type picker (All + the offered groups and their subcategory chips, from OfferedCategories)
         writing the search's category_id,
       - the common filters (always; Property Status / Ownership only for the
         types that record them),
@@ -15,24 +15,30 @@
 --}}
 @use('Botble\RealEstate\Supports\PropertyAttributes\PropertySchema')
 @use('Botble\RealEstate\Supports\PropertyAttributes\SearchFilters')
-@use('Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas')
 @php
     $f = (array) request('f', []);
     $value = fn (string $name) => is_scalar($f[$name] ?? null) ? (string) $f[$name] : '';
     $formId = 'properties-search-form';
 
-    $categories = \Illuminate\Support\Facades\DB::table('re_categories')
-        ->whereNotNull('code')
-        ->get(['id', 'code', 'name'])
-        ->keyBy('code');
+    // SCRUM-122 - the property types the site offers (OfferedCategories):
+    // group code => [category, sub-category code => category].
+    $offeredGroups = [];
+    foreach (\Botble\RealEstate\Supports\OfferedCategories::tree() as $offeredGroup) {
+        $offeredGroups[$offeredGroup->code] = [
+            'category' => $offeredGroup,
+            'children' => collect($offeredGroup->children)->keyBy('code')->all(),
+        ];
+    }
+    $categories = collect(\Botble\RealEstate\Supports\OfferedCategories::flat())->keyBy('code');
+    $offeredCodes = collect($offeredGroups)->flatMap(fn ($group) => array_keys($group['children']))->values()->all();
 
     $selectedCategoryId = (int) request('category_id');
     $selectedCode = optional($categories->firstWhere('id', $selectedCategoryId))->code;
 
     // Which group tab starts active: the picked group, or the group of the picked subcategory.
     $activeGroup = '';
-    foreach (TypeSchemas::GROUPS as $group => $codes) {
-        if ($selectedCode === $group || in_array($selectedCode, $codes, true)) {
+    foreach ($offeredGroups as $group => $groupData) {
+        if ($selectedCode === $group || isset($groupData['children'][$selectedCode])) {
             $activeGroup = $group;
         }
     }
@@ -41,7 +47,7 @@
     $commonCodes = [];
     foreach (array_keys(SearchFilters::COMMON) as $key) {
         $commonCodes[$key] = array_values(array_filter(
-            TypeSchemas::codes(),
+            $offeredCodes,
             fn ($code) => isset(PropertySchema::inputFields($code)[$key])
         ));
     }
@@ -67,23 +73,20 @@
                 <div class="pf-tabs" role="tablist">
                     <button type="button" class="pf-tab{{ $activeGroup === '' ? ' is-active' : '' }}" data-group="" role="tab"
                         aria-selected="{{ $activeGroup === '' ? 'true' : 'false' }}">{{ __('All') }}</button>
-                    @foreach (TypeSchemas::GROUPS as $group => $codes)
-                        @continue(! isset($categories[$group]))
+                    @foreach ($offeredGroups as $group => $groupData)
                         <button type="button" class="pf-tab{{ $activeGroup === $group ? ' is-active' : '' }}" role="tab"
-                            data-group="{{ $group }}" data-category-id="{{ $categories[$group]->id }}"
-                            aria-selected="{{ $activeGroup === $group ? 'true' : 'false' }}">{{ __($categories[$group]->name) }}</button>
+                            data-group="{{ $group }}" data-category-id="{{ $groupData['category']->id }}"
+                            aria-selected="{{ $activeGroup === $group ? 'true' : 'false' }}">{{ __($groupData['category']->name) }}</button>
                     @endforeach
                 </div>
 
-                @foreach (TypeSchemas::GROUPS as $group => $codes)
-                    @continue(! isset($categories[$group]))
+                @foreach ($offeredGroups as $group => $groupData)
                     <div class="pf-chips" data-group-chips="{{ $group }}" @if ($activeGroup !== $group) hidden @endif>
                         <button type="button" class="pf-chip{{ $selectedCode === $group ? ' is-active' : '' }}"
-                            data-category-id="{{ $categories[$group]->id }}" data-code="{{ $group }}">{{ __('All :type', ['type' => __($categories[$group]->name)]) }}</button>
-                        @foreach ($codes as $code)
-                            @continue(! isset($categories[$code]))
+                            data-category-id="{{ $groupData['category']->id }}" data-code="{{ $group }}">{{ __('All :type', ['type' => __($groupData['category']->name)]) }}</button>
+                        @foreach ($groupData['children'] as $code => $child)
                             <button type="button" class="pf-chip{{ $selectedCode === $code ? ' is-active' : '' }}"
-                                data-category-id="{{ $categories[$code]->id }}" data-code="{{ $code }}">{{ __($categories[$code]->name) }}</button>
+                                data-category-id="{{ $child->id }}" data-code="{{ $code }}">{{ __($child->name) }}</button>
                         @endforeach
                     </div>
                 @endforeach
@@ -141,7 +144,7 @@
             </div>
 
             {{-- Per-subcategory filters --}}
-            @foreach (SearchFilters::byCode() as $code => $filters)
+            @foreach (array_intersect_key(SearchFilters::byCode(), array_flip($offeredCodes)) as $code => $filters)
                 @continue(! isset($categories[$code]))
                 @php
                     // Only the picked type's section is filled in and enabled;

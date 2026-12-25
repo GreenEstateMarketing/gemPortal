@@ -772,7 +772,8 @@ class FlexHomeController extends PublicController
             return [
                 'countries' => Country::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->get(['id', 'name']),
                 'languages' => SpokenLanguage::where('status', BaseStatusEnum::PUBLISHED)->orderBy('order')->get(['id', 'name']),
-                'categories' => Category::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->get(['id', 'name']),
+                // SCRUM-122 - specialties are the categories the site offers.
+                'categories' => collect(\Botble\RealEstate\Supports\OfferedCategories::flat(false))->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->values(),
                 // Pulled from real agent specialty assignments (not just any
                 // top-level category) so every pill is guaranteed to return at
                 // least one agent on its own - clicking one is never a dead end.
@@ -782,6 +783,7 @@ class FlexHomeController extends PublicController
                     ->join('re_accounts', 're_accounts.id', '=', 're_account_categories.account_id')
                     ->whereNotNull('re_accounts.confirmed_at')
                     ->where('re_categories.status', BaseStatusEnum::PUBLISHED)
+                    ->whereIn('re_categories.id', \Botble\RealEstate\Supports\OfferedCategories::ids())
                     ->groupBy('re_categories.id', 're_categories.name')
                     ->orderByRaw('COUNT(*) DESC')
                     ->limit(6)
@@ -798,7 +800,8 @@ class FlexHomeController extends PublicController
 
         $countries = $directoryData['countries'];
         $languages = $directoryData['languages'];
-        $categories = $directoryData['categories'];
+        // Cached in English; names in the visitor's language.
+        $categories = collect($directoryData['categories'])->map(fn ($c) => ['id' => $c['id'], 'name' => db_trans($c['name'])])->values();
         $topCategories = $directoryData['topCategories'];
         $statVerifiedAgents = $directoryData['statVerifiedAgents'];
         $statCities = $directoryData['statCities'];
@@ -1292,13 +1295,16 @@ class FlexHomeController extends PublicController
 
     public function ajaxGetParentCategories(Request $request, BaseHttpResponse $response)
     {
-        return Category::where('parent_id', '0')->pluck('name', 'id');
+        // SCRUM-122 - only the categories the site offers.
+        return collect(\Botble\RealEstate\Supports\OfferedCategories::tree())->pluck('name', 'id');
     }
 
     public function ajaxGetChildCategories(Request $request, BaseHttpResponse $response)
     {
-        $id = $request->get('id');
-        return Category::where('parent_id', $id)->pluck('name', 'id');
+        $id = (int) $request->get('id');
+        $group = collect(\Botble\RealEstate\Supports\OfferedCategories::tree())->firstWhere('id', $id);
+
+        return collect($group ? $group->children : [])->pluck('name', 'id');
     }
 
     /**
@@ -1313,6 +1319,8 @@ class FlexHomeController extends PublicController
 
         $categories = Category::query()
             ->where('status', BaseStatusEnum::PUBLISHED)
+            // SCRUM-122 - only the categories the site offers.
+            ->whereIn('id', \Botble\RealEstate\Supports\OfferedCategories::ids())
             ->when($keyword !== '', function ($query) use ($keyword) {
                 $query->where('name', 'LIKE', '%' . $keyword . '%');
             })

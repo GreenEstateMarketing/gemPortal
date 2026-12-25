@@ -455,19 +455,11 @@ class GeneralPropertyController extends Controller
     {
         SeoHelper::setTitle(trans('plugins/real-estate::wanted.name'));
 
-        $categories = $this->categoryRepository->allBy(
-            ['status' => BaseStatusEnum::PUBLISHED, 'parent_id' => 0],
-            [],
-            ['id', 'parent_id', 'name']
-        );
+        // SCRUM-122 - only the categories the site offers (the Submit Ad
+        // wizard's set), each with its offered sub-categories.
+        $categories = collect(\Botble\RealEstate\Supports\OfferedCategories::tree())->map(function ($cat) {
+            $cat->subcategories = collect($cat->children);
 
-        // Prepare subcategories for each category
-        $categories = $categories->map(function ($cat) {
-            $cat->subcategories = $this->categoryRepository->allBy(
-                ['status' => BaseStatusEnum::PUBLISHED, 'parent_id' => $cat->id],
-                [],
-                ['id', 'parent_id', 'name']
-            );
             return $cat;
         });
 
