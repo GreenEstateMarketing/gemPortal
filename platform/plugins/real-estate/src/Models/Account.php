@@ -59,6 +59,7 @@ class Account extends Authenticatable
         'agent_area',
         'confirmed_at',
         'image_path',
+        'image_position',
         'city_id',
         'city_area_id',
         'signature',
@@ -114,6 +115,29 @@ class Account extends Authenticatable
     public function getAvatarUrlAttribute()
     {
         return $this->avatar->url ? Storage::url($this->avatar->url) : (new Avatar)->create($this->getFullName())->toBase64();
+    }
+
+    /** CSS object-position values image_position may hold ("50% 30%"). */
+    public const IMAGE_POSITION_PATTERN = '/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)% (100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)%$/';
+
+    /**
+     * SCRUM-126 - the agent's photo for public pages: the uploaded photo
+     * (image_path), else the generated / media-library avatar.
+     */
+    public function getPhotoUrlAttribute(): string
+    {
+        return $this->image_path ? Storage::url($this->image_path) : $this->avatar_url;
+    }
+
+    /**
+     * SCRUM-126 - which part of the photo shows in a fixed frame (CSS
+     * object-position), set by dragging it on the admin agent form.
+     */
+    public function getPhotoPositionAttribute(): string
+    {
+        $position = (string) $this->image_position;
+
+        return $this->image_path && preg_match(self::IMAGE_POSITION_PATTERN, $position) ? $position : '50% 50%';
     }
 
     /**

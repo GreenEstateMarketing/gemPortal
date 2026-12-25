@@ -26,6 +26,7 @@ class AccountEditRequest extends Request
             'cnic' => ['required', 'regex:/^\d{5}-\d{7}-\d{1}$/', 'unique:re_accounts,cnic,' . $this->route('account')],
             'description' => ['required', 'max:300'],
             'image_path' => [new ImageDimension(5000, 5000)],
+            'image_position' => ['nullable', 'string', 'regex:' . \Botble\RealEstate\Models\Account::IMAGE_POSITION_PATTERN],
             'city_id' => ['required', 'integer', 'exists:cities,id'],
             'city_area_id' => ['required', 'array'],
             'city_area_id.*' => 'string|max:256',

@@ -393,7 +393,7 @@
         <footer class="foot">
             @if ($hasAgent)
                 <div class="agent">
-                    <img src="{{ $agentPhotoUrl }}" alt="">
+                    <img src="{{ $agentPhotoUrl }}" style="object-position: {{ $hasAgent ? ($author->photo_position ?? '50% 50%') : '50% 50%' }};" alt="">
                     <div>
                         <span class="label">{{ __('Contact') }}</span>
                         <strong>{{ $author->getFullName() }}</strong>

@@ -27,7 +27,7 @@
             @endphp
             <div class="wizard-chat__message wizard-chat__message--{{ $senderRole }}">
                 @if ($senderAvatar)
-                    <img src="{{ $senderAvatar }}" class="wizard-chat__avatar" alt="{{ $senderName }}">
+                    <img src="{{ $senderAvatar }}" class="wizard-chat__avatar" style="object-position: {{ $senderRole === 'agent' ? ($sender->photo_position ?? '50% 50%') : '50% 50%' }};" alt="{{ $senderName }}">
                 @endif
                 <div class="wizard-chat__bubble">
                     <div class="wizard-chat__meta">

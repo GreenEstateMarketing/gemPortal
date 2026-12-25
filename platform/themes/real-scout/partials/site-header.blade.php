@@ -89,7 +89,7 @@
                     @endphp
                     <li class="gem-header__account">
                         <button type="button" class="gem-header__account-toggle" id="gemHeaderAccountToggle" aria-expanded="false">
-                            <img src="{{ $gemHeaderAvatar }}" alt="{{ $gemHeaderName }}">
+                            <img src="{{ $gemHeaderAvatar }}" style="object-position: {{ $gemHeaderGuard === 'account' ? $gemHeaderUser->photo_position : '50% 50%' }};" alt="{{ $gemHeaderName }}">
                             <span>{{ $gemHeaderName }}</span>
                         </button>
                         <div class="gem-header__account-menu" id="gemHeaderAccountMenu">

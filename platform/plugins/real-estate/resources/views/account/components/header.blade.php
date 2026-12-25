@@ -57,7 +57,7 @@
           <li>
             <a class="no-underline mr2 black-50 hover-black-70 pv1 ph2 db mr2" style="text-decoration: none; line-height: 32px;" href="{{ route('public.account.dashboard') }}" title="{{ trans('plugins/real-estate::dashboard.header_profile_link') }}">
               <span>
-                <img src="{{ auth('account')->user()->image_path ? '/storage/' . auth('account')->user()->image_path : auth('account')->user()->avatar_url }}" class="br-100 v-mid mr1" style="width: 30px;">
+                <img src="{{ auth('account')->user()->image_path ? '/storage/' . auth('account')->user()->image_path : auth('account')->user()->avatar_url }}" class="br-100 v-mid mr1" style="width: 30px; height: 30px; object-fit: cover; object-position: {{ auth('account')->user()->photo_position }};">
                 <span>{{ auth('account')->user()->getFullName() }}</span>
               </span>
             </a>

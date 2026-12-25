@@ -5,9 +5,12 @@ namespace Botble\RealEstate\Http\Requests\Rules;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Support\Str;
 
+/**
+ * Agent accounts (admin Agents form) must use a company email address.
+ */
 class AgentEmailDomainRule implements Rule
 {
-    protected const REQUIRED_DOMAIN = 'gemlisting.co';
+    protected const REQUIRED_DOMAIN = 'gpls.co';
 
     public function passes($attribute, $value)
     {

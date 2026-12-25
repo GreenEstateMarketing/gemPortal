@@ -58,7 +58,8 @@
             return (object) [
                 'username' => $agent->username,
                 'name' => $agent->getFullName(),
-                'photo' => $agent->image_path ? Storage::url($agent->image_path) : $agent->avatar_url,
+                'photo' => $agent->photo_url,
+                'photo_position' => $agent->photo_position,
                 'phone' => $agent->phone,
                 'email' => $agent->email,
                 'whatsapp' => preg_replace('/\D/', '', (string) $agent->phone),
@@ -108,7 +109,7 @@
                     @endphp
                     <div class="meet-agents__card">
                         <a href="{{ route('public.agent', $agent->username) }}" class="meet-agents__card-photo-link">
-                            <img loading="lazy" decoding="async" src="{{ $agent->photo }}"
+                            <img loading="lazy" decoding="async" src="{{ $agent->photo }}" style="object-position: {{ $agent->photo_position ?? '50% 50%' }};"
                                 alt="{{ $agent->name }}" class="meet-agents__card-photo">
                         </a>
 

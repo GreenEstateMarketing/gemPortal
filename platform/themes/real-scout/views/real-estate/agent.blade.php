@@ -42,7 +42,7 @@
     <div class="agent-detail__profile-wrap">
         <div class="agent-detail__profile">
             <div class="agent-detail__photo">
-                <img src="{{ $account->image_path ? Storage::url($account->image_path) : $account->avatar_url }}"
+                <img src="{{ $account->photo_url }}" style="object-position: {{ $account->photo_position }};"
                     alt="{{ $account->getFullName() }}">
             </div>
 

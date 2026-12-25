@@ -91,7 +91,7 @@
       <div v-else class="agent-search__grid">
         <figure class="agent-card" v-for="agent in data" :key="agent.id">
           <div class="agent-card__media">
-            <img :src="agent.avatar" :alt="agent.name" class="agent-card__photo" />
+            <img :src="agent.avatar" :alt="agent.name" class="agent-card__photo" :style="{ objectPosition: agent.avatar_position || '50% 50%' }" />
             <span class="agent-card__verified"><i class="fas fa-check-circle"></i> {{ t('Verified') }}</span>
             <span class="agent-card__exp-badge" v-if="agent.years_of_experience">
               {{ t(':count Years Experience', { count: agent.years_of_experience }) }}

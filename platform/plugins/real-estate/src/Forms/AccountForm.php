@@ -56,7 +56,7 @@ class AccountForm extends FormAbstract
     {
         Assets::addStylesDirectly('vendor/core/plugins/real-estate/css/account-admin.css')
             ->addScriptsDirectly('/js/real-estate-agent.js')
-            ->addScriptsDirectly(['/vendor/core/plugins/real-estate/js/account-admin.js'])
+            ->addScriptsDirectly(['/vendor/core/plugins/real-estate/js/account-admin.js', '/vendor/core/plugins/real-estate/js/agent-form.js'])
             ->addStylesDirectly('/css/real-estate-admin.css')
             ->addStylesDirectly('vendor/core/plugins/real-estate/css/account-form-grid.css');
 
@@ -243,7 +243,6 @@ class AccountForm extends FormAbstract
             ]);
 
         $languageChoices = SpokenLanguage::where('status', BaseStatusEnum::PUBLISHED)->orderBy('order')->pluck('name', 'id')->toArray();
-        $specialtyChoices = Category::where('status', BaseStatusEnum::PUBLISHED)->orderBy('name')->pluck('name', 'id')->toArray();
         $selectedLanguageIds = $this->getModel()->id ? $this->getModel()->spokenLanguages()->pluck('re_spoken_languages.id')->all() : [];
         $selectedSpecialtyIds = $this->getModel()->id ? $this->getModel()->specialties()->pluck('re_categories.id')->all() : [];
 
@@ -272,19 +271,13 @@ class AccountForm extends FormAbstract
                 'choices' => $languageChoices,
                 'selected' => $selectedLanguageIds,
             ])
-            ->add('specialties', 'customSelect', [
-                'label' => trans('plugins/real-estate::account.specialties'),
-                'label_attr' => ['class' => 'control-label'],
-                'wrapper' => [
-                    'class' => 'form-group col-md-6',
-                ],
-                'attr' => [
-                    'class' => 'form-control select-search-full',
-                    'multiple' => 'multiple',
-                    'name' => 'specialties[]',
-                ],
-                'choices' => $specialtyChoices,
-                'selected' => $selectedSpecialtyIds,
+            // SCRUM-126 - each main category with its sub-categories under it,
+            // as checkboxes (same as the agent's own account settings).
+            ->add('specialties', 'html', [
+                'html' => view('plugins/real-estate::account.admin.specialties', [
+                    'categories' => \Botble\RealEstate\Supports\OfferedCategories::tree(),
+                    'checkedIds' => array_map('intval', (array) old('specialties', $selectedSpecialtyIds)),
+                ])->render(),
             ]);
 
 
@@ -319,8 +312,16 @@ class AccountForm extends FormAbstract
                 ],
             ])
             ->add('image_path', 'mediaImage', [
-                'label' => 'Profile Picture',
-                'label_attr' => ['class' => 'control-label form-control'],
+                'label' => trans('plugins/real-estate::account.profile_picture'),
+                'label_attr' => ['class' => 'control-label'],
+            ])
+            // SCRUM-126 - drag the photo to choose which part shows in the
+            // public photo frames (stored as CSS object-position).
+            ->add('image_position_picker', 'html', [
+                'html' => view('plugins/real-estate::account.admin.photo-position', [
+                    'imageUrl' => $this->getModel()->image_path ? \RvMedia::getImageUrl($this->getModel()->image_path) : null,
+                    'position' => old('image_position', $this->getModel()->id ? $this->getModel()->photo_position : '50% 50%'),
+                ])->render(),
             ])
             ->add('agent_area', 'hidden', [
 

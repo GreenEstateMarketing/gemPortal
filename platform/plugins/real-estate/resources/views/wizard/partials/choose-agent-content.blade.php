@@ -15,6 +15,7 @@
             'id' => $agent->id,
             'name' => $agent->getFullName(),
             'avatar' => $avatarPath ? RvMedia::getImageUrl($avatarPath) : null,
+            'avatar_position' => $agent->photo_position,
             'initials' => strtoupper(mb_substr($agent->first_name, 0, 1) . mb_substr($agent->last_name, 0, 1)),
             'phone' => $agent->phone,
             'email' => $agent->email,

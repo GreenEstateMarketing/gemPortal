@@ -1140,6 +1140,7 @@ class GeneralPropertyController extends Controller
                     // Same precedence as the property page: a real uploaded photo
                     // first, else the generated initials avatar.
                     'avatar' => $account->image_path ? \Storage::url($account->image_path) : $account->avatar_url,
+                    'avatar_position' => $account->photo_position,
                 ],
                 'message' => 'Agent retrieved successfully!',
             ];

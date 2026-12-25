@@ -29,6 +29,8 @@ class AgentSearchResource extends JsonResource
             'username' => $this->username,
             'name' => $this->getFullName(),
             'avatar' => $avatar,
+            // SCRUM-126 - which part of the photo shows in the card frame.
+            'avatar_position' => $this->photo_position,
             'phone' => $this->phone,
             'email' => $this->email,
             'description' => $this->description,

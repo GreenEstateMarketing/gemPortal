@@ -1941,6 +1941,8 @@
                 avatar.className = 'wizard-agent-card__avatar';
                 avatar.src = agent.avatar;
                 avatar.alt = agent.name || '';
+                // SCRUM-126 - the part of the photo the admin chose to show.
+                avatar.style.objectPosition = agent.avatar_position || '50% 50%';
             } else {
                 avatar = document.createElement('div');
                 avatar.className = 'wizard-agent-card__avatar wizard-agent-card__avatar--initials';

@@ -44,10 +44,12 @@
     $author = $property->author;
     $hasAgent = $author && $author->id;
     $agentPhotoUrl = null;
+    $agentPhotoPosition = '50% 50%';
     if ($hasAgent) {
         // image_path (a real uploaded photo) wins over avatar_url, which falls
         // back to a generated initials image - same precedence as agent.blade.php.
         $agentPhotoUrl = $author->image_path ? Storage::url($author->image_path) : $author->avatar_url;
+        $agentPhotoPosition = $author->photo_position ?? '50% 50%';
     }
     $agentUrl = $hasAgent && $author->username ? route('public.agent', $author->username) : null;
     $shareUrl = urlencode(url()->current());
@@ -331,9 +333,9 @@
                     <section class="property-detail__card property-detail__agent-card" id="property-agent-card">
                         <div class="property-detail__agent-top">
                             @if ($agentUrl)
-                                <a href="{{ $agentUrl }}"><img src="{{ $agentPhotoUrl }}" alt="{{ $author->getFullName() }}" class="property-detail__agent-avatar"></a>
+                                <a href="{{ $agentUrl }}"><img src="{{ $agentPhotoUrl }}" style="object-position: {{ $agentPhotoPosition }};" alt="{{ $author->getFullName() }}" class="property-detail__agent-avatar"></a>
                             @else
-                                <img src="{{ $agentPhotoUrl }}" alt="{{ $author->getFullName() }}" class="property-detail__agent-avatar">
+                                <img src="{{ $agentPhotoUrl }}" style="object-position: {{ $agentPhotoPosition }};" alt="{{ $author->getFullName() }}" class="property-detail__agent-avatar">
                             @endif
                             <div class="property-detail__agent-meta">
                                 @if ($agentUrl)
@@ -400,7 +402,7 @@
                                 </div>
                                 @if ($similarAgentPhoto)
                                     <div class="property-detail__similar-foot">
-                                        <img src="{{ $similarAgentPhoto }}" alt="{{ $similarAuthor->getFullName() }}">
+                                        <img src="{{ $similarAgentPhoto }}" style="object-position: {{ $similarAuthor->photo_position ?? '50% 50%' }};" alt="{{ $similarAuthor->getFullName() }}">
                                         <span>{{ $similarAuthor->getFullName() }}</span>
                                     </div>
                                 @endif
@@ -468,7 +470,7 @@
     @if ($hasAgent)
         <div class="property-detail__float" data-float-contact hidden>
             <button type="button" class="property-detail__float-close" data-float-close aria-label="{{ __('Close') }}">&times;</button>
-            <img src="{{ $agentPhotoUrl }}" alt="{{ $author->getFullName() }}">
+            <img src="{{ $agentPhotoUrl }}" style="object-position: {{ $agentPhotoPosition }};" alt="{{ $author->getFullName() }}">
             <div>
                 <strong>{{ $author->getFullName() }}</strong>
                 @php

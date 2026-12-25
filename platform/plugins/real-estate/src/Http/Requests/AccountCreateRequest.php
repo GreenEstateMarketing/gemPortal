@@ -35,6 +35,7 @@ class AccountCreateRequest extends Request
             'specialties' => 'nullable|array',
             'specialties.*' => 'integer|exists:re_categories,id',
             'agent_area' => [new AgentAreaRule],
+            'image_position' => ['nullable', 'string', 'regex:' . \Botble\RealEstate\Models\Account::IMAGE_POSITION_PATTERN],
         ];
 
 
