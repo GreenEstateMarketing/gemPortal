@@ -319,9 +319,23 @@
     color: var(--pw-white);
 }
 
+/* Not reachable yet: greyed out but still readable - solid greys instead
+   of fading the whole pill (opacity made the sub-label almost invisible). */
 .wizard-sub-step--locked {
-    opacity: 0.5;
+    background: #f3f4f6;
+    border-color: #dfe3e7;
+    color: #6b7280 !important;
     cursor: not-allowed;
+}
+
+.wizard-sub-step--locked .wizard-sub-step__num {
+    background: #e5e7eb;
+    color: #6b7280;
+}
+
+.wizard-sub-step--locked .wizard-sub-step__sub {
+    color: #858c96;
+    opacity: 1;
 }
 
 a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
