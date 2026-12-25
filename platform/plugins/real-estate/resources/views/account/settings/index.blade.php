@@ -112,12 +112,27 @@
                             <!-- Specialties / property types -->
                             <div class="form-group">
                                 <label>{{ trans('plugins/real-estate::dashboard.specialties') }}</label>
+                                {{-- SCRUM-122 - each main category, with its sub-categories under it;
+                                     ticking a main category ticks them all (site-header.js). --}}
+                                @php $checkedSpecialtyIds = array_map('intval', (array) old('specialties', $selectedCategoryIds)); @endphp
                                 <div class="checkbox-group">
                                     @foreach ($specialtyCategories as $category)
-                                        <label class="checkbox-inline mr-3">
-                                            <input type="checkbox" name="specialties[]" value="{{ $category->id }}" {{ in_array($category->id, old('specialties', $selectedCategoryIds)) ? 'checked' : '' }}>
-                                            {{ __($category->name) }}
-                                        </label>
+                                        <div data-check-group style="margin-bottom:10px;">
+                                            <label class="checkbox-inline" style="font-weight:700;">
+                                                <input type="checkbox" name="specialties[]" value="{{ $category->id }}" data-check-group-parent {{ in_array($category->id, $checkedSpecialtyIds, true) ? 'checked' : '' }}>
+                                                {{ __($category->name) }}
+                                            </label>
+                                            @if (! empty($category->children))
+                                                <div style="padding-inline-start:22px; margin-top:4px;">
+                                                    @foreach ($category->children as $subcategory)
+                                                        <label class="checkbox-inline mr-3">
+                                                            <input type="checkbox" name="specialties[]" value="{{ $subcategory->id }}" data-check-group-child {{ in_array($subcategory->id, $checkedSpecialtyIds, true) ? 'checked' : '' }}>
+                                                            {{ __($subcategory->name) }}
+                                                        </label>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
                                     @endforeach
                                 </div>
                             </div>

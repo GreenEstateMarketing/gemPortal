@@ -139,3 +139,23 @@
         });
     });
 })();
+
+// SCRUM-122 - a main category with its sub-categories under it (agent
+// registration "Expertise in Areas", agent settings "Specialties"): ticking
+// the main category ticks all of its sub-categories, and it stays ticked only
+// while all of them are. Here because site-header.js loads on both pages;
+// delegated on document so it keeps working after Vue remounts #app.
+document.addEventListener('change', function (event) {
+    var box = event.target;
+    if (!box.matches || !box.matches('[data-check-group] input[type="checkbox"]')) {
+        return;
+    }
+    var group = box.closest('[data-check-group]');
+    var parent = group.querySelector('[data-check-group-parent]');
+    var children = group.querySelectorAll('[data-check-group-child]');
+    if (box === parent) {
+        children.forEach(function (child) { child.checked = parent.checked; });
+    } else if (parent && children.length) {
+        parent.checked = Array.prototype.every.call(children, function (child) { return child.checked; });
+    }
+});

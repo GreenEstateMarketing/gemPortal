@@ -765,6 +765,29 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     gap: 10px;
 }
 
+/* SCRUM-122 - a main category with its sub-categories under it (agent registration) */
+.wizard-check-groups {
+    display: grid;
+    gap: 14px;
+}
+.wizard-check-group__parent {
+    font-weight: 700;
+    width: calc((100% - 20px) / 3);
+}
+@media (max-width: 767px) {
+    .wizard-check-group__parent {
+        width: calc((100% - 10px) / 2);
+    }
+}
+.wizard-check-group__children {
+    margin-top: 10px;
+    padding-left: 22px;
+}
+[dir="rtl"] .wizard-check-group__children {
+    padding-left: 0;
+    padding-right: 22px;
+}
+
 .wizard-checkbox {
     display: flex;
     align-items: center;

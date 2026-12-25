@@ -121,8 +121,9 @@ class PublicAccountController extends Controller
         }
 
         $spokenLanguages = SpokenLanguage::where('status', BaseStatusEnum::PUBLISHED)->orderBy('order')->get();
-        // SCRUM-122 - specialties are the categories the site offers.
-        $specialtyCategories = collect(\Botble\RealEstate\Supports\OfferedCategories::flat());
+        // SCRUM-122 - specialties are the categories the site offers, each
+        // main category with its sub-categories under it.
+        $specialtyCategories = collect(\Botble\RealEstate\Supports\OfferedCategories::tree());
         $selectedLanguageIds = $user->spokenLanguages()->pluck('re_spoken_languages.id')->all();
         $selectedCategoryIds = $user->specialties()->pluck('re_categories.id')->all();
 

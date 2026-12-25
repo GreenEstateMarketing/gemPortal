@@ -69,13 +69,30 @@
                     <div class="wizard-field wizard-field--span2">
                         <label class="required">{{ __('Expertise in Areas') }}</label>
                         <p class="wizard-hint">{{ __('Select every property category you specialize in.') }}</p>
-                        <div class="wizard-checkbox-grid">
+                        {{-- SCRUM-122 - each main category, with its sub-categories under it.
+                             Ticking a main category ticks all of its sub-categories
+                             (site-header.js). --}}
+                        @php $checkedCategoryIds = array_map('intval', (array) old('category_ids', [])); @endphp
+                        <div class="wizard-check-groups">
                             @foreach ($categories as $category)
-                                <label class="wizard-checkbox">
-                                    <input type="checkbox" name="category_ids[]" value="{{ $category->id }}"
-                                           {{ in_array($category->id, old('category_ids', [])) ? 'checked' : '' }}>
-                                    {{ __($category->name) }}
-                                </label>
+                                <div class="wizard-check-group" data-check-group>
+                                    <label class="wizard-checkbox wizard-check-group__parent">
+                                        <input type="checkbox" name="category_ids[]" value="{{ $category->id }}" data-check-group-parent
+                                               {{ in_array($category->id, $checkedCategoryIds, true) ? 'checked' : '' }}>
+                                        {{ __($category->name) }}
+                                    </label>
+                                    @if (! empty($category->children))
+                                        <div class="wizard-checkbox-grid wizard-check-group__children">
+                                            @foreach ($category->children as $subcategory)
+                                                <label class="wizard-checkbox">
+                                                    <input type="checkbox" name="category_ids[]" value="{{ $subcategory->id }}" data-check-group-child
+                                                           {{ in_array($subcategory->id, $checkedCategoryIds, true) ? 'checked' : '' }}>
+                                                    {{ __($subcategory->name) }}
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
                             @endforeach
                         </div>
                         @if ($errors->has('category_ids'))
