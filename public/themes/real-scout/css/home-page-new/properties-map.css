@@ -69,6 +69,29 @@
     font-weight: 700;
 }
 
+/* "in this map area · Show all N" - the list follows the map view. */
+.properties-split__scope {
+    font-size: 13px;
+    color: var(--gp-muted);
+    margin-left: 4px;
+}
+
+.properties-split__show-all {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--gp-green-dark);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.properties-split__results.is-loading {
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+}
+
 .properties-split__sort {
     display: flex;
     align-items: center;

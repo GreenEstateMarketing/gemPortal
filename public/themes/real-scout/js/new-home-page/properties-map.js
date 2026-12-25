@@ -803,6 +803,7 @@
         // Same order as the list pages (shared filters + sort), so a pin's
         // position tells us which page its card is on.
         pinOrder = (properties || []).map(function (property) { return String(property.id); });
+        pinPos = {};
 
         var markers = [];
 
@@ -834,6 +835,7 @@
             });
 
             markersById[property.id] = marker;
+            pinPos[String(property.id)] = [lat, lng];
             markers.push(marker);
         });
 
@@ -843,6 +845,7 @@
             markers.forEach(function (m) { clusterGroup.addLayer(m); });
         }
 
+        pinCount = markers.length;
         pendingFit = markers.length > 0;
         fitPinsIfVisible();
     }
@@ -857,7 +860,8 @@
         }
         pendingFit = false;
         // A drawn boundary is what the visitor asked to look at - keep it in view.
-        map.fitBounds(boundaryLayer ? boundaryLayer.getBounds() : clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
+        // Not animated, so the list can read the new view straight away.
+        map.fitBounds(boundaryLayer ? boundaryLayer.getBounds() : clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40], animate: false });
     }
 
     if (listPane) {
@@ -960,7 +964,114 @@
     var currentPage = 1;
     var lastPage = 1;
     var pinOrder = [];
+    var pinPos = {};            // id -> [lat, lng] of every pin on the map
+    var pinCount = 0;           // pins actually on the map (have coordinates)
+    var pinsPending = false;    // a search's pins are still loading
+    var searchToken = 0;
+    var listBoundsKey = null;   // map area the list currently reflects (null = all)
     var listRequestId = 0;
+
+    // ---------------------------------------------------------------
+    // The list follows the map: in map view it holds only the listings
+    // inside the visible map area (sent as bounds=south,west,north,east).
+    // List view (no map on screen) shows every match.
+    // ---------------------------------------------------------------
+    function currentBounds() {
+        if (isListView() || !canvas.clientWidth || !canvas.clientHeight) {
+            return null;
+        }
+        var b = map.getBounds();
+        var west = b.getWest();
+        var east = b.getEast();
+        if (east - west >= 360) {
+            west = -180;
+            east = 180;
+        } else {
+            west = L.Util.wrapNum(west, [-180, 180], true);
+            east = L.Util.wrapNum(east, [-180, 180], true);
+        }
+        return [Math.max(-90, b.getSouth()), west, Math.min(90, b.getNorth()), east].map(function (n) {
+            return n.toFixed(5);
+        }).join(',');
+    }
+
+    // Same inclusive test as the server's bounds filter.
+    function pinIdsInBounds(key) {
+        if (!key) {
+            return pinOrder;
+        }
+        var b = key.split(',').map(parseFloat);
+        return pinOrder.filter(function (id) {
+            var pos = pinPos[id];
+            if (!pos || pos[0] < b[0] || pos[0] > b[2]) {
+                return false;
+            }
+            return b[1] <= b[3] ? (pos[1] >= b[1] && pos[1] <= b[3]) : (pos[1] >= b[1] || pos[1] <= b[3]);
+        });
+    }
+
+    // "in this map area · Show all 1,925" under the total, while the map
+    // hides some of the matches.
+    var scopeEl = document.getElementById('properties-results-scope');
+
+    function renderScope(total) {
+        if (!scopeEl) {
+            return;
+        }
+        if (!listBoundsKey || total >= pinCount) {
+            scopeEl.hidden = true;
+            scopeEl.innerHTML = '';
+            return;
+        }
+        scopeEl.innerHTML = escapeHtml(canvasLabel('in-view', 'in this map area')) + ' &middot; ' +
+            '<button type="button" class="properties-split__show-all">' +
+            escapeHtml(canvasLabel('show-all', 'Show all :count').replace(':count', Number(pinCount).toLocaleString())) +
+            '</button>';
+        scopeEl.hidden = false;
+    }
+
+    if (scopeEl) {
+        scopeEl.addEventListener('click', function (event) {
+            if (event.target.closest('.properties-split__show-all') && pinCount) {
+                map.fitBounds(clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
+            }
+        });
+    }
+
+    // Zoom / pan / resize: reload the list for the new area, staying on
+    // the selected listing's page while it's still in view (a clicked
+    // pin's popup pans the map too).
+    var viewTimer = null;
+
+    function onViewChanged() {
+        if (!currentParams || pinsPending || drawing) {
+            return;
+        }
+        var key = currentBounds();
+        if (!key || key === listBoundsKey) {
+            return;
+        }
+        var keep = activeId;
+        var page = 1;
+        if (keep !== null) {
+            var index = pinIdsInBounds(key).indexOf(String(keep));
+            if (index !== -1) {
+                page = Math.floor(index / perPage()) + 1;
+            } else {
+                keep = null;
+            }
+        }
+        loadPage(page, { quiet: true }).then(function () {
+            if (keep !== null && cardFor(keep)) {
+                setActive(keep, true);
+            }
+        });
+    }
+
+    map.on('moveend', function () {
+        clearTimeout(viewTimer);
+        viewTimer = setTimeout(onViewChanged, 350);
+    });
 
     function fetchJson(params) {
         return fetch(ajaxUrl + '?' + params.toString(), {
@@ -1090,18 +1201,36 @@
         }
     }
 
-    function loadPage(page) {
+    // opts.quiet: the map moved - dim the current rows instead of
+    // replacing them with "Searching..." while the new area loads.
+    function loadPage(page, opts) {
         var requestId = ++listRequestId;
+        // No pins (an empty search) - nothing to narrow, and the full
+        // request is what brings back "You might also be interested in".
+        var bounds = pinCount ? currentBounds() : null;
+        listBoundsKey = bounds;
 
-        showListMessage('Searching...');
+        if (opts && opts.quiet && resultsList) {
+            resultsList.classList.add('is-loading');
+        } else {
+            showListMessage('Searching...');
+        }
         if (suggestionsSection) {
             suggestionsSection.style.display = 'none';
         }
 
-        return getJson(withParams({ page: page, per_page: perPage() }))
+        var extra = { page: page, per_page: perPage() };
+        if (bounds) {
+            extra.bounds = bounds;
+        }
+
+        return getJson(withParams(extra))
             .then(function (json) {
                 if (requestId !== listRequestId) {
                     return null; // a newer page/search was requested meanwhile
+                }
+                if (resultsList) {
+                    resultsList.classList.remove('is-loading');
                 }
 
                 var meta = (json && json.meta) || {};
@@ -1109,7 +1238,7 @@
                 // Asked for a page past the end (e.g. an old ?page= link):
                 // fall back to the last real page.
                 if (meta.last_page && page > meta.last_page && meta.total > 0) {
-                    return loadPage(meta.last_page);
+                    return loadPage(meta.last_page, opts);
                 }
 
                 var data = json && Array.isArray(json.data) ? json.data : [];
@@ -1122,7 +1251,12 @@
                 lastPage = meta.last_page || 1;
 
                 setTotal(meta.total || 0);
+                renderScope(meta.total || 0);
                 renderResultsList(data, json && json.suggestions);
+                if (!data.length && bounds && pinCount) {
+                    // The search has matches, just not in this part of the map.
+                    showListMessage(canvasLabel('empty-view', 'No properties in this part of the map. Zoom out or move the map to see more.'));
+                }
                 renderPager(meta);
                 syncPageInUrl(data.length ? currentPage : 1);
                 if (scrollPane) {
@@ -1132,7 +1266,11 @@
             })
             .catch(function () {
                 if (requestId === listRequestId) {
+                    if (resultsList) {
+                        resultsList.classList.remove('is-loading');
+                    }
                     setTotal(0);
+                    renderScope(0);
                     renderResultsList([]);
                     renderPager(null);
                 }
@@ -1155,14 +1293,33 @@
         currentParams.delete('page');
         currentParams.delete('per_page');
         currentParams.delete('pins');
-        loadPins();
-        return loadPage(page || 1);
+        currentParams.delete('bounds');
+
+        var token = ++searchToken;
+        pinsPending = true;
+        var pinsLoaded = loadPins().then(function () {
+            if (token === searchToken) {
+                pinsPending = false;
+            }
+        });
+
+        // List view: no map area to wait for.
+        if (isListView()) {
+            return loadPage(page || 1);
+        }
+
+        // Map view: the pins decide the map area, which decides the list.
+        ++listRequestId; // drop any list load still in flight
+        showListMessage('Searching...');
+        return pinsLoaded.then(function () {
+            return token === searchToken ? loadPage(page || 1) : null;
+        });
     }
 
     // Pin clicked: highlight its card, switching to the card's page first
     // when it isn't on the page being shown.
     function showCardFor(id) {
-        var index = pinOrder.indexOf(String(id));
+        var index = pinIdsInBounds(listBoundsKey).indexOf(String(id));
         var page = index === -1 ? currentPage : Math.floor(index / perPage()) + 1;
 
         if (page === currentPage || cardFor(id)) {
@@ -1452,19 +1609,19 @@
             } catch (e) { /* storage unavailable - choice just isn't remembered */ }
         }
 
-        // The page size differs per view, so reload the page that holds the
-        // first listing the visitor was looking at.
-        if (changed && currentParams) {
-            var oldPerPage = view === 'list' ? PER_PAGE_MAP : PER_PAGE_LIST;
-            var firstIndex = (currentPage - 1) * oldPerPage;
-            loadPage(Math.floor(firstIndex / perPage()) + 1);
-        } else if (changed && lastRendered) {
-            renderResultsList(lastRendered.properties, lastRendered.suggestions);
-        }
-
+        // Show the map (and fit pins that arrived while it was hidden)
+        // first, so the list reads the right map area.
         if (view === 'map') {
             map.invalidateSize({ pan: false });
             fitPinsIfVisible();
+        }
+
+        // List view holds every match, map view only what's on the map -
+        // different sets, so start again from page 1.
+        if (changed && currentParams && !pinsPending) {
+            loadPage(1);
+        } else if (changed && lastRendered && !currentParams) {
+            renderResultsList(lastRendered.properties, lastRendered.suggestions);
         }
     }
 

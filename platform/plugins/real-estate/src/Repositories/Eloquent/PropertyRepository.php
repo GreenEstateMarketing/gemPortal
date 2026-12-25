@@ -437,6 +437,7 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             'points' => null,
             'f' => null,
             'boundary' => null,
+            'bounds' => null,
         ], $filters);
 
         // A boundary drawn on the /properties map is the location filter:
@@ -693,6 +694,29 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                 ->whereRaw('ST_Contains(ST_GeomFromText(?), POINT(re_properties.longitude, re_properties.latitude))', [$wkt]);
         }
 
+        // The visible /properties map area ("south,west,north,east"): the
+        // side list shows only what's on screen. Narrows the search - unlike
+        // a boundary it keeps any city/area/keyword.
+        $bounds = $this->parseBounds($filters['bounds']);
+        if ($bounds) {
+            [$south, $west, $north, $east] = $bounds;
+
+            $this->model = $this->model
+                ->whereNotNull('re_properties.latitude')
+                ->whereNotNull('re_properties.longitude')
+                ->whereBetween('re_properties.latitude', [$south, $north]);
+
+            if ($west <= $east) {
+                $this->model = $this->model->whereBetween('re_properties.longitude', [$west, $east]);
+            } else {
+                // The view crosses the antimeridian.
+                $this->model = $this->model->where(function ($query) use ($west, $east) {
+                    $query->where('re_properties.longitude', '>=', $west)
+                        ->orWhere('re_properties.longitude', '<=', $east);
+                });
+            }
+        }
+
         if ($filters['city'] !== null) {
             $this->model = $this->model
                 ->join('cities', 'cities.id', '=', 're_properties.city_id')
@@ -946,6 +970,42 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
         }
 
         return $query;
+    }
+
+    /**
+     * Parse the visible map area ("south,west,north,east"). Anything
+     * malformed returns null, so the filter is simply skipped.
+     *
+     * @param mixed $value
+     * @return array{0: float, 1: float, 2: float, 3: float}|null
+     */
+    protected function parseBounds($value): ?array
+    {
+        if (!is_string($value) || $value === '' || strlen($value) > 100) {
+            return null;
+        }
+
+        $parts = explode(',', $value);
+        if (count($parts) !== 4) {
+            return null;
+        }
+
+        foreach ($parts as $part) {
+            if (!is_numeric($part)) {
+                return null;
+            }
+        }
+
+        [$south, $west, $north, $east] = array_map(function ($part) {
+            return round((float) $part, 6);
+        }, $parts);
+
+        if ($south < -90 || $north > 90 || $south > $north
+            || $west < -180 || $west > 180 || $east < -180 || $east > 180) {
+            return null;
+        }
+
+        return [$south, $west, $north, $east];
     }
 
     /**

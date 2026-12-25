@@ -475,7 +475,9 @@ class FlexHomeController extends PublicController
                         ->toApiResponse();
                 }
 
-                if ($properties->total() === 0) {
+                // Nothing in the visible map area isn't an empty search - the
+                // page asks the visitor to zoom out instead of suggesting.
+                if ($properties->total() === 0 && empty($filters['bounds'])) {
                     $suggestions = $this->buildEmptyResultSuggestions($filters);
                 }
 

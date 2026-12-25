@@ -28,7 +28,10 @@
 
     <div class="properties-split__list" id="properties-split-list">
         <div class="properties-split__head">
-            <p class="properties-split__total">{{ __('Results:') }} <strong id="properties-results-total">…</strong> {{ __('Listings') }}</p>
+            <p class="properties-split__total">{{ __('Results:') }} <strong id="properties-results-total">…</strong> {{ __('Listings') }}
+                {{-- "in this map area · Show all N" while the map hides some matches (properties-map.js) --}}
+                <span class="properties-split__scope" id="properties-results-scope" hidden></span>
+            </p>
             <label class="properties-split__sort" for="properties-sort">
                 <span>{{ __('Sort By') }}</span>
                 @php $sortBy = in_array(request('sort_by'), ['date_desc', 'date_asc', 'price_asc', 'price_desc'], true) ? request('sort_by') : 'date_desc'; @endphp
@@ -75,7 +78,10 @@
             data-label-draw-hint="{{ __('Click on the map to add points. Click the first point to finish.') }}"
             data-label-draw-undo="{{ __('Undo point') }}"
             data-label-draw-finish="{{ __('Finish') }}"
-            data-label-draw-cancel="{{ __('Cancel') }}"></div>
+            data-label-draw-cancel="{{ __('Cancel') }}"
+            data-label-in-view="{{ __('in this map area') }}"
+            data-label-show-all="{{ __('Show all :count') }}"
+            data-label-empty-view="{{ __('No properties in this part of the map. Zoom out or move the map to see more.') }}"></div>
     </div>
 </section>
 
