@@ -10,7 +10,7 @@
 <div class="how-works-cta-wrap">
     <section class="how-works-cta">
         <span class="how-works-cta__doodle" aria-hidden="true">
-            <svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#e0a63e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+            <svg viewBox="0 0 120 70" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#2e8b22" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
                 <path d="M6 44V62H32V44M2 46L19 31L36 46" />
                 <path d="M26 32V62H60V32M22 35L43 15L64 35" />
                 <rect x="32" y="44" width="8" height="12" />

@@ -10,8 +10,8 @@
 :root {
     --blog-navy: #1a1d24;
     --blog-navy-light: #22262f;
-    --blog-gold: #e0a63e;
-    --blog-gold-hover: #cf9530;
+    --blog-accent: #2e8b22;
+    --blog-accent-hover: #236b1a;
     --blog-white: #ffffff;
     --blog-text-muted: #c9cdd3;
     --blog-font: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -49,7 +49,7 @@
 
 .blog-hero__eyebrow {
     display: inline-block;
-    color: var(--blog-gold);
+    color: var(--blog-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -78,7 +78,7 @@
 }
 
 .blog-hero__breadcrumb a:hover {
-    color: var(--blog-gold);
+    color: var(--blog-accent);
 }
 
 .blog-hero__breadcrumb span {
@@ -158,7 +158,7 @@
 
 .blog-card__category {
     display: inline-block;
-    color: var(--blog-gold-hover);
+    color: var(--blog-accent-hover);
     font-weight: 600;
     font-size: 12px;
     letter-spacing: 1px;
@@ -179,7 +179,7 @@
 }
 
 .blog-card__title a:hover {
-    color: var(--blog-gold-hover);
+    color: var(--blog-accent-hover);
 }
 
 .blog-card__excerpt {
@@ -206,7 +206,7 @@
 }
 
 .blog-card__meta i {
-    color: var(--blog-gold);
+    color: var(--blog-accent);
     font-size: 12px;
 }
 
@@ -250,13 +250,13 @@
 }
 
 .blog-pagination .page-item .page-link:hover {
-    border-color: var(--blog-gold);
-    color: var(--blog-gold-hover);
+    border-color: var(--blog-accent);
+    color: var(--blog-accent-hover);
 }
 
 .blog-pagination .page-item.active .page-link {
-    background: var(--blog-gold);
-    border-color: var(--blog-gold);
+    background: var(--blog-accent);
+    border-color: var(--blog-accent);
     color: var(--blog-navy);
 }
 
@@ -305,7 +305,7 @@
 }
 
 .blog-sidebar__list a:hover {
-    color: var(--blog-gold-hover);
+    color: var(--blog-accent-hover);
 }
 
 .blog-sidebar__recent {
@@ -339,7 +339,7 @@
 }
 
 .blog-sidebar__recent-link:hover span {
-    color: var(--blog-gold-hover);
+    color: var(--blog-accent-hover);
 }
 
 /* =========================================================
@@ -359,7 +359,7 @@
 
 .blog-post-hero__category {
     display: inline-block;
-    color: var(--blog-gold);
+    color: var(--blog-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -392,7 +392,7 @@
 }
 
 .blog-post-hero__meta i {
-    color: var(--blog-gold);
+    color: var(--blog-accent);
     font-size: 12px;
 }
 
@@ -408,7 +408,7 @@
 }
 
 .blog-post-hero__breadcrumb a:hover {
-    color: var(--blog-gold);
+    color: var(--blog-accent);
 }
 
 .blog-post-hero__breadcrumb span {
@@ -464,7 +464,7 @@
 }
 
 .blog-post-content a {
-    color: var(--blog-gold-hover);
+    color: var(--blog-accent-hover);
 }
 
 .blog-post-tags {
@@ -485,14 +485,14 @@
     display: inline-block;
     padding: 5px 14px;
     border-radius: 999px;
-    background: rgba(224, 166, 62, 0.12);
-    color: var(--blog-gold-hover);
+    background: rgba(46, 139, 34, 0.12);
+    color: var(--blog-accent-hover);
     font-size: 12.5px;
     text-decoration: none;
 }
 
 .blog-post-tags a:hover {
-    background: var(--blog-gold);
+    background: var(--blog-accent);
     color: var(--blog-white);
 }
 
@@ -517,8 +517,8 @@
 
 .blog-post-share .btn-info:hover,
 .blog-post-share .btn-info:focus {
-    background-color: var(--blog-gold) !important;
-    border-color: var(--blog-gold) !important;
+    background-color: var(--blog-accent) !important;
+    border-color: var(--blog-accent) !important;
 }
 
 .blog-post-related {

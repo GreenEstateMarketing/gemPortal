@@ -8,14 +8,14 @@
 
     Cream/navy/gold design language matching the redesign mockups - serif
     (Playfair Display) headings, Poppins body, same gold accent already used
-    sitewide (--header-gold in header.css/site-footer.css).
+    sitewide (--header-accent in header.css/site-footer.css).
 */
 
 :root {
     --bl-navy: #1a1d24;
     --bl-navy-light: #22262f;
-    --bl-gold: #e0a63e;
-    --bl-gold-hover: #cf9530;
+    --bl-accent: #2e8b22;
+    --bl-accent-hover: #236b1a;
     --bl-cream: #f7f5f1;
     --bl-white: #ffffff;
     --bl-text-muted: #6b7280;
@@ -73,7 +73,7 @@
 
 .blog-listing-hero__eyebrow {
     display: inline-block;
-    color: var(--bl-gold);
+    color: #6cc84a; /* accent on a dark surface */
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -102,7 +102,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--bl-gold);
+    background: var(--bl-accent);
     color: var(--bl-navy);
     font-weight: 600;
     font-size: 14px;
@@ -113,7 +113,7 @@
 }
 
 .blog-listing-hero__btn:hover {
-    background: var(--bl-gold-hover);
+    background: var(--bl-accent-hover);
 }
 
 /* =========================================================
@@ -157,13 +157,13 @@
 }
 
 .blog-listing-filter__pill:hover {
-    border-color: var(--bl-gold);
-    color: var(--bl-gold-hover);
+    border-color: var(--bl-accent);
+    color: var(--bl-accent-hover);
 }
 
 .blog-listing-filter__pill.is-active {
-    background: var(--bl-gold);
-    border-color: var(--bl-gold);
+    background: var(--bl-accent);
+    border-color: var(--bl-accent);
     color: var(--bl-navy);
 }
 
@@ -185,7 +185,7 @@
 }
 
 .blog-listing-filter__search input:focus {
-    border-color: var(--bl-gold);
+    border-color: var(--bl-accent);
 }
 
 .blog-listing-filter__search button {
@@ -199,7 +199,7 @@
 }
 
 .blog-listing-filter__search button:hover {
-    background: var(--bl-gold-hover);
+    background: var(--bl-accent-hover);
 }
 
 /* =========================================================
@@ -224,7 +224,7 @@
 
 .blog-listing-featured__eyebrow {
     display: inline-block;
-    color: var(--bl-gold-hover);
+    color: var(--bl-accent-hover);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -264,7 +264,7 @@
     position: absolute;
     top: 20px;
     left: 20px;
-    background: var(--bl-gold);
+    background: var(--bl-accent);
     color: var(--bl-navy);
     font-size: 11.5px;
     font-weight: 700;
@@ -291,7 +291,7 @@
 
 .blog-listing-featured__category {
     display: inline-block;
-    color: var(--bl-gold-hover);
+    color: var(--bl-accent-hover);
     font-weight: 600;
     font-size: 12px;
     letter-spacing: 1px;
@@ -312,7 +312,7 @@
 }
 
 .blog-listing-featured__title a:hover {
-    color: var(--bl-gold-hover);
+    color: var(--bl-accent-hover);
 }
 
 .blog-listing-featured__excerpt {
@@ -339,7 +339,7 @@
 }
 
 .blog-listing-featured__meta i {
-    color: var(--bl-gold);
+    color: var(--bl-accent);
 }
 
 .blog-listing-featured__link {
@@ -353,7 +353,7 @@
 }
 
 .blog-listing-featured__link:hover {
-    color: var(--bl-gold-hover);
+    color: var(--bl-accent-hover);
 }
 
 /* =========================================================
@@ -385,7 +385,7 @@
 }
 
 .blog-listing-grid__filtered-bar i {
-    color: var(--bl-gold);
+    color: var(--bl-accent);
     margin-right: 6px;
 }
 
@@ -393,7 +393,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--bl-gold-hover);
+    color: var(--bl-accent-hover);
     text-decoration: none;
     font-weight: 600;
     font-size: 13px;
@@ -475,7 +475,7 @@
 }
 
 .blog-listing-card__title a:hover {
-    color: var(--bl-gold-hover);
+    color: var(--bl-accent-hover);
 }
 
 .blog-listing-card__excerpt {
@@ -510,7 +510,7 @@
 }
 
 .blog-listing-card__read:hover {
-    color: var(--bl-gold-hover);
+    color: var(--bl-accent-hover);
 }
 
 .blog-listing-grid__empty {
@@ -549,13 +549,13 @@
 }
 
 .blog-listing-pagination .page-item .page-link:hover {
-    border-color: var(--bl-gold);
-    color: var(--bl-gold-hover);
+    border-color: var(--bl-accent);
+    color: var(--bl-accent-hover);
 }
 
 .blog-listing-pagination .page-item.active .page-link {
-    background: var(--bl-gold);
-    border-color: var(--bl-gold);
+    background: var(--bl-accent);
+    border-color: var(--bl-accent);
     color: var(--bl-navy);
 }
 
@@ -608,7 +608,7 @@
     left: 20px;
     bottom: 56px;
     z-index: 1;
-    color: var(--bl-gold);
+    color: var(--bl-accent);
     font-weight: 700;
     font-size: 11.5px;
     letter-spacing: 1px;
@@ -644,7 +644,7 @@
 
 .blog-listing-newsletter__eyebrow {
     display: inline-block;
-    color: var(--bl-gold);
+    color: #6cc84a; /* accent on a dark surface */
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -689,7 +689,7 @@
     flex-shrink: 0;
     border: none;
     border-radius: 6px;
-    background: var(--bl-gold);
+    background: var(--bl-accent);
     color: var(--bl-navy);
     font-weight: 600;
     font-size: 14px;
@@ -699,12 +699,12 @@
 }
 
 .blog-listing-newsletter__form button:hover {
-    background: var(--bl-gold-hover);
+    background: var(--bl-accent-hover);
 }
 
 .blog-listing-newsletter__message {
     margin: 18px 0 0;
-    color: var(--bl-gold);
+    color: var(--bl-accent);
     font-size: 13.5px;
 }
 

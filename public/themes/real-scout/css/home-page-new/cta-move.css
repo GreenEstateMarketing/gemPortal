@@ -35,7 +35,7 @@
 
 .cta-move__eyebrow {
     display: block;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -53,7 +53,7 @@
 }
 
 .cta-move__heading--accent {
-    color: var(--header-gold);
+    color: var(--header-accent);
 }
 
 .cta-move__text {
@@ -75,7 +75,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--header-gold);
+    background: var(--header-accent);
     color: var(--header-navy);
     text-decoration: none;
     font-weight: 700;
@@ -86,7 +86,7 @@
 }
 
 .cta-move__btn-primary:hover {
-    background: var(--header-gold-hover);
+    background: var(--header-accent-hover);
     color: var(--header-navy);
     transform: translateY(-1px);
 }

@@ -8,8 +8,8 @@
 
 :root {
     --header-navy: #1a1d24;
-    --header-gold: #e0a63e;
-    --header-gold-hover: #cf9530;
+    --header-accent: #2e8b22;
+    --header-accent-hover: #236b1a;
     --header-white: #ffffff;
     --header-font-body: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --header-font-heading: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -52,7 +52,7 @@
 
 .projects-spotlight__eyebrow {
     display: block;
-    color: var(--header-gold-hover);
+    color: var(--header-accent-hover);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -73,7 +73,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--header-gold-hover);
+    color: var(--header-accent-hover);
     font-weight: 600;
     font-size: 13px;
     margin: 0 0 18px;
@@ -107,7 +107,7 @@
 }
 
 .projects-spotlight__pill i {
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 15px;
 }
 

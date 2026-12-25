@@ -1,13 +1,13 @@
 /* "This price in other currencies" tooltip - see js/price-tooltip.js */
 [data-price-alt] {
     cursor: help;
-    text-decoration: underline dotted rgba(224, 166, 62, 0.75);
+    text-decoration: underline dotted rgba(46, 139, 34, 0.75);
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
 }
 
 [data-price-alt]:focus-visible {
-    outline: 2px solid #e0a63e;
+    outline: 2px solid #2e8b22;
     outline-offset: 2px;
     border-radius: 2px;
 }
@@ -54,7 +54,7 @@
     margin-bottom: 6px;
     padding-bottom: 6px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    color: #e0a63e;
+    color: #2e8b22;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.04em;

@@ -16,8 +16,8 @@
 */
 
 .property-detail {
-    --pd-green: #3c9a3f;
-    --pd-green-dark: #2f7d32;
+    --pd-green: #2e8b22;
+    --pd-green-dark: #236b1a;
     --pd-green-soft: #eaf5ea;
     --pd-text: #1f2933;
     --pd-muted: #6b7280;
@@ -320,7 +320,7 @@
 }
 
 .property-detail__icon-action--notes i {
-    color: #e9b62b;
+    color: var(--pd-green);
 }
 
 .property-detail__icon-action--fav i {

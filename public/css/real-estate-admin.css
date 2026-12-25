@@ -5,7 +5,7 @@
 
 }
 .label-primary{
-    background: #f3a54a !important;
+    background: #2e8b22 !important;
     color:#FFFFFF !important;
 
 }
@@ -41,7 +41,7 @@
     font-weight: normal;
 }
 .btn-sale{
-    background:#f3a54a !important;
+    background:#2e8b22 !important;
     color:#FFFFFF !important;
 }
 .btn-rent{
@@ -55,18 +55,18 @@
     border:1px solid #b1b1b1 ;
 }
 .btn-primary{
-    background:#f3a54a !important;
+    background:#2e8b22 !important;
     color:#FFFFFF !important;
     border: 0;
 }
 .image-box-actions  .btn_gallery{
-    background:#f3a54a !important;
+    background:#2e8b22 !important;
     color:#FFFFFF !important;
     padding:5px;
     margin:5px;
 }
 .gallery-images-wrapper a{
-   /* background:#f3a54a !important;
+   /* background:#2e8b22 !important;
     color:#FFFFFF !important;
     padding:5px;
     margin:5px;*/
@@ -77,17 +77,17 @@
     padding-bottom: 10px !important;
 }
 .cke_bottom{
-    /* background:#f3a54a !important; */
+    /* background:#2e8b22 !important; */
 }
 .btn-info{
-    background:#f3a54a !important;
+    background:#2e8b22 !important;
     border: 0;
 }
 .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu>li.active.open>a, .page-sidebar-closed.page-sidebar-fixed .page-sidebar:hover .page-sidebar-menu>li.active>a, .page-sidebar .page-sidebar-menu>li.active.open>a, .page-sidebar .page-sidebar-menu>li.active>a{
-    background:#f3a54a !important;
+    background:#2e8b22 !important;
 }
 .custom-select-image{
-    background:#f3a54a !important;
+    background:#2e8b22 !important;
     color:#FFFFFF !important;
 
 
@@ -106,7 +106,7 @@
 }
 
 .btn-success{
-    background: #f3a54a !important;
+    background: #2e8b22 !important;
     border: 0;
 }
 /*select option{
@@ -446,7 +446,7 @@ select option:hover{
 
 .document-row .testsets > a {
     font-size: 13px;
-    color: #f3a54a;
+    color: #2e8b22;
 }
 
 .document-row .testsets .file-upload-control {
@@ -488,13 +488,13 @@ select option:hover{
 }
 
 .document-row .testsets .file-upload-btn:hover {
-    background: #f3a54a;
-    border-color: #f3a54a;
+    background: #2e8b22;
+    border-color: #2e8b22;
     color: #fff;
 }
 
 .document-row .testsets .file-input:focus-visible + .file-upload-btn {
-    outline: 2px solid #f3a54a;
+    outline: 2px solid #2e8b22;
     outline-offset: 2px;
 }
 

@@ -33,7 +33,7 @@
 
 .how-it-works__eyebrow {
     display: block;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -84,7 +84,7 @@
 }
 
 .how-it-works__toggle-btn i {
-    color: var(--header-gold);
+    color: var(--header-accent);
 }
 
 .how-it-works__toggle-btn.active {
@@ -93,7 +93,7 @@
 }
 
 .how-it-works__toggle-btn.active i {
-    color: var(--header-gold);
+    color: var(--header-accent);
 }
 
 /* ---- Panels ---- */
@@ -172,8 +172,8 @@
     height: 56px;
     margin: 0 auto 16px;
     border-radius: 50%;
-    background: rgba(231, 174, 79, 0.13);
-    color: var(--header-gold);
+    background: rgba(46, 139, 34, 0.13);
+    color: var(--header-accent);
     font-size: 22px;
 }
 
@@ -195,7 +195,7 @@
 .how-it-works__arrow {
     flex-shrink: 0;
     align-self: center;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 16px;
     margin: 0 8px;
 }
@@ -214,12 +214,12 @@
        the gap between them - it left a visible break before the arrow,
        and defaulted to the text's own navy color instead of gold. A
        border instead spans the full flex box in one solid gold line. */
-    border-bottom: 2px solid var(--header-gold);
+    border-bottom: 2px solid var(--header-accent);
     padding-bottom: 4px;
 }
 
 .how-it-works__cta i {
-    color: var(--header-gold);
+    color: var(--header-accent);
 }
 
 /* =========================================================

@@ -398,8 +398,8 @@ export default {
 <style scoped>
 .agent-search {
   --agent-navy: #1a1d24;
-  --agent-gold: #e0a63e;
-  --agent-gold-hover: #cf9530;
+  --agent-accent: #2e8b22;
+  --agent-accent-hover: #236b1a;
   --agent-white: #ffffff;
   --agent-text-muted: #6b7280;
   --agent-label-gray: #9ca3af;
@@ -522,12 +522,12 @@ export default {
 }
 
 .agent-btn--primary {
-  background: var(--agent-gold);
+  background: var(--agent-accent);
   color: var(--agent-white);
 }
 
 .agent-btn--primary:hover {
-  background: var(--agent-gold-hover);
+  background: var(--agent-accent-hover);
 }
 
 .agent-btn--outline {
@@ -537,8 +537,8 @@ export default {
 }
 
 .agent-btn--outline:hover {
-  border-color: var(--agent-gold);
-  color: var(--agent-gold-hover);
+  border-color: var(--agent-accent);
+  color: var(--agent-accent-hover);
 }
 
 .agent-btn--ghost {
@@ -606,8 +606,8 @@ export default {
 }
 
 .agent-pill--reset:hover {
-  border-color: var(--agent-gold);
-  color: var(--agent-gold-hover);
+  border-color: var(--agent-accent);
+  color: var(--agent-accent-hover);
 }
 
 /* ---- Results ---- */
@@ -692,7 +692,7 @@ export default {
 
 .agent-card__role {
   display: block;
-  color: var(--agent-gold);
+  color: var(--agent-accent);
   font-weight: 600;
   font-size: 11px;
   letter-spacing: 1px;
@@ -731,7 +731,7 @@ export default {
 }
 
 .agent-card__rating i {
-  color: var(--agent-gold);
+  color: var(--agent-accent);
 }
 
 .agent-card__tags {
@@ -803,7 +803,7 @@ export default {
 }
 
 .agent-card__action:hover {
-  background: var(--agent-gold);
+  background: var(--agent-accent);
   color: var(--agent-navy);
 }
 
@@ -842,13 +842,13 @@ export default {
   font-weight: 600;
   color: var(--agent-navy);
   text-decoration: none;
-  border-bottom: 2px solid var(--agent-gold);
+  border-bottom: 2px solid var(--agent-accent);
   padding-bottom: 2px;
   white-space: nowrap;
 }
 
 .agent-card__view-profile:hover {
-  color: var(--agent-gold-hover);
+  color: var(--agent-accent-hover);
 }
 
 /* ---- Load more ---- */

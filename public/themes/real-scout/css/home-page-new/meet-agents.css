@@ -28,7 +28,7 @@
 
 .meet-agents__eyebrow {
     display: block;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -46,7 +46,7 @@
 }
 
 .meet-agents__heading--accent {
-    color: var(--header-gold);
+    color: var(--header-accent);
 }
 
 .meet-agents__text {
@@ -64,13 +64,13 @@
     font-weight: 700;
     font-size: 14px;
     text-decoration: none;
-    border-bottom: 2px solid var(--header-gold);
+    border-bottom: 2px solid var(--header-accent);
     padding-bottom: 4px;
     white-space: nowrap;
 }
 
 .meet-agents__view-all i {
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 12px;
 }
 
@@ -114,7 +114,7 @@
 
 .meet-agents__card-role {
     display: block;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 11px;
     letter-spacing: 1px;
@@ -159,7 +159,7 @@
 }
 
 .meet-agents__card-action:hover {
-    background: var(--header-gold);
+    background: var(--header-accent);
     color: var(--header-navy);
 }
 

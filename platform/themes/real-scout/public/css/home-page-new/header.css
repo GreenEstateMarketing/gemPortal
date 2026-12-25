@@ -6,8 +6,8 @@
 :root {
     --header-navy: #30383d;
     --header-navy-light: #414b51;
-    --header-gold: #e7ae4f;
-    --header-gold-hover: #c99235;
+    --header-accent: #2e8b22;
+    --header-accent-hover: #236b1a;
     --header-white: #ffffff;
     --header-text-muted: rgba(255, 255, 255, 0.55);
     --header-font-heading: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -93,7 +93,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 1.5px;
@@ -115,7 +115,7 @@
 }
 
 .hero__heading--accent {
-    color: var(--header-gold);
+    color: var(--header-accent);
 }
 
 .hero__text {
@@ -137,7 +137,7 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: var(--header-gold);
+    background: var(--header-accent);
     color: var(--header-white);
     text-decoration: none;
     font-weight: 600;
@@ -148,7 +148,7 @@
 }
 
 .btn-primary:hover {
-    background: var(--header-gold-hover);
+    background: var(--header-accent-hover);
     transform: translateY(-1px);
 }
 
@@ -264,7 +264,7 @@
 }
 
 .hero-search-card__tab.active {
-    background: var(--header-gold);
+    background: var(--header-accent);
     color: var(--header-white);
 }
 
@@ -273,7 +273,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 13px;
     font-weight: 500;
 }
@@ -390,7 +390,7 @@
 }
 
 .hero-search-card__basic-field .form-control:focus {
-    border-color: var(--header-gold) !important;
+    border-color: var(--header-accent) !important;
     box-shadow: none;
     outline: none;
 }
@@ -584,7 +584,7 @@ a.hero-search-card__advanced-bar-trigger.currency {
    (effectively white) background, invisible until you know to look for
    it. Give it real colors from this page's own palette instead. */
 .category-parent-active {
-    background-color: var(--header-gold) !important;
+    background-color: var(--header-accent) !important;
     color: var(--header-white) !important;
     /* css/style.css also sets font-weight:700 on this class - overridden
        back to normal weight per design. */
@@ -594,7 +594,7 @@ a.hero-search-card__advanced-bar-trigger.currency {
 /* Same issue as .category-parent-active above, but for the House/Room/
    Flat/Upper Portion/etc. subcategory buttons below the tabs. */
 .category-li-item-active {
-    background: var(--header-gold) !important;
+    background: var(--header-accent) !important;
     color: var(--header-white) !important;
 }
 

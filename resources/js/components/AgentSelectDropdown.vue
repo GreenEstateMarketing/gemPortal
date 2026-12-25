@@ -259,7 +259,7 @@ export default {
 }
 
 .multi-select__search:focus {
-  border-color: #e0a63e;
+  border-color: #2e8b22;
 }
 
 .multi-select__list {
@@ -294,7 +294,7 @@ export default {
 }
 
 .multi-select__option--active i {
-  color: #e0a63e;
+  color: #2e8b22;
 }
 
 .multi-select__empty {
@@ -319,7 +319,7 @@ export default {
 }
 
 .multi-select__clear:hover {
-  color: #cf9530;
+  color: #236b1a;
 }
 
 @media (max-width: 768px) {

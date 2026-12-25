@@ -11,8 +11,8 @@
 .agent-directory {
     font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --agent-directory-navy: #1a1d24;
-    --agent-directory-gold: #e0a63e;
-    --agent-directory-gold-hover: #cf9530;
+    --agent-directory-accent: #2e8b22;
+    --agent-directory-accent-hover: #236b1a;
 }
 
 /* This stylesheet is only ever loaded on /agents (see controller note
@@ -47,7 +47,7 @@ html {
 
 .agent-directory__eyebrow {
     display: inline-block;
-    color: var(--agent-directory-gold);
+    color: #6cc84a; /* accent on a dark surface */
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -65,7 +65,7 @@ html {
 }
 
 .agent-directory__heading span {
-    color: var(--agent-directory-gold);
+    color: #6cc84a; /* accent on a dark surface */
     font-style: italic;
 }
 
@@ -99,12 +99,12 @@ html {
 }
 
 .agent-directory__btn--primary {
-    background: var(--agent-directory-gold);
+    background: var(--agent-directory-accent);
     color: #1a1d24;
 }
 
 .agent-directory__btn--primary:hover {
-    background: var(--agent-directory-gold-hover);
+    background: var(--agent-directory-accent-hover);
     color: #1a1d24;
 }
 
@@ -115,8 +115,8 @@ html {
 }
 
 .agent-directory__btn--outline:hover {
-    border-color: var(--agent-directory-gold);
-    color: var(--agent-directory-gold);
+    border-color: var(--agent-directory-accent);
+    color: var(--agent-directory-accent);
 }
 
 /* ---- Stat bar (overlaps the hero's bottom edge) ---- */
@@ -150,7 +150,7 @@ html {
     height: 44px;
     border-radius: 10px;
     background: #f6f2ea;
-    color: var(--agent-directory-gold);
+    color: var(--agent-directory-accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -196,7 +196,7 @@ html {
 
 .agent-directory__intro-eyebrow {
     display: block;
-    color: var(--agent-directory-gold);
+    color: var(--agent-directory-accent);
     font-weight: 600;
     font-size: 12px;
     letter-spacing: 1.5px;
@@ -213,7 +213,7 @@ html {
 }
 
 .agent-directory__intro-heading span {
-    color: var(--agent-directory-gold);
+    color: var(--agent-directory-accent);
 }
 
 .agent-directory__intro-subtext {
@@ -245,8 +245,8 @@ html {
     width: 56px;
     height: 56px;
     border-radius: 12px;
-    background: rgba(224, 166, 62, 0.16);
-    color: var(--agent-directory-gold);
+    background: rgba(46, 139, 34, 0.16);
+    color: #6cc84a; /* accent on a dark surface */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -259,7 +259,7 @@ html {
 
 .agent-directory__cta-eyebrow {
     display: block;
-    color: var(--agent-directory-gold);
+    color: #6cc84a; /* accent on a dark surface */
     font-weight: 600;
     font-size: 11px;
     letter-spacing: 1.5px;

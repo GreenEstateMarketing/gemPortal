@@ -1572,12 +1572,12 @@ export default {
 .resize-handle:hover::before,
 .resize-handle:active::before {
   width: 3px;
-  background-color: var(--primary-color, #c9a227);
+  background-color: var(--primary-color, #2e8b22);
 }
 
 .resize-handle:hover::after,
 .resize-handle:active::after {
-  background-image: radial-gradient(circle, var(--primary-color, #c9a227) 1.3px, transparent 1.4px);
+  background-image: radial-gradient(circle, var(--primary-color, #2e8b22) 1.3px, transparent 1.4px);
 }
 
 @media only screen and (max-width: 600px) {

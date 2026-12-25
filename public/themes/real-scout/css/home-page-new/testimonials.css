@@ -27,7 +27,7 @@
 
 .testimonials__eyebrow {
     display: block;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -68,7 +68,7 @@
 }
 
 .testimonials__card--featured {
-    border-top-color: var(--header-gold);
+    border-top-color: var(--header-accent);
 }
 
 .testimonials__card-top {
@@ -79,13 +79,13 @@
 }
 
 .testimonials__stars {
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 13px;
     letter-spacing: 2px;
 }
 
 .testimonials__quote-icon {
-    color: rgba(231, 174, 79, 0.18);
+    color: rgba(46, 139, 34, 0.18);
     font-size: 26px;
 }
 
@@ -111,7 +111,7 @@
     height: 44px;
     border-radius: 50%;
     background: var(--header-navy);
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-family: var(--header-font-heading);
     font-weight: 700;
     font-size: 16px;
@@ -126,7 +126,7 @@
 }
 
 .testimonials__author-role {
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 13px;
 }
 

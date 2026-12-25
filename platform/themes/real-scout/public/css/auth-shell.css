@@ -15,7 +15,7 @@
     display: flex;
     align-items: center;
     background:
-        radial-gradient(circle at 15% 20%, rgba(224, 166, 62, 0.18), transparent 45%),
+        radial-gradient(circle at 15% 20%, rgba(46, 139, 34, 0.18), transparent 45%),
         linear-gradient(150deg, #14151a 0%, #1e2027 45%, #262013 100%);
     overflow: hidden;
 }
@@ -42,7 +42,7 @@
     width: 56px;
     height: 4px;
     border-radius: 2px;
-    background: #e0a63e;
+    background: #2e8b22;
     margin-bottom: 24px;
 }
 
@@ -55,7 +55,7 @@
 }
 
 .gem-auth__heading span {
-    color: #e0a63e;
+    color: #2e8b22;
     display: block;
 }
 
@@ -86,11 +86,11 @@
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    border: 1px solid rgba(224, 166, 62, 0.5);
+    border: 1px solid rgba(46, 139, 34, 0.5);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #e0a63e;
+    color: #2e8b22;
 }
 
 .gem-auth__feature-icon svg {
@@ -185,9 +185,9 @@
 }
 
 .gem-auth__field .form-control:focus {
-    border-color: #e0a63e;
+    border-color: #2e8b22;
     background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(224, 166, 62, 0.15);
+    box-shadow: 0 0 0 3px rgba(46, 139, 34, 0.15);
 }
 
 .gem-auth__field-icon {
@@ -240,18 +240,18 @@
 .gem-auth__remember input {
     width: 16px;
     height: 16px;
-    accent-color: #e0a63e;
+    accent-color: #2e8b22;
     cursor: pointer;
 }
 
 .gem-auth__link {
-    color: #e0a63e;
+    color: #2e8b22;
     font-weight: 700;
     text-decoration: none;
 }
 
 .gem-auth__link:hover {
-    color: #c98f2f;
+    color: #236b1a;
     text-decoration: underline;
 }
 
@@ -260,7 +260,7 @@
     height: 52px;
     border: 0;
     border-radius: 10px;
-    background: linear-gradient(135deg, #e0a63e, #c9852a);
+    background: linear-gradient(135deg, #2e8b22, #236b1a);
     color: #ffffff;
     font-size: 15px;
     font-weight: 700;
@@ -274,7 +274,7 @@
 
 .gem-auth__submit:hover {
     transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(201, 133, 42, 0.35);
+    box-shadow: 0 10px 24px rgba(46, 139, 34, 0.35);
     color: #ffffff;
 }
 
@@ -383,12 +383,12 @@
     margin-top: 3px;
     width: 16px;
     height: 16px;
-    accent-color: #e0a63e;
+    accent-color: #2e8b22;
     flex-shrink: 0;
 }
 
 .gem-auth__terms span[data-toggle="modal"] {
-    color: #e0a63e;
+    color: #2e8b22;
     cursor: pointer;
     font-weight: 600;
 }

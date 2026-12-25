@@ -27,7 +27,7 @@
 
 .property-categories__eyebrow {
     display: block;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 13px;
     letter-spacing: 2px;
@@ -65,7 +65,7 @@
 }
 
 .property-categories__search-icon {
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 15px;
     margin-right: 12px;
     flex-shrink: 0;
@@ -134,7 +134,7 @@
 
 .property-categories__suggestion:hover,
 .property-categories__suggestion.is-active {
-    background: rgba(224, 166, 62, 0.1);
+    background: rgba(46, 139, 34, 0.1);
 }
 
 .property-categories__suggestion-parent {
@@ -180,7 +180,7 @@
 
 .property-categories__card-tag {
     display: block;
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-weight: 600;
     font-size: 11px;
     letter-spacing: 1px;
@@ -216,7 +216,7 @@
 }
 
 .property-categories__card-cta i {
-    color: var(--header-gold);
+    color: var(--header-accent);
     font-size: 12px;
 }
 

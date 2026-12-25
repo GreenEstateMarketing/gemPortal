@@ -32,8 +32,8 @@
         <style>
             [data-mt-group] [hidden] { display: none !important; }
             .mt-note { margin: 6px 0 0; font-size: 12px; color: #6b7280; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-            .mt-note__toggle { background: none; border: 0; padding: 0; color: #b8892d; text-decoration: underline; cursor: pointer; font-size: inherit; }
-            .mt-note__toggle:hover, .mt-note__toggle:focus-visible { color: #8a6420; }
+            .mt-note__toggle { background: none; border: 0; padding: 0; color: #236b1a; text-decoration: underline; cursor: pointer; font-size: inherit; }
+            .mt-note__toggle:hover, .mt-note__toggle:focus-visible { color: #14361a; }
         </style>
         <script>
             document.addEventListener('click', function (event) {

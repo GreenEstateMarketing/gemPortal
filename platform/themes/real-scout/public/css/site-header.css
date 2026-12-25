@@ -2,7 +2,7 @@
    public page, the member dashboard and the agent dashboard. */
 :root {
     --gem-header-bg: #ffffff;
-    --gem-header-gold: #e0a63e;
+    --gem-header-accent: #2e8b22;
     --gem-header-text: #1a1a1a;
     --gem-header-text-dim: #3a3f44;
     --gem-header-line: #e3e6e9;

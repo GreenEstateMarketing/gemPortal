@@ -5,7 +5,7 @@
                    every other home section stylesheet.
 
     Green theme for the home page. Every home section colours its accents
-    with var(--header-gold); remapping that token on body.home-page-new
+    with var(--header-accent); remapping that token on body.home-page-new
     (only the home layout renders that class) turns the whole page green
     without touching the section files, which other pages (/properties,
     About, How It Works, legal) also load. The rules below cover what a
@@ -14,8 +14,8 @@
 */
 
 body.home-page-new {
-    --header-gold: #2e8b22;
-    --header-gold-hover: #236b1a;
+    --header-accent: #2e8b22;
+    --header-accent-hover: #236b1a;
     --home-green: #2e8b22;
     --home-green-dark: #236b1a;
     --home-green-deep: #14361a;
