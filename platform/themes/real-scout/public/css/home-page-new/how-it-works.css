@@ -144,11 +144,13 @@
 .how-it-works__step {
     position: relative;
     flex: 1 1 0;
-    min-width: 190px;
-    max-width: 220px;
+    /* Small enough that the 6-step Seller row fits a desktop-width
+       container without a horizontal scrollbar (6 x 150 + 5 arrows). */
+    min-width: 150px;
+    max-width: 210px;
     background: var(--header-white);
     border-radius: 12px;
-    padding: 28px 20px 32px;
+    padding: 24px 14px 26px;
     text-align: center;
     box-shadow: 0 6px 20px rgba(30, 35, 38, 0.06);
 }
@@ -166,9 +168,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 20px;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
     border-radius: 50%;
     background: rgba(231, 174, 79, 0.13);
     color: var(--header-gold);
@@ -179,14 +181,14 @@
     font-family: var(--header-font-heading);
     font-weight: 700;
     color: var(--header-navy);
-    font-size: 18px;
-    margin: 0 0 10px;
+    font-size: 17px;
+    margin: 0 0 8px;
 }
 
 .how-it-works__step-text {
     color: var(--how-text-muted);
-    font-size: 13px;
-    line-height: 1.6;
+    font-size: 12.5px;
+    line-height: 1.55;
     margin: 0;
 }
 
@@ -195,7 +197,7 @@
     align-self: center;
     color: var(--header-gold);
     font-size: 16px;
-    margin: 0 10px;
+    margin: 0 8px;
 }
 
 /* ---- CTA link ---- */
@@ -226,6 +228,22 @@
 @media (max-width: 1024px) {
     .how-it-works__heading {
         font-size: 34px;
+    }
+}
+
+/* Laptops / small desktops: tighter still, so 6 cards keep fitting. */
+@media (max-width: 1199px) {
+    .how-it-works__step {
+        min-width: 128px;
+        padding: 22px 10px 24px;
+    }
+
+    .how-it-works__step-title {
+        font-size: 16px;
+    }
+
+    .how-it-works__arrow {
+        margin: 0 4px;
     }
 }
 
