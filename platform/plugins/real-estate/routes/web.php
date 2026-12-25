@@ -355,6 +355,14 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
             // doesn't exist and nothing links to the route (agent areas are
             // edited on the account form; getAgentAreaList below is the one
             // the map uses).
+            // SCRUM-126 follow-up - outline of the chosen location for the
+            // agent coverage-area map (OpenStreetMap, cached).
+            Route::get('location-boundary', [
+                'as' => 'location-boundary',
+                'uses' => 'AccountController@locationBoundary',
+                'permission' => 'account.index',
+            ]);
+
             Route::get('getAgentAreaList', [
                 'as' => 'agent_area_list',
                 'uses' => 'AccountController@getAgentInAreas',

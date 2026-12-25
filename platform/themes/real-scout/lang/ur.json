@@ -1971,5 +1971,10 @@
     "Physical Possession": "عملی قبضہ",
     "Possession Certificate / Letter / Site Plan": "قبضہ سرٹیفکیٹ / لیٹر / سائٹ پلان",
     "Other Property Documents": "دیگر پراپرٹی دستاویزات",
-    "Allotment / Transfer Letter / Fard-e-Malkiat / Registry / Mutation": "الاٹمنٹ / ٹرانسفر لیٹر / فردِ ملکیت / رجسٹری / انتقال"
+    "Allotment / Transfer Letter / Fard-e-Malkiat / Registry / Mutation": "الاٹمنٹ / ٹرانسفر لیٹر / فردِ ملکیت / رجسٹری / انتقال",
+    "Finding the boundary…": "حدود تلاش کی جا رہی ہیں…",
+    "Boundary from OpenStreetMap - adjust it if needed.": "حدود اوپن اسٹریٹ میپ سے لی گئیں - ضرورت ہو تو درست کریں۔",
+    "Approximate area - adjust it if needed.": "تخمینی علاقہ - ضرورت ہو تو درست کریں۔",
+    "Couldn't find a boundary for :place - draw it by hand.": ":place کی حدود نہیں ملیں - براہ کرم خود بنائیں۔",
+    "Replace the coverage area with the boundary of :place?": "کیا کوریج ایریا کو :place کی حدود سے بدل دیں؟"
 }

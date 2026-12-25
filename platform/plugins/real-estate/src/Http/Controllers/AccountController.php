@@ -388,6 +388,24 @@ class AccountController extends BaseController
 
         return $response->setData(AccountResource::collection($data));
     }
+    /**
+     * Outline of a named place for the agent form's coverage-area map
+     * (narrowest first: city area, city, state, country). See LocationBoundary.
+     */
+    public function locationBoundary(Request $request, BaseHttpResponse $response)
+    {
+        $parts = [];
+        foreach (['area', 'city', 'state', 'country'] as $key) {
+            $value = $request->input($key);
+            $parts[] = is_string($value) ? mb_substr($value, 0, 120) : null;
+        }
+
+        // The city is the narrowest part when no city area is given.
+        $isCity = $parts[0] === null && $parts[1] !== null;
+
+        return $response->setData(\Botble\RealEstate\Supports\LocationBoundary::find($parts, $isCity));
+    }
+
     public function getAgentInAreas(Request $request)
     {
         $data = json_decode($request['agent_area']);

@@ -79,6 +79,12 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         }
     }
 
+    // Keep agent_area in step when a shape's corners are dragged.
+    function watchPath(shape) {
+        const path = shape.getPath();
+        ['set_at', 'insert_at', 'remove_at'].forEach(event => google.maps.event.addListener(path, event, updateCoordArray));
+    }
+
     function setSelection(shape) {
         clearSelection();
         selectedShape = shape;
@@ -153,6 +159,8 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
                 clickable: true
             });
             polygon.setMap(map);
+            polygon.origin = 'saved';
+            watchPath(polygon);
             shapesArray.push(polygon);
 
             google.maps.event.addListener(polygon, "click", () => setSelection(polygon));
@@ -216,6 +224,8 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
 
                 const shape = event.overlay;
                 shape.type = event.type;
+                shape.origin = 'drawn';
+                watchPath(shape);
                 google.maps.event.addListener(shape, "click", () => setSelection(shape));
                 shapesArray.push(shape);
                 setSelection(shape);
@@ -252,6 +262,8 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
                     google.maps.event.removeListener(drawingListener);
                     drawingListener = null;
                     // removeRedoButton();
+                    currentPolygon.origin = 'drawn';
+                watchPath(currentPolygon);
                     shapesArray.push(currentPolygon);
                     google.maps.event.addListener(currentPolygon, "click", () => setSelection(currentPolygon));
                     setSelection(currentPolygon);
@@ -274,35 +286,229 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         });
     }
 
-    function initMap() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const currentLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
-                    map = new google.maps.Map(document.getElementById("map"), {
-                        center: currentLocation,
-                        zoom: 8,
-                    });
+    // ------------------------------------------------------------------
+    // The map follows the Country / State / City / City Area inputs: it
+    // zooms to the narrowest one picked and draws its outline (from
+    // OpenStreetMap via account.location-boundary, else Google's box for
+    // the place) as the agent's coverage area. Those "auto" shapes are
+    // replaced on the next pick; hand-drawn shapes are kept. An agent's
+    // saved area is only replaced after a confirm.
+    // ------------------------------------------------------------------
+    const boundaryUrl = @json(route('account.location-boundary'));
+    const boundaryText = {
+        finding: @json(__('Finding the boundary…')),
+        osm: @json(__('Boundary from OpenStreetMap - adjust it if needed.')),
+        box: @json(__('Approximate area - adjust it if needed.')),
+        none: @json(__('Couldn\'t find a boundary for :place - draw it by hand.')),
+        replace: @json(__('Replace the coverage area with the boundary of :place?')),
+    };
+    let geocoder = null;
+    let boundaryBadge = null;
+    let boundarySeq = 0;
+    let boundaryTimer = null;
+    let locationTouched = false;
 
-                    addCustomControls();
-                    initDrawingManager();
+    function selectedText(name) {
+        const option = $('select[name="' + name + '"] option:selected').filter(function () { return this.value !== ''; });
+        return option.length ? $.trim(option.first().text()) : '';
+    }
 
-                    const apCoordsVal = $('[name="agent_area_edit"]').val();
-                    if (apCoordsVal) {
-                        const data = JSON.parse(apCoordsVal);
-                        drawExistingPolygons(data);
-                    }
-                },
-                (error) => {
-                    if (error.code === error.PERMISSION_DENIED) {
-                        $('#map-container').html('<p class="center alert alert-danger">Location access is required to display the map. Please enable location services in your browser settings.</p>');
-                    }
-                    alert("Error: Geolocation failed.");
-                }
-            );
-        } else {
-            alert("Error: Your browser doesn't support geolocation.");
+    // The narrowest filled level, as one or more lookups ("narrowest first" name lists).
+    function locationTargets() {
+        const country = selectedText('country_id');
+        const state = selectedText('state_id');
+        const city = selectedText('city_id');
+        const areas = $('select[name="city_area_id[]"] option:selected')
+            .map(function () { return $.trim($(this).text()); }).get().filter(Boolean);
+
+        if (areas.length && city) {
+            return areas.map(area => ({ label: area, params: { area, city, state, country } }));
         }
+        if (city) {
+            return [{ label: city, params: { city, state, country } }];
+        }
+        if (state) {
+            return [{ label: state, params: { state, country } }];
+        }
+        if (country) {
+            return [{ label: country, params: { country } }];
+        }
+        return [];
+    }
+
+    function setBadge(text) {
+        if (!boundaryBadge) {
+            boundaryBadge = document.createElement('div');
+            boundaryBadge.className = 'agent-map-badge';
+            boundaryBadge.style.cssText = 'margin:10px;padding:6px 10px;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.3);font-size:12px;max-width:320px;';
+            map.controls[google.maps.ControlPosition.TOP_LEFT].push(boundaryBadge);
+        }
+        boundaryBadge.textContent = text || '';
+        boundaryBadge.style.display = text ? 'block' : 'none';
+    }
+
+    function boxRing(bounds) {
+        const ne = bounds.getNorthEast();
+        const sw = bounds.getSouthWest();
+        return [
+            { lat: ne.lat(), lng: sw.lng() }, { lat: ne.lat(), lng: ne.lng() },
+            { lat: sw.lat(), lng: ne.lng() }, { lat: sw.lat(), lng: sw.lng() },
+        ];
+    }
+
+    // One place: the server's OSM outline / box, else Google's box for it.
+    function lookupBoundary(target) {
+        return $.getJSON(boundaryUrl, target.params).then(function (response) {
+            const data = (response && response.data) || {};
+            if (data.source && data.rings && data.rings.length) {
+                return { source: data.source, rings: data.rings.map(ring => ring.map(p => ({ lat: p[0], lng: p[1] }))) };
+            }
+            return googleBox(target);
+        }, function () {
+            return googleBox(target);
+        });
+    }
+
+    function googleBox(target) {
+        const deferred = $.Deferred();
+        geocoder = geocoder || new google.maps.Geocoder();
+        const address = ['area', 'city', 'state', 'country'].map(k => target.params[k]).filter(Boolean).join(', ');
+        geocoder.geocode({ address }, function (results, status) {
+            const geometry = status === 'OK' && results[0] ? results[0].geometry : null;
+            const bounds = geometry ? (geometry.bounds || geometry.viewport) : null;
+            deferred.resolve(bounds ? { source: 'box', rings: [boxRing(bounds)] } : { source: null, rings: [] });
+        });
+        return deferred.promise();
+    }
+
+    function clearShapes(origins) {
+        shapesArray = shapesArray.filter(function (shape) {
+            if (origins.indexOf(shape.origin) !== -1) {
+                shape.setMap(null);
+                if (selectedShape === shape) {
+                    selectedShape = null;
+                }
+                return false;
+            }
+            return true;
+        });
+    }
+
+    function drawAutoShapes(results) {
+        const bounds = new google.maps.LatLngBounds();
+        results.forEach(function (result) {
+            result.rings.forEach(function (ring) {
+                const polygon = new google.maps.Polygon({
+                    paths: ring,
+                    strokeColor: '#2e8b22',
+                    strokeOpacity: 0.9,
+                    strokeWeight: 2,
+                    fillColor: '#2e8b22',
+                    fillOpacity: 0.18,
+                    editable: false,
+                    clickable: true,
+                    map: map,
+                });
+                polygon.origin = 'auto';
+                watchPath(polygon);
+                google.maps.event.addListener(polygon, 'click', () => setSelection(polygon));
+                shapesArray.push(polygon);
+                ring.forEach(p => bounds.extend(p));
+            });
+        });
+        if (!bounds.isEmpty()) {
+            map.fitBounds(bounds);
+        }
+        updateCoordArray();
+    }
+
+    // drawBoundary=false (page load): only zoom to the location.
+    function followLocation(drawBoundary) {
+        const targets = locationTargets();
+        if (!map || !targets.length) {
+            return;
+        }
+        const seq = ++boundarySeq;
+        const label = targets.map(t => t.label).join(', ');
+
+        if (drawBoundary && shapesArray.some(shape => shape.origin === 'saved')) {
+            if (!window.confirm(boundaryText.replace.replace(':place', label))) {
+                drawBoundary = false;
+            }
+        }
+
+        setBadge(boundaryText.finding);
+
+        // One at a time - each uncached place is a request to OpenStreetMap.
+        const results = [];
+        targets.reduce(function (chain, target) {
+            return chain.then(function () {
+                return lookupBoundary(target).then(function (result) {
+                    results.push(result);
+                });
+            });
+        }, $.Deferred().resolve().promise()).then(function () {
+            if (seq !== boundarySeq) {
+                return; // a newer pick is in progress
+            }
+            const found = results.filter(result => result.source);
+            if (!found.length) {
+                setBadge(boundaryText.none.replace(':place', label));
+                return;
+            }
+            if (drawBoundary) {
+                clearShapes(['auto', 'saved']);
+                drawAutoShapes(found);
+                setBadge(found.some(result => result.source === 'osm') ? boundaryText.osm : boundaryText.box);
+            } else {
+                const bounds = new google.maps.LatLngBounds();
+                found.forEach(result => result.rings.forEach(ring => ring.forEach(p => bounds.extend(p))));
+                map.fitBounds(bounds);
+                setBadge('');
+            }
+        });
+    }
+
+    $(document).on('change', 'select[name="country_id"], select[name="state_id"], select[name="city_id"], select[name="city_area_id[]"]', function () {
+        locationTouched = true;
+        clearTimeout(boundaryTimer);
+        boundaryTimer = setTimeout(() => followLocation(true), 400);
+    });
+
+    function setUpMap(center, zoom) {
+        map = new google.maps.Map(document.getElementById("map"), { center, zoom });
+
+        addCustomControls();
+        initDrawingManager();
+
+        const apCoordsVal = $('[name="agent_area_edit"]').val();
+        if (apCoordsVal) {
+            const data = JSON.parse(apCoordsVal);
+            drawExistingPolygons(data);
+        }
+
+        // No saved area yet (new agent, or a redisplay after an error): start
+        // at the location already filled in, without drawing over anything.
+        if (locationTouched) {
+            followLocation(true);
+        } else if (!shapesArray.length) {
+            followLocation(false);
+        }
+    }
+
+    function initMap() {
+        const pakistan = { lat: 30.3753, lng: 69.3451 };
+
+        if (!navigator.geolocation) {
+            setUpMap(pakistan, 5);
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => setUpMap({ lat: position.coords.latitude, lng: position.coords.longitude }, 8),
+            () => setUpMap(pakistan, 5),
+            { timeout: 8000 }
+        );
     }
 
     window.initMap = initMap;
