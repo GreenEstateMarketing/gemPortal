@@ -112,5 +112,6 @@ return [
     'distance'                   => 'فاصلہ (کلومیٹر)',
     'add_new'                    => 'نیا شامل کریں',
     'resend'                     => 'دوبارہ بھیجیں',
-    'password_update_success'   => 'پاس ورڈ کامیابی سے اپڈیٹ ہو گیا'
+    'password_update_success'   => 'پاس ورڈ کامیابی سے اپڈیٹ ہو گیا',
+    'email_placeholder'          => 'آپ کا ای میل ایڈریس',
 ];

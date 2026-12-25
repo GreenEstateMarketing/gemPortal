@@ -72,6 +72,14 @@
             top-categories="{{ json_encode($topCategories) }}"
             default-country-id="{{ $defaultCountryId }}"
             default-city-id="{{ $defaultCityId }}"
+            labels="{{ json_encode(collect([
+                'Search by name', 'e.g. Sarah Ahmed', 'City', 'Country', 'Experience', 'All Experience', ':range Years',
+                'Search', 'Languages', 'Specialty', 'Locating…', 'Near Me', '1 agent found', ':count agents found',
+                'All Agents', 'Reset', 'No agents found matching your search.', 'Verified', ':count Years Experience',
+                'Real Estate Agent', 'Call agent', 'Email agent', ':distance km away', 'Listing', 'Listings',
+                'View Profile', 'Loading…', 'Load More Agents', 'All Countries', 'All Cities', 'No matches found.',
+                'Clear selected',
+            ])->mapWithKeys(fn ($text) => [$text => __($text)])) }}"
         ></agent-search>
     </div>
 

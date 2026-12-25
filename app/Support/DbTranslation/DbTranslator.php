@@ -127,6 +127,16 @@ class DbTranslator
         }
 
         try {
+            // Fixed names stored in the database (categories, spoken
+            // languages, "HOME") that the theme's lang JSON already has a
+            // reviewed translation for: use it rather than waiting on, and
+            // paying for, a machine translation.
+            $static = $this->staticTranslation($text, $locale);
+
+            if ($static !== null) {
+                return $this->memo[$memoKey] = $static;
+            }
+
             $cached = Cache::get(static::cacheKey($locale, $hash));
 
             if (is_string($cached) && $cached !== self::PENDING) {
@@ -210,6 +220,21 @@ class DbTranslator
         } catch (Throwable $exception) {
             report($exception);
         }
+    }
+
+    /** @var array<string, array<string, string>> locale => JSON lines */
+    protected array $staticLines = [];
+
+    /** Exact-match entry from the JSON lang files (theme ur.json), or null. */
+    protected function staticTranslation(string $text, string $locale): ?string
+    {
+        if (!isset($this->staticLines[$locale])) {
+            $this->staticLines[$locale] = (array) app('translator')->getLoader()->load($locale, '*', '*');
+        }
+
+        $value = $this->staticLines[$locale][$text] ?? null;
+
+        return is_string($value) && $value !== '' && $value !== $text ? $value : null;
     }
 
     public static function cacheKey(string $locale, string $hash): string

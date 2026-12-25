@@ -8,9 +8,9 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         <div id="house-price-group" class="input-spacer requisite">
-                            <label class="control-label">House Price<span> {{ get_application_currency()->title }}</span></label>
+                            <label class="control-label">{{ __('House Price') }}<span> {{ get_application_currency()->title }}</span></label>
                             <div class="input-group">
-                                <input disabled type="number" class="form-control" placeholder="Amount"
+                                <input disabled type="number" class="form-control" placeholder="{{ __('Amount') }}"
                                     name="house-price" tabindex="1" value="{{ is_numeric($property->price) ? round(convert_price($property->price, $property->currency), (int) get_application_currency()->decimals) : $property->price }}">
                             </div>
                             <span class="error-text error-house-price"></span>
@@ -20,9 +20,9 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         <div id="interest-rate-group" class="input-spacer requisite">
-                            <label class="control-label">Interest Rate <span> %</span></label>
+                            <label class="control-label">{{ __('Interest Rate') }} <span> %</span></label>
                             <div class="input-group">
-                                <input type="number" class="form-control" placeholder="e.g. 8.5" name="interest-rate"
+                                <input type="number" class="form-control" placeholder="{{ __('e.g. :value', ['value' => '8.5']) }}" name="interest-rate"
                                     tabindex="2" step="0.001" min="0" max="99.999">
                             </div>
                             <span class="error-text error-interest-rate"></span>
@@ -32,9 +32,9 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         <div id="down-payment-group" class="input-spacer requisite">
-                            <label class="control-label">Down Payment <span> %</span></label>
+                            <label class="control-label">{{ __('Down Payment') }} <span> %</span></label>
                             <div class="input-group">
-                                <input type="number" class="form-control" placeholder="e.g. 20" name="down-payment"
+                                <input type="number" class="form-control" placeholder="{{ __('e.g. :value', ['value' => '20']) }}" name="down-payment"
                                     tabindex="3" step="0.001" min="0" max="99.999">
                             </div>
                             <span class="error-text error-down-payment"></span>
@@ -44,9 +44,9 @@
                 <div class="col-md-3">
                     <div class="form-group">
                         <div id="years-group" class="input-spacer requisite">
-                            <label class="control-label">Loan Duration <span> years</span></label>
+                            <label class="control-label">{{ __('Loan Duration') }} <span> {{ __('years') }}</span></label>
                             <div class="input-group">
-                                <input type="number" class="form-control" placeholder="e.g. 20" name="years"
+                                <input type="number" class="form-control" placeholder="{{ __('e.g. :value', ['value' => '20']) }}" name="years"
                                     tabindex="4" step="1" min="1" max="50" value="20">
                             </div>
                             <div class="btn-group btn-group-justified btn-year mt-1" data-toggle="buttons">
@@ -63,15 +63,15 @@
             <div class="row mt-4">
                 <div class="col-xs-12 col-md-4 offset-md-4">
                     <button type="button" class="btn btn-primary btn-lg btn-block" name="calculate"
-                        tabindex="5">Calculate</button>
+                        tabindex="5">{{ __('Calculate') }}</button>
                 </div>
             </div>
 
-            <h3 class="text-center">Results</h3>
+            <h3 class="text-center">{{ __('Results') }}</h3>
             <div class="row">
                 <div class="col-md-3">
                     <div class="form-group">
-                        <label class="control-label" for="loan-amount">Loan Amount</label>
+                        <label class="control-label" for="loan-amount">{{ __('Loan Amount') }}</label>
                         <div class="input-group">
                             <input type="text" class="form-control" name="loan-amount" id="loan-amount" readonly>
                         </div>
@@ -79,7 +79,7 @@
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        <label class="control-label" for="monthly-payment">Monthly Payment</label>
+                        <label class="control-label" for="monthly-payment">{{ __('Monthly Payment') }}</label>
                         <div class="input-group">
                             <input type="text" class="form-control" name="monthly-payment" id="monthly-payment"
                                 readonly>
@@ -88,7 +88,7 @@
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        <label class="control-label" for="total-payment">Total Payment</label>
+                        <label class="control-label" for="total-payment">{{ __('Total Payment') }}</label>
                         <div class="input-group">
                             <input type="text" class="form-control" name="total-payment" id="total-payment" readonly>
                         </div>
@@ -96,7 +96,7 @@
                 </div>
                 <div class="col-md-3">
                     <div class="form-group">
-                        <label class="control-label" for="total-interest">Total Interest</label>
+                        <label class="control-label" for="total-interest">{{ __('Total Interest') }}</label>
                         <div class="input-group">
                             <input type="text" class="form-control" name="total-interest" id="total-interest"
                                 readonly>
@@ -143,28 +143,28 @@
                 case "house-price": {
                     var price = parseFloat(housePrice.val());
                     if (!housePrice.val() || isNaN(price) || price <= 0) {
-                        return { valid: false, message: "Enter a valid house price." };
+                        return { valid: false, message: @json(__('Enter a valid house price.')) };
                     }
                     return { valid: true, value: price };
                 }
                 case "interest-rate": {
                     var rate = parseFloat(interestRate.val());
                     if (interestRate.val() === "" || isNaN(rate) || rate < 0 || rate >= 100) {
-                        return { valid: false, message: "Enter a rate between 0 and 100." };
+                        return { valid: false, message: @json(__('Enter a rate between 0 and 100.')) };
                     }
                     return { valid: true, value: rate };
                 }
                 case "down-payment": {
                     var down = parseFloat(downPayment.val());
                     if (downPayment.val() === "" || isNaN(down) || down < 0 || down >= 100) {
-                        return { valid: false, message: "Enter a down payment between 0 and 100." };
+                        return { valid: false, message: @json(__('Enter a down payment between 0 and 100.')) };
                     }
                     return { valid: true, value: down };
                 }
                 case "years": {
                     var numYears = parseInt(years.val(), 10);
                     if (!years.val() || isNaN(numYears) || numYears <= 0 || numYears > 50) {
-                        return { valid: false, message: "Enter a duration between 1 and 50 years." };
+                        return { valid: false, message: @json(__('Enter a duration between 1 and 50 years.')) };
                     }
                     return { valid: true, value: numYears };
                 }

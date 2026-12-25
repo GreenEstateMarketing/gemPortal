@@ -99,7 +99,7 @@
     <div class="wizard-verify-status wizard-verify-status--danger wizard-verify-status--gap-top">
         <i class="fas fa-triangle-exclamation"></i>
         <span>
-            {{ __('This listing is no longer publicly visible - its 3-month publishing period ended on :date.', ['date' => $property->publishWindowEndsAt()->format('M d, Y')]) }}
+            {{ __('This listing is no longer publicly visible - its 3-month publishing period ended on :date.', ['date' => $property->publishWindowEndsAt()->translatedFormat('M d, Y')]) }}
             @if (isset($listingPaymentUrl) && ($role ?? null) === ($payerRole ?? null))
                 <a href="{{ $listingPaymentUrl }}"><strong>{{ __('Renew Listing') }}</strong></a>
             @endif

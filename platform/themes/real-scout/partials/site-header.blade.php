@@ -24,6 +24,7 @@
     reliably load Bootstrap's JS bundle the way theme pages do.
 --}}
 {!! Theme::partial('top-bar') !!}
+{!! Theme::partial('js-translations') !!}
 <header class="gem-header" id="gem-site-header">
     <div class="gem-header__inner">
         <a class="gem-header__brand" href="{{ route('public.single') }}" aria-label="{{ __('Green Properties') }}">

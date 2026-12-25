@@ -396,7 +396,12 @@
         initialZoom = 11; // city-level zoom, since ip/browser coords are city-precision
     }
 
-    var map = L.map(canvas, { scrollWheelZoom: true }).setView(initialCenter, initialZoom);
+    var map = L.map(canvas, { scrollWheelZoom: true, zoomControl: false }).setView(initialCenter, initialZoom);
+    // Leaflet's own +/- control, with its tooltips in the page language.
+    L.control.zoom({
+        zoomInTitle: canvasLabel('zoom-in', 'Zoom in'),
+        zoomOutTitle: canvasLabel('zoom-out', 'Zoom out')
+    }).addTo(map);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -476,10 +481,10 @@
 
         var meta = '';
         if (property.number_bedroom) {
-            meta += '<span><i class="fas fa-bed"></i> ' + escapeHtml(property.number_bedroom) + ' Beds</span>';
+            meta += '<span><i class="fas fa-bed"></i> ' + escapeHtml(canvasLabel('beds', ':count Beds').replace(':count', property.number_bedroom)) + '</span>';
         }
         if (property.number_bathroom) {
-            meta += '<span><i class="fas fa-bath"></i> ' + escapeHtml(property.number_bathroom) + ' Baths</span>';
+            meta += '<span><i class="fas fa-bath"></i> ' + escapeHtml(canvasLabel('baths', ':count Baths').replace(':count', property.number_bathroom)) + '</span>';
         }
         if (property.square_text) {
             meta += '<span><i class="fas fa-ruler-combined"></i> ' + escapeHtml(property.square_text) + '</span>';
@@ -509,9 +514,9 @@
     // Keyed by PropertyStatusEnum values - a property that's moved on to
     // sold/rented/closed says so instead of still reading "For Sale".
     var STATUS_BADGES = {
-        sold: 'Sold',
-        rented: 'Rented',
-        closed: 'Closed'
+        sold: canvasLabel('sold', 'Sold'),
+        rented: canvasLabel('rented', 'Rented'),
+        closed: canvasLabel('closed', 'Closed')
     };
 
     var favouriteIds = {};
@@ -528,7 +533,7 @@
         var image = property.image
             ? '<img src="' + escapeHtml(property.image) + '" alt="" loading="lazy">'
             : '';
-        var badge = STATUS_BADGES[property.status] || (property.type === 'rent' ? 'For Rent' : 'For Sale');
+        var badge = STATUS_BADGES[property.status] || (property.type === 'rent' ? canvasLabel('for-rent', 'For Rent') : canvasLabel('for-sale', 'For Sale'));
         // Green = for sale, black = for rent, grey = no longer available.
         var badgeMod = STATUS_BADGES[property.status]
             ? ' property-row__badge--closed'
@@ -537,13 +542,13 @@
 
         var meta = '';
         if (property.number_bedroom) {
-            meta += '<span title="Bedrooms">' + ICONS.bed + escapeHtml(property.number_bedroom) + '</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('bedrooms', 'Bedrooms')) + '">' + ICONS.bed + escapeHtml(property.number_bedroom) + '</span>';
         }
         if (property.number_bathroom) {
-            meta += '<span title="Bathrooms">' + ICONS.bath + escapeHtml(property.number_bathroom) + '</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('bathrooms', 'Bathrooms')) + '">' + ICONS.bath + escapeHtml(property.number_bathroom) + '</span>';
         }
         if (property.square_text) {
-            meta += '<span title="Area">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('area', 'Area')) + '">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
         }
 
         var isFav = !!favouriteIds[property.id];
@@ -560,7 +565,7 @@
             '</span>' +
             '</a>' +
             '<button type="button" class="property-row__fav' + (isFav ? ' is-active' : '') + '" data-id="' + id + '"' +
-            ' aria-pressed="' + (isFav ? 'true' : 'false') + '" aria-label="Save to wishlist">' + ICONS.heart + '</button>' +
+            ' aria-pressed="' + (isFav ? 'true' : 'false') + '" aria-label="' + escapeHtml(canvasLabel('save-wishlist', 'Save to wishlist')) + '">' + ICONS.heart + '</button>' +
             '</article>'
         );
     }
@@ -575,7 +580,7 @@
         var image = property.image
             ? '<img src="' + escapeHtml(property.image) + '" alt="" loading="lazy">'
             : '';
-        var badge = STATUS_BADGES[property.status] || (property.type === 'rent' ? 'For Rent' : 'For Sale');
+        var badge = STATUS_BADGES[property.status] || (property.type === 'rent' ? canvasLabel('for-rent', 'For Rent') : canvasLabel('for-sale', 'For Sale'));
         var badgeMod = STATUS_BADGES[property.status]
             ? 'closed'
             : (property.type === 'rent' ? 'rent' : 'sale');
@@ -583,13 +588,13 @@
 
         var meta = '';
         if (property.number_bedroom) {
-            meta += '<span title="Bedrooms">' + ICONS.bed + escapeHtml(property.number_bedroom) + ' Beds</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('bedrooms', 'Bedrooms')) + '">' + ICONS.bed + escapeHtml(canvasLabel('beds', ':count Beds').replace(':count', property.number_bedroom)) + '</span>';
         }
         if (property.number_bathroom) {
-            meta += '<span title="Bathrooms">' + ICONS.bath + escapeHtml(property.number_bathroom) + ' Baths</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('bathrooms', 'Bathrooms')) + '">' + ICONS.bath + escapeHtml(canvasLabel('baths', ':count Baths').replace(':count', property.number_bathroom)) + '</span>';
         }
         if (property.square_text) {
-            meta += '<span title="Area">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('area', 'Area')) + '">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
         }
 
         var isFav = !!favouriteIds[property.id];
@@ -608,7 +613,7 @@
             '</span>' +
             '</a>' +
             '<button type="button" class="property-card__fav' + (isFav ? ' is-active' : '') + '" data-id="' + id + '"' +
-            ' aria-pressed="' + (isFav ? 'true' : 'false') + '" aria-label="Save to wishlist">' + ICONS.heart + '</button>' +
+            ' aria-pressed="' + (isFav ? 'true' : 'false') + '" aria-label="' + escapeHtml(canvasLabel('save-wishlist', 'Save to wishlist')) + '">' + ICONS.heart + '</button>' +
             '</article>'
         );
     }
@@ -630,13 +635,13 @@
         lastRendered = { properties: properties, suggestions: suggestions };
 
         if (!properties.length) {
-            showListMessage('No properties found matching your search criteria.');
+            showListMessage(canvasLabel('no-results', 'No properties found matching your search criteria.'));
             // Similar listings are shown full width under the map, not in
             // this list - point there when there are any.
             if (renderSuggestions(suggestions)) {
                 resultsList.insertAdjacentHTML('beforeend',
                     '<button type="button" class="properties-split__see-similar" data-scroll-suggestions>' +
-                    'See similar properties below</button>');
+                    escapeHtml(canvasLabel('see-similar', 'See similar properties below')) + '</button>');
             }
             return;
         }
@@ -1107,7 +1112,9 @@
         pairs.sort(function (a, b) {
             return a[0] === b[0] ? (a[1] < b[1] ? -1 : 1) : (a[0] < b[0] ? -1 : 1);
         });
-        return pairs.map(function (pair) {
+        // Cards carry translated text (badges, area units), so a language
+        // switch mid-session mustn't reuse the other language's results.
+        return (document.documentElement.lang || '') + '|' + pairs.map(function (pair) {
             return encodeURIComponent(pair[0]) + '=' + encodeURIComponent(pair[1]);
         }).join('&');
     }
@@ -1213,7 +1220,7 @@
         if (opts && opts.quiet && resultsList) {
             resultsList.classList.add('is-loading');
         } else {
-            showListMessage('Searching...');
+            showListMessage(canvasLabel('searching', 'Searching...'));
         }
         if (suggestionsSection) {
             suggestionsSection.style.display = 'none';
@@ -1310,7 +1317,7 @@
 
         // Map view: the pins decide the map area, which decides the list.
         ++listRequestId; // drop any list load still in flight
-        showListMessage('Searching...');
+        showListMessage(canvasLabel('searching', 'Searching...'));
         return pinsLoaded.then(function () {
             return token === searchToken ? loadPage(page || 1) : null;
         });
@@ -1341,7 +1348,10 @@
 
     function label(key, replacements) {
         var text = (pager && pager.getAttribute('data-label-' + key)) || '';
-        Object.keys(replacements || {}).forEach(function (name) {
+        // Longest name first, so ":to" can't eat the start of ":total".
+        Object.keys(replacements || {}).sort(function (a, b) {
+            return b.length - a.length;
+        }).forEach(function (name) {
             text = text.replace(':' + name, replacements[name]);
         });
         return escapeHtml(text);
@@ -1395,7 +1405,7 @@
                 return '<span class="properties-pager__gap" aria-hidden="true">…</span>';
             }
             return '<button type="button" class="properties-pager__btn properties-pager__num" data-page="' + p + '"' +
-                (p === current ? ' aria-current="page"' : ' aria-label="Page ' + p + '"') + '>' + p + '</button>';
+                (p === current ? ' aria-current="page"' : ' aria-label="' + (label('page-n', { number: p }) || ('Page ' + p)) + '"') + '>' + p + '</button>';
         }).join('');
 
         pager.innerHTML =

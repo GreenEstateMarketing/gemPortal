@@ -172,7 +172,7 @@
         <div class="agent-detail__listings-header">
             <div>
                 <h2>{{ __('Properties by This Agent') }}</h2>
-                <p>{{ __('Explore some of the best properties listed by') }} {{ $account->getFullName() }}.</p>
+                <p>{{ __('Explore some of the best properties listed by :name.', ['name' => $account->getFullName()]) }}</p>
             </div>
         </div>
 

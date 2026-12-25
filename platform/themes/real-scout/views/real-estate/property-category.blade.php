@@ -63,7 +63,7 @@
 </section>
 <br>
 <div class="col-sm-12">
-    <nav class="d-flex justify-content-center pt-3" aria-label="Page navigation example">
+    <nav class="d-flex justify-content-center pt-3" aria-label="{{ __('Page navigation') }}">
         {!! $properties->withQueryString()->links() !!}
     </nav>
 </div>

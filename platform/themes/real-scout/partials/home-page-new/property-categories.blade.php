@@ -37,9 +37,10 @@
         ->limit(5)
         ->get();
 
-    $categoryParentNames = \Botble\RealEstate\Models\Category::query()
+    // pluck() skips the model's DB translation - translate the names here.
+    $categoryParentNames = db_trans_list(\Botble\RealEstate\Models\Category::query()
         ->whereIn('id', $propertyCategoryCards->pluck('parent_id')->filter()->unique())
-        ->pluck('name', 'id');
+        ->pluck('name', 'id'));
 @endphp
 <section class="property-categories">
     <div class="container property-categories__inner">

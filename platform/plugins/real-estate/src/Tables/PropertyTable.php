@@ -219,11 +219,11 @@ class PropertyTable extends TableAbstract
                 'choices' => ModerationStatusEnum::labels(),
             ],
             're_properties.author_id' => [
-                'title' => 'Agent ID',
+                'title' => __('Agent ID'),
                 'type' => 'text',
             ],
             're_properties.member_id' => [
-                'title' => 'Member ID',
+                'title' => __('Member ID'),
                 'type' => 'text',
             ],
         ];

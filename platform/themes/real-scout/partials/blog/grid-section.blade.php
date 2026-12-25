@@ -31,7 +31,7 @@
                             </h3>
                             <p class="blog-listing-card__excerpt">{{ Str::words(strip_tags($post->description), 18) }}</p>
                             <div class="blog-listing-card__footer">
-                                <span class="blog-listing-card__date">{{ $post->created_at->format('M d, Y') }}</span>
+                                <span class="blog-listing-card__date">{{ $post->created_at->translatedFormat('M d, Y') }}</span>
                                 <a href="{{ $post->url }}" class="blog-listing-card__read">{{ __('Read') }} <i class="fas fa-arrow-right"></i></a>
                             </div>
                         </div>

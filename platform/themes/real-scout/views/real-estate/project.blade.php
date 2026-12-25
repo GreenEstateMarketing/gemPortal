@@ -148,7 +148,7 @@
                                                 <b>{{ __('No. of blocks') }}</b><p>{{ $project->number_block }}</p>
                                             </div>
                                             <div class="project-detail__summary-item">
-                                                <b>{{ __('Possession Date') }}</b><p>{{ $project->date_finish ? \Carbon\Carbon::parse($project->date_finish)->format('d M, Y') : __('To be announced') }}</p>
+                                                <b>{{ __('Possession Date') }}</b><p>{{ $project->date_finish ? \Carbon\Carbon::parse($project->date_finish)->translatedFormat('d M, Y') : __('To be announced') }}</p>
                                             </div>
                                             <div class="project-detail__summary-item">
                                                 <b>{{ __('Added At') }}</b><p>{{ $project->created_at }}</p>

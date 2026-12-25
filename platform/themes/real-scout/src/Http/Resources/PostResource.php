@@ -23,7 +23,7 @@ class PostResource extends JsonResource
             'url'         => $this->url,
             'description' => Str::words($this->description, 15),
             'image'       => $this->image ? RvMedia::getImageUrl($this->image, 'small', false, RvMedia::getDefaultImage()) : null,
-            'created_at'  => $this->created_at->format('d M, Y'),
+            'created_at'  => $this->created_at->translatedFormat('d M, Y'),
             'views'       => $this->views,
             'categories'  => CategoryResource::collection($this->categories),
         ];

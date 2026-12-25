@@ -11,6 +11,17 @@
 (function () {
     'use strict';
 
+    // UI text in the visitor's language: window.gpTrans (partials/js-translations)
+    // maps English strings to the current locale; :name placeholders are filled in.
+    function T(text, replacements) {
+        var map = window.gpTrans || {};
+        var out = Object.prototype.hasOwnProperty.call(map, text) ? map[text] : text;
+        Object.keys(replacements || {}).forEach(function (name) {
+            out = out.split(':' + name).join(replacements[name]);
+        });
+        return out;
+    }
+
     // Shared instant tooltip for invalid-photo thumbnails - a native title="
     // attribute has a browser/OS-controlled ~1s hover delay with no way to
     // shorten it from CSS/JS, so invalid-reason messages use this instead.
@@ -66,10 +77,10 @@
 
     function validateImageFile(file) {
         if (ALLOWED_IMAGE_MIME_TYPES.indexOf(file.type) === -1) {
-            return 'Please upload a photo in JPG, PNG, or WEBP format.';
+            return T('Please upload a photo in JPG, PNG, or WEBP format.');
         }
         if (file.size > MAX_IMAGE_SIZE_BYTES) {
-            return 'This image is too large. Please upload a photo smaller than 5MB.';
+            return T('This image is too large. Please upload a photo smaller than 5MB.');
         }
         return null;
     }
@@ -85,13 +96,13 @@
             URL.revokeObjectURL(url);
 
             if (width < MIN_IMAGE_WIDTH || height < MIN_IMAGE_HEIGHT) {
-                callback('This image resolution is too low. Please upload an image with a minimum resolution of ' + MIN_IMAGE_WIDTH + ' × ' + MIN_IMAGE_HEIGHT + ' pixels.');
+                callback(T('This image resolution is too low. Please upload an image with a minimum resolution of :width × :height pixels.', { width: MIN_IMAGE_WIDTH, height: MIN_IMAGE_HEIGHT }));
                 return;
             }
 
             var ratio = width / height;
             if (ratio > MAX_IMAGE_ASPECT_RATIO || ratio < (1 / MAX_IMAGE_ASPECT_RATIO)) {
-                callback('This image has an unusual shape and can\'t be used. Please upload a normal photo of the property.');
+                callback(T('This image has an unusual shape and can\'t be used. Please upload a normal photo of the property.'));
                 return;
             }
 
@@ -99,7 +110,7 @@
         };
         img.onerror = function () {
             URL.revokeObjectURL(url);
-            callback('This image appears to be corrupted or unsupported. Please upload a different photo.');
+            callback(T('This image appears to be corrupted or unsupported. Please upload a different photo.'));
         };
         img.src = url;
     }
@@ -207,7 +218,7 @@
                     }
                 });
                 filled += section.querySelectorAll('[data-facility-row]').length;
-                counter.textContent = filled ? filled + ' ' + (counter.getAttribute('data-filled-label') || 'filled') : '';
+                counter.textContent = filled ? filled + ' ' + (counter.getAttribute('data-filled-label') || T('filled')) : '';
             }
 
             // The header is a role="button" div rather than a <button> so it
@@ -278,7 +289,7 @@
         button.disabled = loading;
         if (loading) {
             button.dataset.originalText = button.textContent;
-            button.textContent = button.dataset.loadingText || 'Saving...';
+            button.textContent = button.dataset.loadingText || T('Saving...');
         } else if (button.dataset.originalText) {
             button.textContent = button.dataset.originalText;
         }
@@ -463,7 +474,7 @@
 
             var placeholder = document.createElement('option');
             placeholder.value = '';
-            placeholder.textContent = 'Select facility';
+            placeholder.textContent = T('Select facility');
             select.appendChild(placeholder);
 
             facilityOptions.forEach(function (option) {
@@ -483,7 +494,7 @@
             removeBtn.type = 'button';
             removeBtn.className = 'wizard-btn wizard-btn--danger';
             removeBtn.setAttribute('data-facility-remove', '');
-            removeBtn.textContent = 'Remove';
+            removeBtn.textContent = T('Remove');
 
             row.appendChild(select);
             row.appendChild(distanceInput);
@@ -646,7 +657,7 @@
 
         function updateCount() {
             if (counter && options.max) {
-                counter.textContent = '(' + items.length + ' of ' + options.max + ' added)';
+                counter.textContent = '(' + T(':count of :max added', { count: items.length, max: options.max }) + ')';
             }
         }
 
@@ -658,8 +669,8 @@
             }
             if (invalidCount > 0) {
                 showError(root, options.name, invalidCount === 1
-                    ? 'One photo has a problem - hover over it for details, then remove or replace it to continue.'
-                    : invalidCount + ' photos have a problem - hover over each for details, then remove or replace them to continue.');
+                    ? T('One photo has a problem - hover over it for details, then remove or replace it to continue.')
+                    : T(':count photos have a problem - hover over each for details, then remove or replace them to continue.', { count: invalidCount }));
             } else {
                 showError(root, options.name, '');
             }
@@ -702,7 +713,7 @@
                 name.textContent = item.name || '';
                 var meta = document.createElement('span');
                 meta.className = 'wizard-doc-item__meta';
-                meta.textContent = 'Uploaded';
+                meta.textContent = T('Uploaded');
                 body.appendChild(name);
                 body.appendChild(meta);
 
@@ -710,7 +721,7 @@
                 removeBtn.type = 'button';
                 removeBtn.className = 'wizard-doc-item__remove';
                 removeBtn.setAttribute('data-remove-url', item.url);
-                removeBtn.setAttribute('title', 'Remove');
+                removeBtn.setAttribute('title', T('Remove'));
                 removeBtn.innerHTML = '&times;';
 
                 row.appendChild(icon);
@@ -739,7 +750,7 @@
             name.textContent = file.name || '';
             var meta = document.createElement('span');
             meta.className = 'wizard-doc-item__meta';
-            meta.textContent = 'Uploading...';
+            meta.textContent = T('Uploading...');
             body.appendChild(name);
             body.appendChild(meta);
 
@@ -983,12 +994,12 @@
                 var remaining = options.max - (items.length + reserved + invalidCount);
                 if (remaining <= 0) {
                     window.alert(options.max === 1
-                        ? 'Only one ' + itemLabel + ' can be added here - remove the existing one first.'
-                        : 'You can add up to ' + options.max + ' ' + itemLabel + 's.');
+                        ? (options.kind === 'image' ? T('Only one photo can be added here - remove the existing one first.') : T('Only one document can be added here - remove the existing one first.'))
+                        : (options.kind === 'image' ? T('You can add up to :max photos.', { max: options.max }) : T('You can add up to :max documents.', { max: options.max })));
                     return;
                 }
                 if (files.length > remaining) {
-                    window.alert('Only ' + remaining + ' more ' + itemLabel + '(s) can be added (max ' + options.max + ' total) - the rest were skipped.');
+                    window.alert(T('Only :remaining more file(s) can be added (max :max total) - the rest were skipped.', { remaining: remaining, max: options.max }));
                     files = files.slice(0, remaining);
                 }
             }
@@ -1024,7 +1035,7 @@
                     var url = json && json.data && (json.data.url || json.data.src);
                     if (!result.ok || !json || json.error || !url) {
                         placeholder.remove();
-                        window.alert((json && json.message) || 'Upload failed');
+                        window.alert((json && json.message) || T('Upload failed'));
                         return;
                     }
                     var fullUrl = (json.data && json.data.full_url) || url;
@@ -1037,7 +1048,7 @@
                 }).catch(function () {
                     reserved -= 1;
                     placeholder.remove();
-                    window.alert('Upload failed, please try again.');
+                    window.alert(T('Upload failed, please try again.'));
                 });
             }
 
@@ -1079,13 +1090,13 @@
                     // leaving a broken image counted as uploaded with no
                     // visible explanation.
                     if (!result.ok || !json || json.error || !url) {
-                        markThumbInvalid(wrap, (json && json.message) || 'Upload failed, please try again.');
+                        markThumbInvalid(wrap, (json && json.message) || T('Upload failed, please try again.'));
                         return;
                     }
                     resolveThumbAsUploaded(wrap, file, json);
                 }).catch(function () {
                     reserved -= 1;
-                    markThumbInvalid(wrap, 'Upload failed, please try again.');
+                    markThumbInvalid(wrap, T('Upload failed, please try again.'));
                 });
             }
 
@@ -1168,7 +1179,7 @@
                 }
 
                 if (documentId && hidden.getAttribute('data-document-required') === '1' && !parsed.length) {
-                    showError(form, 'document_' + documentId, 'This document is required.');
+                    showError(form, 'document_' + documentId, T('This document is required.'));
                     missingRequiredDocument = true;
                 }
 
@@ -1186,8 +1197,8 @@
             var invalidImageCount = form.querySelectorAll('[data-uploader="images"] .wizard-thumb--invalid').length;
             if (invalidImageCount > 0) {
                 showError(form, 'images', invalidImageCount === 1
-                    ? 'One photo has a problem - remove or replace it before continuing.'
-                    : invalidImageCount + ' photos have a problem - remove or replace them before continuing.');
+                    ? T('One photo has a problem - remove or replace it before continuing.')
+                    : T(':count photos have a problem - remove or replace them before continuing.', { count: invalidImageCount }));
                 return;
             }
 
@@ -1195,7 +1206,7 @@
             // immediately, without a round trip - the server enforces the
             // same rules regardless.
             if (form.querySelector('[data-uploader="images"]') && !(payload.images && payload.images.length)) {
-                showError(form, 'images', 'Please add at least 1 photo.');
+                showError(form, 'images', T('Please add at least 1 photo.'));
                 return;
             }
 
@@ -1207,7 +1218,7 @@
             if (moderationSelect && moderationSelect.value === 'rejected') {
                 var reasonInput = form.querySelector('[data-field="reject_reason"]');
                 if (reasonInput && !reasonInput.value.trim()) {
-                    showError(form, 'reject_reason', 'Please provide a reason for rejecting this listing.');
+                    showError(form, 'reject_reason', T('Please provide a reason for rejecting this listing.'));
                     return;
                 }
             }
@@ -1223,7 +1234,7 @@
                     if (result.json && result.json.errors) {
                         applyErrors(form, result.json.errors);
                     } else {
-                        window.alert((result.json && result.json.message) || 'Something went wrong.');
+                        window.alert((result.json && result.json.message) || T('Something went wrong.'));
                     }
                     return;
                 }
@@ -1231,7 +1242,7 @@
                 window.location.href = result.json.next_url;
             }).catch(function () {
                 setLoading(submitBtn, false);
-                window.alert('Network error, please try again.');
+                window.alert(T('Network error, please try again.'));
             });
         });
     }
@@ -1260,14 +1271,14 @@
 
                 if (!result.ok || !result.json.success) {
                     setLoading(button, false);
-                    window.alert((result.json && result.json.message) || 'Unable to submit right now.');
+                    window.alert((result.json && result.json.message) || T('Unable to submit right now.'));
                     return;
                 }
 
                 window.location.href = result.json.redirect_url;
             }).catch(function () {
                 setLoading(button, false);
-                window.alert('Network error, please try again.');
+                window.alert(T('Network error, please try again.'));
             });
         }
 
@@ -1292,7 +1303,7 @@
                     existingFields.style.display = radio.value === 'existing_user' ? 'block' : 'none';
                     newFields.style.display = isNew ? 'block' : 'none';
                     if (submitLabel) {
-                        submitLabel.textContent = isNew ? 'Create Account' : 'Log In & Publish';
+                        submitLabel.textContent = isNew ? T('Create Account') : T('Log In & Publish');
                     }
                 }
             });
@@ -1333,7 +1344,7 @@
                     if (result.json && result.json.errors) {
                         applyErrors(panel, result.json.errors);
                     } else {
-                        window.alert((result.json && result.json.message) || 'Unable to continue.');
+                        window.alert((result.json && result.json.message) || T('Unable to continue.'));
                     }
                     return;
                 }
@@ -1351,7 +1362,7 @@
                 window.location.href = result.json.redirect_url;
             }).catch(function () {
                 setLoading(submitBtn, false);
-                window.alert('Network error, please try again.');
+                window.alert(T('Network error, please try again.'));
             });
         });
     }

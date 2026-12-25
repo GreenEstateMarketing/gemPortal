@@ -28,7 +28,8 @@ Vue.component('facility',FacilityComponent);
 Vue.component('related',related);
 Vue.component('packages', PackagesComponent);
 Vue.prototype.__ = (key) => {
-    return window.trans[key] !== 'undefined' ? window.trans[key] : key;
+    // Fall back to the key itself (not undefined) when a string isn't in window.trans.
+    return window.trans && window.trans[key] !== undefined ? window.trans[key] : key;
 };
 Vue.prototype.$sanitize = sanitizeHTML;
 const app = new Vue({

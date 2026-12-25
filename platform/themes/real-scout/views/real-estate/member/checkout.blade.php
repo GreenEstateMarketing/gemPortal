@@ -6,23 +6,23 @@
 <table class="table table-bordered m-5" style="width: 50%" >
 
     <tr>
-       <td><b>Package Name: </b></td>
+       <td><b>{{ __('Package Name:') }} </b></td>
         <td>{{$package->name}}</td>
     </tr>
 
     <tr>
-        <td><b>Price: </b></td>
+        <td><b>{{ __('Price:') }} </b></td>
         <td> {{ format_price($package->price, $package->currency, false, true, false) }}</td>
     </tr>
     <tr>
-        <td><b> Discount Voucher: </b></td>
+        <td><b> {{ __('Discount Voucher:') }} </b></td>
         <td>
             <form action="{{route('public.member.package.postcheckout')}}" method="POST">
                 @csrf
                 <form-group>
                     <input type="text" name="voucher" class="form-control mb-2" required/>
                     <input type="hidden" name="id" value="{{$package->id}}"/>
-                    <input type="submit" value="Calculate" class="form-control btn btn-primary" />
+                    <input type="submit" value="{{ __('Calculate') }}" class="form-control btn btn-primary" />
                 </form-group>
             </form>
         </td>
@@ -30,12 +30,12 @@
     @if($voucher)
 
         <tr>
-            <td><b>Discount (-{{$voucher->data->get('discount_percent')}}%): </b></td>
+            <td><b>{{ __('Discount') }} (-{{$voucher->data->get('discount_percent')}}%): </b></td>
             <td>{{$package->price-$total_price}}</td>
         </tr>
     @endif
     <tr>
-        <td><b>Total Price : </b></td>
+        <td><b>{{ __('Total Price :') }} </b></td>
         <td>{{ format_price($total_price, $package->currency, false, true, false) }}</td>
     </tr>
 

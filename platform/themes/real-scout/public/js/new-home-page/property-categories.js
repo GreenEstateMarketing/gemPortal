@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!items.length) {
             var empty = document.createElement('div');
             empty.className = 'property-categories__suggestion-empty';
-            empty.textContent = 'No matching categories';
+            empty.textContent = (window.gpTrans && window.gpTrans['No matching categories']) || 'No matching categories';
             suggestionsBox.appendChild(empty);
             suggestionsBox.style.display = 'block';
             return;

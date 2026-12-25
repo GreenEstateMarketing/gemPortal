@@ -2,6 +2,7 @@
 
 namespace Botble\Base\Http\Middleware;
 
+use BaseHelper;
 use Botble\Base\Supports\Language;
 use Closure;
 use Illuminate\Contracts\Foundation\Application;
@@ -46,7 +47,9 @@ class LocaleMiddleware
             }
         }
 
-        if (!is_in_admin()) {
+        // Not is_in_admin(): the real-estate plugin widens that to the agent
+        // dashboard (/account/*), which must follow the visitor's language too.
+        if ($request->segment(1) !== BaseHelper::getAdminPrefix()) {
             $frontendLocale = $this->resolveFrontendLocale($request);
 
             if ($frontendLocale) {

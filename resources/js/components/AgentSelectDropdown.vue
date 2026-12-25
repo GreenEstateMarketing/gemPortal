@@ -12,7 +12,7 @@
         type="text"
         class="multi-select__search"
         v-model="query"
-        :placeholder="'Search ' + label.toLowerCase()"
+        :placeholder="searchPlaceholder || ('Search ' + label.toLowerCase())"
       />
       <div class="multi-select__list">
         <button
@@ -26,10 +26,10 @@
           <span>{{ option.name }}</span>
           <i class="fas fa-check" v-if="isSelected(option.id)"></i>
         </button>
-        <div class="multi-select__empty" v-if="!filteredOptions.length">No matches found.</div>
+        <div class="multi-select__empty" v-if="!filteredOptions.length">{{ emptyText }}</div>
       </div>
       <button type="button" class="multi-select__clear" v-if="multiple && value.length" @click="clearAll">
-        Clear selected
+        {{ clearText }}
       </button>
     </div>
   </div>
@@ -61,6 +61,18 @@ export default {
     variant: {
       type: String,
       default: 'ghost',
+    },
+    searchPlaceholder: {
+      type: String,
+      default: '',
+    },
+    emptyText: {
+      type: String,
+      default: 'No matches found.',
+    },
+    clearText: {
+      type: String,
+      default: 'Clear selected',
     },
   },
   data() {

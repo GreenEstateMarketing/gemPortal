@@ -149,7 +149,7 @@
                         <select id="wanted-amount" name="amount" class="wizard-select">
                             <option value="">{{ __('Choose your budget') }}</option>
                             @foreach($budgetOptions as $value => $label)
-                                <option value="{{ $value }}">{{ $label }}</option>
+                                <option value="{{ $value }}">{{ __($label) }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -98,7 +98,7 @@
                                                                                              style="display:none">
                                                                                             <span class="sr-only">Loading...</span>
                                                                                         </div>-->
-                                            <input placeholder="Location" class="form-control" type="text"
+                                            <input placeholder="{{ __('Location') }}" class="form-control" type="text"
                                                 name="" id="autocomplete-ajax"
                                                 style="position: absolute; z-index: 2; background: transparent; width: auto" />
                                             <input class="form-control" type="text" name=""
@@ -131,7 +131,7 @@
                                         class="select-city-state form-control" placeholder="{{ __('City, State') }}"
                                         autocomplete="off" />
                                     <select class="form-control" id='city_id' name="city_id">
-                                        <option value="0">Select city...</option>
+                                        <option value="0">{{ __('Select city...') }}</option>
                                        @foreach (\Illuminate\Support\Facades\Cache::remember('public_cities_list', now()->addMinutes(30), function () {
                                            return app(\Botble\Location\Repositories\Interfaces\CityInterface::class)
 ->allBy(
@@ -164,9 +164,9 @@
                                                     <div class="form-control">
                                                         <input type="hidden" name="category_id" class="category_id">
                                                         <span class="dropdown-toggle" id="propertydropdownMenuLink"
-                                                            style="cursor: pointer;">Category Type</span>
+                                                            style="cursor: pointer;">{{ __('Category Type') }}</span>
                                                         <span style="display: flex"
-                                                            class="category_id_text">Home</span>
+                                                            class="category_id_text">{{ __('Home') }}</span>
 
                                                     </div>
                                                 </div>
@@ -212,7 +212,7 @@
 
                                                             <a id="min-max-price-range"
                                                                 class="form-control price-select dropdown-toggle"
-                                                                href="#" data-toggle="dropdown">Price<span
+                                                                href="#" data-toggle="dropdown">{{ __('Price') }}<span
                                                                     class="currency">{{ CurrentCurrency()->title }}</span><strong
                                                                     class="caret"></strong>
 
@@ -221,9 +221,9 @@
                                                                 <div class="col-md-4"><span
                                                                         class="min_price_text">0</span>
                                                                 </div>
-                                                                <div class="col-md-1">to</div>
+                                                                <div class="col-md-1">{{ __('to') }}</div>
                                                                 <div class="col-md-4"><span
-                                                                        class="max_price_text">Any</span>
+                                                                        class="max_price_text">{{ __('Any') }}</span>
                                                                 </div>
                                                             </div>
 
@@ -234,13 +234,13 @@
                                                                     <div class="col-6">
                                                                         <input class="form-control price-label"
                                                                             style="border:1px solid #a0a0a0 !important;"
-                                                                            name="min_price" placeholder="Min"
+                                                                            name="min_price" placeholder="{{ __('Min') }}"
                                                                             data-dropdown-id="price-min" />
                                                                     </div>
                                                                     <div class="col-6">
                                                                         <input class="form-control price-label"
                                                                             style="border:1px solid #a0a0a0 !important;"
-                                                                            name="max_price" placeholder="Max"
+                                                                            name="max_price" placeholder="{{ __('Max') }}"
                                                                             data-dropdown-id="price-max" />
                                                                     </div>
                                                                 </div>
@@ -263,7 +263,7 @@
                                                                 </div>
                                                                 <button type="button" class="btn btn-reset-price"
                                                                     style="margin: 10px; height: 35px !important;">
-                                                                    Reset
+                                                                    {{ __('Reset') }}
                                                                 </button>
 
 
@@ -317,7 +317,7 @@
 
                                                             <a id="min-max-price-range"
                                                                 class="form-control dropdown-toggle" href="#"
-                                                                data-toggle="dropdown">Price <span
+                                                                data-toggle="dropdown">{{ __('Price') }} <span
                                                                     class="currency">{{ CurrentCurrency()->title }}</span><strong
                                                                     class="caret"></strong>
 
@@ -327,10 +327,10 @@
                                                                         class="min_price_text">0</span>
                                                                 </div>
                                                                 <div class="col-md-2"
-                                                                    style="margin-left: 9px;margin-right: -15px;">to
+                                                                    style="margin-left: 9px;margin-right: -15px;">{{ __('to') }}
                                                                 </div>
                                                                 <div class="col-md-4"><span
-                                                                        class="max_price_text">Any</span>
+                                                                        class="max_price_text">{{ __('Any') }}</span>
                                                                 </div>
                                                             </div>
 
@@ -341,13 +341,13 @@
                                                                     <div class="col-6">
                                                                         <input class="form-control price-label"
                                                                             style="border:1px solid #a0a0a0 !important;"
-                                                                            name="min_price" placeholder="Min"
+                                                                            name="min_price" placeholder="{{ __('Min') }}"
                                                                             data-dropdown-id="price-min" />
                                                                     </div>
                                                                     <div class="col-6">
                                                                         <input class="form-control price-label"
                                                                             style="border:1px solid #a0a0a0 !important;"
-                                                                            name="max_price" placeholder="Max"
+                                                                            name="max_price" placeholder="{{ __('Max') }}"
                                                                             data-dropdown-id="price-max" />
                                                                     </div>
                                                                 </div>
@@ -372,7 +372,7 @@
                                                                 </div>
                                                                 <button type="button" class="btn btn-reset-price"
                                                                     style="margin: 10px; height: 35px !important;">
-                                                                    Reset
+                                                                    {{ __('Reset') }}
                                                                 </button>
 
 
@@ -386,7 +386,7 @@
 
                                                             <a id="min-max-unit-range"
                                                                 class="form-control dropdown-toggle" href="#"
-                                                                data-toggle="dropdown">Area <span
+                                                                data-toggle="dropdown">{{ __('Area') }} <span
                                                                     class="currency">({{ getDefaultAreaUnit() }})</span><strong
                                                                     class="caret"></strong>
 
@@ -395,9 +395,9 @@
                                                                 <div class="col-md-4"><span
                                                                         class="min_unit_text">0</span>
                                                                 </div>
-                                                                <div class="col-md-2">to</div>
+                                                                <div class="col-md-2">{{ __('to') }}</div>
                                                                 <div class="col-md-4"><span
-                                                                        class="max_unit_text">Any</span>
+                                                                        class="max_unit_text">{{ __('Any') }}</span>
                                                                 </div>
                                                             </div>
 
@@ -408,14 +408,14 @@
                                                                     <div class="col-6">
                                                                         <input class="form-control"
                                                                             style="border:1px solid #a0a0a0 !important;"
-                                                                            name="min_unit" placeholder="Min"
+                                                                            name="min_unit" placeholder="{{ __('Min') }}"
                                                                             id="input_min_unit"
                                                                             data-dropdown-id="unit-min" />
                                                                     </div>
                                                                     <div class="col-6">
                                                                         <input class="form-control"
                                                                             style="border:1px solid #a0a0a0 !important;"
-                                                                            name="max_unit" placeholder="Max"
+                                                                            name="max_unit" placeholder="{{ __('Max') }}"
                                                                             data-dropdown-id="unit-max"
                                                                             id="input_max_unit" />
                                                                     </div>
@@ -445,7 +445,7 @@
                                                                     </div>
                                                                 </div>
                                                                 <button type="button" class="btn btn btn-reset-unit">
-                                                                    Reset
+                                                                    {{ __('Reset') }}
                                                                 </button>
 
 
@@ -550,7 +550,7 @@
                                                         <div class="dropdown">
                                                             <a id="min-max-price-range"
                                                                 class="form-control dropdown-toggle" href="#"
-                                                                data-toggle="dropdown">Price <span
+                                                                data-toggle="dropdown">{{ __('Price') }} <span
                                                                     class="currency">{{ CurrentCurrency()->title }}</span><strong
                                                                     class="caret"></strong>
                                                             </a>
@@ -558,9 +558,9 @@
                                                                 <div class="col-md-4"><span
                                                                         class="min_price_text">0</span>
                                                                 </div>
-                                                                <div class="col-md-2">to</div>
+                                                                <div class="col-md-2">{{ __('to') }}</div>
                                                                 <div class="col-md-4"><span
-                                                                        class="max_price_text">Any</span>
+                                                                        class="max_price_text">{{ __('Any') }}</span>
                                                                 </div>
                                                             </div>
                                                             <div class="dropdown-menu"
@@ -569,14 +569,14 @@
                                                                     <div class="col-6">
                                                                         <input class="form-control price-label"
                                                                             style="border:1px solid #a0a0a0 !important"
-                                                                            name="min_price" placeholder="Min"
+                                                                            name="min_price" placeholder="{{ __('Min') }}"
                                                                             data-dropdown-id="price-min" />
                                                                     </div>
 
                                                                     <div class="col-6">
                                                                         <input class="form-control price-label"
                                                                             style="border:1px solid #a0a0a0 !important"
-                                                                            name="max_price" placeholder="Max"
+                                                                            name="max_price" placeholder="{{ __('Max') }}"
                                                                             data-dropdown-id="price-max" />
                                                                     </div>
                                                                 </div>
@@ -599,7 +599,7 @@
                                                                 </div>
                                                                 <button type="button"
                                                                     class="btn btn-primary btn-reset-price"
-                                                                    style="margin: 10px; height: 35px !important;">Reset
+                                                                    style="margin: 10px; height: 35px !important;">{{ __('Reset') }}
                                                                 </button>
 
 
@@ -701,8 +701,8 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Change Area Unit</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <h5 class="modal-title">{{ __('Change Area Unit') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -715,8 +715,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm" style="height: 29px;"
-                        data-dismiss="modal">Close</button>
-                    <button type="button" id="update_area" class="btn btn-primary btn-sm">Save changes</button>
+                        data-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="button" id="update_area" class="btn btn-primary btn-sm">{{ __('Save changes') }}</button>
                 </div>
             </div>
         </div>
@@ -726,8 +726,8 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Search Location</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <h5 class="modal-title">{{ __('Search Location') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -737,8 +737,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" id="update_search" class="btn btn-primary">Go!</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button>
+                    <button type="button" id="update_search" class="btn btn-primary">{{ __('Go!') }}</button>
                 </div>
             </div>
         </div>

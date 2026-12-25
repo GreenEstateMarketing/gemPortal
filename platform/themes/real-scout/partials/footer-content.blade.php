@@ -51,7 +51,7 @@
                     @endif
                 </a>
 
-                <p class="site-footer__description">{{ theme_option('seo_description') }}</p>
+                <p class="site-footer__description">{{ db_trans(theme_option('seo_description')) }}</p>
 
                 <div class="site-footer__socials">
                     @if (theme_option('facebook'))

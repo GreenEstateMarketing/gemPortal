@@ -6,13 +6,13 @@
 
             <div class="package-detail p-4 m-4">
                 <div class="head">
-                    <h2>Package Detail</h2>
+                    <h2>{{ __('Package Detail') }}</h2>
                 </div>
                 <div class="description">
                     <!--<label class="">Name</label><label class="pl-5">{{$package->name}}</label>-->
                     <div class="row ml-4 p-1">
                         <div class="col-md-4">
-                            <label class="text-center">Name</label>
+                            <label class="text-center">{{ __('Name') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->name}}</label>
@@ -20,7 +20,7 @@
                     </div>
                     <div class="row  ml-4 r p-1">
                         <div class="col-md-4">
-                            <label class="text-center">No. of Posts</label>
+                            <label class="text-center">{{ __('No. of Posts') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->number_of_listings}}</label>
@@ -28,7 +28,7 @@
                     </div>
                     <div class="row  ml-4 r p-1">
                         <div class="col-md-4">
-                            <label class="text-center">Per Account Limit</label>
+                            <label class="text-center">{{ __('Per Account Limit') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->account_limit}}</label>
@@ -36,7 +36,7 @@
                     </div>
                     <div class="row  ml-4 r p-1">
                         <div class="col-md-4">
-                            <label class="text-center">Total Price</label>
+                            <label class="text-center">{{ __('Total Price') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->currency->symbol}} {{$total_price}}</label>
@@ -86,7 +86,7 @@
             <div class="row mt-4 m-4">
 
                 <div class="col-md-3 text-align-reverse">
-                    <label class="text-center">Discount Voucher:</label>
+                    <label class="text-center">{{ __('Discount Voucher:') }}</label>
                 </div>
                 <div class="col-md-6">
 
@@ -99,7 +99,7 @@
 
                 </div>
                 <div class="col-md-3 pr-0">
-                    <input type="submit" id="btnDiscount" value="Apply"
+                    <input type="submit" id="btnDiscount" value="{{ __('Apply') }}"
                         class="form-control btnDiscount  btn btn-primary" />
                 </div>
 
@@ -110,14 +110,14 @@
                 <!-- (-%) $voucher->data->get('discount_percent')-->
                 <div class="row mt-1 mr-4">
                     <div class="offset-md-9 col-md-3 text-right pr-0">
-                        <label>Discount (-%{{session('discount_percent')}}):
+                        <label>{{ __('Discount') }} (-%{{session('discount_percent')}}):
                             {{$package->currency->symbol}}{{session('discount')}}</label>
                     </div>
                 </div>
             @else
                 <div class="row mt-1 mr-4 discount-detial d-none">
                     <div class="offset-md-9 col-md-3 text-right pr-0">
-                        <label>Discount (-%<span id="discount_per"></span>): {{$package->currency->symbol}} <span
+                        <label>{{ __('Discount') }} (-%<span id="discount_per"></span>): {{$package->currency->symbol}} <span
                                     id="discount_price"></span></label>
                     </div>
                 </div>
@@ -125,7 +125,7 @@
 
             <div class="row mt-1 mr-4">
                 <div class="offset-md-9 col-md-3 text-right pr-0">
-                    <label><b>TOTAL PRICE: {{$package->currency->symbol}} <span
+                    <label><b>{{ __('TOTAL PRICE:') }} {{$package->currency->symbol}} <span
                                     id="total_price">{{$package->price}}</span></b></label>
                 </div>
             </div>
@@ -141,7 +141,7 @@
                     <td> {{$package->currency->symbol}}{{$total_price}} </td>
                 </tr>
                 <tr>
-                    <td><b> Discount Voucher: </b></td>
+                    <td><b> {{ __('Discount Voucher:') }} </b></td>
                     <td>
 
                         <form  id="discount_form" method="POST" action="{{route('public.member.package.discount')}}">
@@ -149,7 +149,7 @@
             <form-group>
                 <input type="text" name="voucher" class="form-control mb-2" required/>
                 <input type="hidden" name="id" value="{{$package->id}}"/>
-                                <input type="submit" id="btnDiscount" value="Apply" class="form-control btn btn-primary" />
+                                <input type="submit" id="btnDiscount" value="{{ __('Apply') }}" class="form-control btn btn-primary" />
                             </form-group>
                         </form>
                     </td>
@@ -157,7 +157,7 @@
                 @if(session('discount'))
 
                 <tr>
-                    <td><b>Discount (-%{{session('discount_percent')}}): </b></td>
+                    <td><b>{{ __('Discount') }} (-%{{session('discount_percent')}}): </b></td>
                         <td>{{session('discount')}}</td>
                     </tr>
 
@@ -193,14 +193,14 @@
                            value="{{ $TransactionTypeId }}">
 
                     <input autocomplete="off" id="TransactionReferenceNumber" name="TransactionReferenceNumber"
-                           placeholder="Order ID" type="hidden" value="{{ $HS_TransactionReferenceNumber }}">
+                           placeholder="{{ __('Order ID') }}" type="hidden" value="{{ $HS_TransactionReferenceNumber }}">
                     <input autocomplete="off" id="TransactionAmount" name="TransactionAmount"
-                           placeholder="Transaction Amount" type="hidden" value="{{ $TransactionAmount }}">
+                           placeholder="{{ __('Transaction Amount') }}" type="hidden" value="{{ $TransactionAmount }}">
 
 
                     <br>
                     <center>
-                        <button type="submit" class="btn btn-custon-four btn-danger" onclick="startLoading()" id="run">PAY ONLINE</button>
+                        <button type="submit" class="btn btn-custon-four btn-danger" onclick="startLoading()" id="run">{{ __('PAY ONLINE') }}</button>
                     </center>
                 </form>
 
@@ -217,7 +217,7 @@
 <script>
     function startLoading() {
         var btn = document.getElementById("run");
-        btn.innerText = "Redirecting...";
+        btn.innerText = @json(__('Redirecting...'));
         btn.disabled = true;
 
         setTimeout(function () {

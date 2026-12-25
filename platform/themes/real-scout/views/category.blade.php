@@ -47,7 +47,7 @@
                                 </h3>
                                 <p class="blog-card__excerpt">{{ Str::words($post->description, 24) }}</p>
                                 <div class="blog-card__meta">
-                                    <span><i class="fas fa-calendar"></i> {{ $post->created_at->format('d M, Y') }}</span>
+                                    <span><i class="fas fa-calendar"></i> {{ $post->created_at->translatedFormat('d M, Y') }}</span>
                                     <span><i class="fas fa-eye"></i> {{ $post->views }}</span>
                                 </div>
                             </div>

@@ -19,9 +19,9 @@
     </div>
     <div class="form-group">
         <select id="interest" name="interest" class="form-control">
-                <option value="buy">Buy</option>
-                <option value="rent">Rent</option>
-                <option value="15 days">15 days</option>
+                <option value="buy">{{ __('Buy') }}</option>
+                <option value="rent">{{ __('Rent') }}</option>
+                <option value="15 days">{{ __('15 days') }}</option>
         </select>
     </div>
     <div class="form-group">

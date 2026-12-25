@@ -199,7 +199,11 @@ class Property extends BaseModel
      */
     public function getSquareTextAttribute()
     {
-        return $this->squareTextIn(area_unit());
+        // Shown to visitors, so the unit word follows the site language
+        // ("5 marla" / "5 مرلہ"). squareTextIn() stays English for the contract.
+        $unit = area_unit();
+
+        return getDefaultAreaByUnit($this->square, $unit) . ' ' . __($unit);
     }
 
     /**

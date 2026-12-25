@@ -55,6 +55,7 @@
         <nav class="properties-pager" id="properties-pager" aria-label="{{ __('Results pages') }}" hidden
             data-label-prev="{{ __('Prev') }}" data-label-next="{{ __('Next') }}"
             data-label-page="{{ __('Page :current of :last') }}"
+            data-label-page-n="{{ __('Page :number') }}"
             data-label-summary="{{ __('Showing :from–:to of :total properties') }}"
             data-label-summary-one="{{ __('Showing 1 property') }}"
             data-label-jump="{{ __('Go to page') }}" data-label-of="{{ __('of :last') }}"></nav>
@@ -81,7 +82,16 @@
             data-label-draw-cancel="{{ __('Cancel') }}"
             data-label-in-view="{{ __('in this map area') }}"
             data-label-show-all="{{ __('Show all :count') }}"
-            data-label-empty-view="{{ __('No properties in this part of the map. Zoom out or move the map to see more.') }}"></div>
+            data-label-empty-view="{{ __('No properties in this part of the map. Zoom out or move the map to see more.') }}"
+            data-label-for-sale="{{ __('For Sale') }}" data-label-for-rent="{{ __('For Rent') }}"
+            data-label-sold="{{ __('Sold') }}" data-label-rented="{{ __('Rented') }}" data-label-closed="{{ __('Closed') }}"
+            data-label-bedrooms="{{ __('Bedrooms') }}" data-label-bathrooms="{{ __('Bathrooms') }}" data-label-area="{{ __('Area') }}"
+            data-label-beds="{{ __(':count Beds') }}" data-label-baths="{{ __(':count Baths') }}"
+            data-label-save-wishlist="{{ __('Save to wishlist') }}"
+            data-label-no-results="{{ __('No properties found matching your search criteria.') }}"
+            data-label-see-similar="{{ __('See similar properties below') }}"
+            data-label-searching="{{ __('Searching...') }}"
+            data-label-zoom-in="{{ __('Zoom in') }}" data-label-zoom-out="{{ __('Zoom out') }}"></div>
     </div>
 </section>
 

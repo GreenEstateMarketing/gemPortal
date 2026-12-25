@@ -1066,7 +1066,8 @@ if (! function_exists('gem_search_price_options')) {
             $label = trim($currencyTitle . ' ' . number_format($value));
             foreach ([1e9 => 'B', 1e6 => 'M', 1e3 => 'K'] as $size => $suffix) {
                 if ($value >= $size) {
-                    $label = trim($currencyTitle . ' ' . rtrim(rtrim(number_format($value / $size, 1), '0'), '.') . $suffix);
+                    // ":nK" / ":nM" / ":nB" - Urdu reads them as ہزار / ملین / ارب.
+                    $label = trim($currencyTitle . ' ' . __(':n' . $suffix, ['n' => rtrim(rtrim(number_format($value / $size, 1), '0'), '.')]));
                     break;
                 }
             }

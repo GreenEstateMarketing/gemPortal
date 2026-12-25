@@ -154,7 +154,7 @@
 <a href="https://wa.me/923340005622"
    target="_blank"
    class="whatsapp-float"
-   aria-label="Chat on WhatsApp">
+   aria-label="{{ __('Chat on WhatsApp') }}">
     <i class="fab fa-whatsapp"></i>
 </a>
 

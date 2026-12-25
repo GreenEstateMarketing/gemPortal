@@ -6,13 +6,13 @@
         <div class="row">
             <ul class="vertical">
                 <li data-keyword="school" style="cursor: pointer" class="border-li nearyby active d-flex"><a> <i
-                            class="far fa-school"></i> School</a> <span class="count-res"> </span></li>
+                            class="far fa-school"></i> {{ __('School') }}</a> <span class="count-res"> </span></li>
                 <li data-keyword="hospital" style="cursor: pointer" class="border-li nearyby d-flex"><a> <i
-                            class="far fa-hospital"></i> Hospital</a> <span class="count-res"> </span></li>
+                            class="far fa-hospital"></i> {{ __('Hospital') }}</a> <span class="count-res"> </span></li>
                 <li data-keyword="restaurant" style="cursor: pointer" class="border-li nearyby d-flex"><a> <i
-                            class="far fa-utensils-alt"></i>Restaurant</a> <span class="count-res"> </span></li>
+                            class="far fa-utensils-alt"></i> {{ __('Restaurant') }}</a> <span class="count-res"> </span></li>
                 <li data-keyword="park" style="cursor: pointer" class="border-li nearyby d-flex"><a> <i
-                            class="fas fa-parking"></i> Park</a> <span class="count-res"> </span></li>
+                            class="fas fa-parking"></i> {{ __('Park') }}</a> <span class="count-res"> </span></li>
             </ul>
 
             <div id="map-container" style="position: relative;height:530px; width:100%;">

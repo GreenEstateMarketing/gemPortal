@@ -65,7 +65,7 @@
     ];
 @endphp
 
-<p class="legal-content__updated">{{ __('Last updated') }}: {{ \Illuminate\Support\Carbon::now()->format('F j, Y') }}</p>
+<p class="legal-content__updated">{{ __('Last updated') }}: {{ \Illuminate\Support\Carbon::now()->translatedFormat('F j, Y') }}</p>
 
 <div class="legal-content__intro">
     <p>

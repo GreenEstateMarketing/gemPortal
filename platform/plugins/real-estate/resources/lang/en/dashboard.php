@@ -112,5 +112,6 @@ return [
     'distance'                   => 'Distance (Km)',
     'add_new'                    => 'Add new',
     'resend'                     => 'Resend',
-    'password_update_success'   => 'Password Updated Success'
+    'password_update_success'   => 'Password Updated Success',
+    'email_placeholder'          => 'Your email address',
 ];

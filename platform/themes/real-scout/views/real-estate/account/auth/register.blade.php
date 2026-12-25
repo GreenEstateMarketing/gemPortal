@@ -1,6 +1,6 @@
 {!! Theme::partial('auth-shell-open', [
     'heading' => __('Join'),
-    'headingAccent' => 'GREEN PROPERTIES Real Estate',
+    'headingAccent' => __('GREEN PROPERTIES Real Estate'),
     'description' => __('Create your agent account to list properties, reach verified buyers, and grow your business with GREEN PROPERTIES.'),
     'cardTitle' => __('Create Your Agent Account'),
     'cardSubtitle' => __('Fill in your details to get started.'),

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app()->getLocale() }}" dir="{{ current_site_direction() }}">
 <head>
     <meta charset="UTF-8" />
     <meta name="robots" content="noindex,nofollow,noarchive" />
@@ -27,9 +27,9 @@
 </head>
 <body>
 <div class="container">
-    <h1>{{ __('Oops! The session has expired. ') }}</h1>
-    <h2>{{ __('The session has expired please reload the page.".') }}</h2>
-    <h2><a href="{{ url()->current() }}" class="btn btn-primary mt-3">Refresh</a></h2>
+    <h1>{{ __('Oops! The session has expired.') }}</h1>
+    <h2>{{ __('The session has expired, please reload the page.') }}</h2>
+    <h2><a href="{{ url()->current() }}" class="btn btn-primary mt-3">{{ __('Refresh') }}</a></h2>
 </div>
 </body>
 </html>

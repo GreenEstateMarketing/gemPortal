@@ -3,17 +3,18 @@
     <div class="agent-search__card">
       <div class="agent-search__row agent-search__row--primary">
         <div class="agent-search__keyword-field">
-          <label class="agent-search__label">Search by name</label>
+          <label class="agent-search__label">{{ t('Search by name') }}</label>
           <input
             type="text"
             class="agent-search__input"
             v-model="keyword"
             @keyup.enter="search"
-            placeholder="e.g. Sarah Ahmed"
+            :placeholder="t('e.g. Sarah Ahmed')"
           />
         </div>
         <agent-select-dropdown
-          label="City"
+          :label="t('City')"
+          :search-placeholder="t('Search') + '…'" :empty-text="t('No matches found.')" :clear-text="t('Clear selected')"
           :options="cityOptions"
           v-model="cityId"
           :multiple="false"
@@ -21,22 +22,23 @@
           style="--ms-basis: 200px"
         />
         <div class="agent-search__field agent-search__field--boxed">
-          <label class="agent-search__label">Experience</label>
+          <label class="agent-search__label">{{ t('Experience') }}</label>
           <select v-model="experienceBucket" class="agent-search__select">
-            <option value="">All Experience</option>
+            <option value="">{{ t('All Experience') }}</option>
             <option v-for="bucket in experienceBuckets" :key="bucket.value" :value="bucket.value">
-              {{ bucket.label }}
+              {{ t(':range Years', { range: bucket.label }) }}
             </option>
           </select>
         </div>
         <button type="button" class="agent-btn agent-btn--primary agent-search__submit" @click="search">
-          <i class="fas fa-search"></i> Search
+          <i class="fas fa-search"></i> {{ t('Search') }}
         </button>
       </div>
 
       <div class="agent-search__row agent-search__row--secondary">
         <agent-select-dropdown
-          label="Country"
+          :label="t('Country')"
+          :search-placeholder="t('Search') + '…'" :empty-text="t('No matches found.')" :clear-text="t('Clear selected')"
           :options="countryOptions"
           v-model="countryId"
           :multiple="false"
@@ -44,17 +46,17 @@
         />
         <div class="agent-search__field-divider"></div>
 
-        <agent-select-dropdown label="Languages" :options="languageList" v-model="languageIds" />
-        <agent-select-dropdown label="Specialty" :options="categoryList" v-model="categoryIds" />
+        <agent-select-dropdown :label="t('Languages')" :options="languageList" v-model="languageIds" :search-placeholder="t('Search') + '…'" :empty-text="t('No matches found.')" :clear-text="t('Clear selected')" />
+        <agent-select-dropdown :label="t('Specialty')" :options="categoryList" v-model="categoryIds" :search-placeholder="t('Search') + '…'" :empty-text="t('No matches found.')" :clear-text="t('Clear selected')" />
 
         <button type="button" class="agent-btn agent-btn--outline agent-search__near-me" @click="requestNearMe" :disabled="locating">
-          <i class="fas fa-location-arrow"></i> {{ locating ? 'Locating…' : 'Near Me' }}
+          <i class="fas fa-location-arrow"></i> {{ locating ? t('Locating…') : t('Near Me') }}
         </button>
       </div>
     </div>
 
     <div class="agent-search__meta-row">
-      <span class="agent-search__count">{{ meta.total }} agent{{ meta.total === 1 ? '' : 's' }} found</span>
+      <span class="agent-search__count">{{ meta.total === 1 ? t('1 agent found') : t(':count agents found', { count: meta.total }) }}</span>
       <div class="agent-search__pills">
         <button
           type="button"
@@ -62,7 +64,7 @@
           :class="{ 'agent-pill--active': categoryIds.length === 0 }"
           @click="selectPill(null)"
         >
-          All Agents
+          {{ t('All Agents') }}
         </button>
         <button
           type="button"
@@ -74,7 +76,7 @@
         >
           {{ category.name }}
         </button>
-        <button type="button" class="agent-pill agent-pill--reset" @click="resetAll">Reset</button>
+        <button type="button" class="agent-pill agent-pill--reset" @click="resetAll">{{ t('Reset') }}</button>
       </div>
     </div>
 
@@ -85,21 +87,21 @@
           <div class="circle circle-2"></div>
         </div>
       </div>
-      <div v-else-if="!data.length" class="agent-search__empty">No agents found matching your search.</div>
+      <div v-else-if="!data.length" class="agent-search__empty">{{ t('No agents found matching your search.') }}</div>
       <div v-else class="agent-search__grid">
         <figure class="agent-card" v-for="agent in data" :key="agent.id">
           <div class="agent-card__media">
             <img :src="agent.avatar" :alt="agent.name" class="agent-card__photo" />
-            <span class="agent-card__verified"><i class="fas fa-check-circle"></i> Verified</span>
+            <span class="agent-card__verified"><i class="fas fa-check-circle"></i> {{ t('Verified') }}</span>
             <span class="agent-card__exp-badge" v-if="agent.years_of_experience">
-              {{ agent.years_of_experience }} Years Experience
+              {{ t(':count Years Experience', { count: agent.years_of_experience }) }}
             </span>
           </div>
           <div class="agent-card__body">
             <div class="agent-card__top">
               <div class="agent-card__identity">
                 <span class="agent-card__role" v-if="agent.specialties.length">{{ agent.specialties[0] }}</span>
-                <span class="agent-card__role" v-else>Real Estate Agent</span>
+                <span class="agent-card__role" v-else>{{ t('Real Estate Agent') }}</span>
                 <figcaption class="agent-card__name">{{ agent.name }}</figcaption>
                 <p class="agent-card__location" v-if="agent.city">
                   <i class="fas fa-map-marker-alt"></i> {{ agent.city }}<template v-if="agent.country">, {{ agent.country }}</template>
@@ -114,7 +116,7 @@
                     class="agent-card__action"
                     :href="'tel:' + agent.phone"
                     @click="onPhoneClick($event, agent)"
-                    title="Call agent"
+                    :title="t('Call agent')"
                   >
                     <i class="fa fa-phone"></i>
                   </a>
@@ -124,7 +126,7 @@
                   v-if="agent.email"
                   class="agent-card__action"
                   :href="'mailto:' + agent.email"
-                  title="Email agent"
+                  :title="t('Email agent')"
                 >
                   <i class="fa fa-envelope"></i>
                 </a>
@@ -138,16 +140,16 @@
             </div>
 
             <p class="agent-card__meta" v-if="agent.description">{{ agent.description }}</p>
-            <p class="agent-card__meta" v-if="agent.distance !== null">{{ agent.distance }} km away</p>
+            <p class="agent-card__meta" v-if="agent.distance !== null">{{ t(':distance km away', { distance: agent.distance }) }}</p>
             <p class="agent-card__meta" v-if="agent.languages.length">{{ agent.languages.join(', ') }}</p>
 
             <div class="agent-card__footer">
               <div class="agent-card__stat">
                 <strong>{{ agent.properties_count }}</strong>
-                <span>{{ agent.properties_count === 1 ? 'Listing' : 'Listings' }}</span>
+                <span>{{ agent.properties_count === 1 ? t('Listing') : t('Listings') }}</span>
               </div>
               <a class="agent-card__view-profile" :href="'/agents/' + agent.username">
-                View Profile <i class="fas fa-arrow-right"></i>
+                {{ t('View Profile') }} <i class="fas fa-arrow-right"></i>
               </a>
             </div>
           </div>
@@ -156,8 +158,8 @@
 
       <div class="agent-search__load-more" v-if="hasMore">
         <button type="button" class="agent-btn agent-btn--outline" @click="loadMore" :disabled="isLoadingMore">
-          <template v-if="isLoadingMore">Loading…</template>
-          <template v-else>Load More Agents <i class="fas fa-arrow-down"></i></template>
+          <template v-if="isLoadingMore">{{ t('Loading…') }}</template>
+          <template v-else>{{ t('Load More Agents') }} <i class="fas fa-arrow-down"></i></template>
         </button>
       </div>
     </div>
@@ -217,6 +219,11 @@ export default {
       type: [String, Number],
       default: '',
     },
+    // Translated UI strings keyed by their English text (from agents.blade.php).
+    labels: {
+      type: String,
+      default: '{}',
+    },
   },
   data() {
     return {
@@ -244,13 +251,14 @@ export default {
       languageList: JSON.parse(this.languages),
       categoryList: JSON.parse(this.categories),
       topCategoryList: JSON.parse(this.topCategories),
+      labelMap: JSON.parse(this.labels),
       experienceBuckets: [
-        { value: '1-5', label: '1-5 Years' },
-        { value: '6-10', label: '6-10 Years' },
-        { value: '11-15', label: '11-15 Years' },
-        { value: '16-20', label: '16-20 Years' },
-        { value: '21-25', label: '21-25 Years' },
-        { value: '25+', label: '25+ Years' },
+        { value: '1-5', label: '1-5' },
+        { value: '6-10', label: '6-10' },
+        { value: '11-15', label: '11-15' },
+        { value: '16-20', label: '16-20' },
+        { value: '21-25', label: '21-25' },
+        { value: '25+', label: '25+' },
       ],
     };
   },
@@ -267,10 +275,10 @@ export default {
       return this.meta.current_page < this.meta.last_page;
     },
     countryOptions() {
-      return [{ id: '', name: 'All Countries' }].concat(this.countryList);
+      return [{ id: '', name: this.t('All Countries') }].concat(this.countryList);
     },
     cityOptions() {
-      return [{ id: '', name: 'All Cities' }].concat(this.cityList);
+      return [{ id: '', name: this.t('All Cities') }].concat(this.cityList);
     },
   },
   watch: {
@@ -279,6 +287,14 @@ export default {
     },
   },
   methods: {
+    // Translated text for an English UI string, with :name placeholders.
+    t(text, replacements) {
+      let out = Object.prototype.hasOwnProperty.call(this.labelMap, text) ? this.labelMap[text] : text;
+      Object.keys(replacements || {}).forEach((name) => {
+        out = out.replace(':' + name, replacements[name]);
+      });
+      return out;
+    },
     onCountryChange() {
       this.cityId = '';
       this.cityList = [];

@@ -98,7 +98,7 @@
 <a href="https://wa.me/923340005622"
    target="_blank"
    class="whatsapp-float"
-   title="Chat with us on WhatsApp">
+   title="{{ __('Chat with us on WhatsApp') }}">
     <i class="fab fa-whatsapp"></i>
 </a>
 

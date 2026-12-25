@@ -1,6 +1,6 @@
 {!! Theme::partial('auth-shell-open', [
     'heading' => __('Join'),
-    'headingAccent' => 'GREEN PROPERTIES Real Estate',
+    'headingAccent' => __('GREEN PROPERTIES Real Estate'),
     'description' => __('Create your free account to save favorite properties, contact agents, and track your real estate search.'),
     'cardTitle' => __('Create Your Account'),
     'cardSubtitle' => __('Fill in your details to get started.'),
@@ -27,8 +27,8 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Terms &amp; Conditions</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <h5 class="modal-title" id="exampleModalLabel">{{ __('Terms & Conditions') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -38,10 +38,10 @@
                     <label>
                         <input type="checkbox" name="modal_terms" id="modal_terms" value="1" required />
                     </label>
-                    <label>&nbsp; I accept</label>
-                    <span style="cursor: pointer" class="red">GREEN PROPERTIES Terms &amp; Conditions</span>
+                    <label>&nbsp; {{ __('I accept') }}</label>
+                    <span style="cursor: pointer" class="red">{{ __('GREEN PROPERTIES Terms & Conditions') }}</span>
                 </div>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ __('Close') }}</button>
             </div>
         </div>
     </div>

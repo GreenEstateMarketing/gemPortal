@@ -101,7 +101,7 @@
     })->all() : [];
 
     $categoryTree = $wizardCategories->map(function ($c) {
-        return ['id' => $c->id, 'name' => $c->name, 'code' => $c->code, 'parent_id' => (int) $c->parent_id, 'for_sale' => (bool) $c->for_sale, 'for_rent' => (bool) $c->for_rent];
+        return ['id' => $c->id, 'name' => __($c->name), 'code' => $c->code, 'parent_id' => (int) $c->parent_id, 'for_sale' => (bool) $c->for_sale, 'for_rent' => (bool) $c->for_rent];
     })->values();
 @endphp
 
@@ -132,7 +132,7 @@
                 <label class="required">{{ __('Category') }}</label>
                 <div class="wizard-chip-row" data-category-row data-empty-label="{{ __('No property types are available for rent yet.') }}">
                     @forelse ($topCategories as $category)
-                        <button type="button" class="wizard-chip-btn {{ $selectedParentId == $category->id ? 'wizard-chip-btn--active' : '' }}" data-category-option="{{ $category->id }}">{{ $category->name }}</button>
+                        <button type="button" class="wizard-chip-btn {{ $selectedParentId == $category->id ? 'wizard-chip-btn--active' : '' }}" data-category-option="{{ $category->id }}">{{ __($category->name) }}</button>
                     @empty
                         <span class="wizard-hint">{{ __('No property types are available for rent yet.') }}</span>
                     @endforelse
@@ -143,7 +143,7 @@
                 <label>{{ __('Sub-category') }}</label>
                 <div class="wizard-chip-row" data-subcategory-row data-empty-label="{{ __('This category has no sub-categories') }}">
                     @foreach ($subcategories as $subcategory)
-                        <button type="button" class="wizard-chip-btn {{ $selectedSubId == $subcategory->id ? 'wizard-chip-btn--active' : '' }}" data-subcategory-option="{{ $subcategory->id }}">{{ $subcategory->name }}</button>
+                        <button type="button" class="wizard-chip-btn {{ $selectedSubId == $subcategory->id ? 'wizard-chip-btn--active' : '' }}" data-subcategory-option="{{ $subcategory->id }}">{{ __($subcategory->name) }}</button>
                     @endforeach
                 </div>
                 @if ($retiredCategory)

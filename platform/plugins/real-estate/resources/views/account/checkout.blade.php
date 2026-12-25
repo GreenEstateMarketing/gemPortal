@@ -4,12 +4,12 @@
         <div class="container">
             <div class="package-detail p-4 m-4">
                 <div class="head">
-                    <h2>Package Detail</h2>
+                    <h2>{{ __('Package Detail') }}</h2>
                 </div>
                 <div class="description">
                     <div class="row ml-4 p-1">
                         <div class="col-md-4">
-                            <label class="text-center">Name</label>
+                            <label class="text-center">{{ __('Name') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->name}}</label>
@@ -17,7 +17,7 @@
                     </div>
                     <div class="row  ml-4 r p-1">
                         <div class="col-md-4">
-                            <label class="text-center">No. of Posts</label>
+                            <label class="text-center">{{ __('No. of Posts') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->number_of_listings}}</label>
@@ -25,7 +25,7 @@
                     </div>
                     <div class="row  ml-4 r p-1">
                         <div class="col-md-4">
-                            <label class="text-center">Per Account Limit</label>
+                            <label class="text-center">{{ __('Per Account Limit') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->account_limit}}</label>
@@ -33,7 +33,7 @@
                     </div>
                     <div class="row  ml-4 r p-1">
                         <div class="col-md-4">
-                            <label class="text-center">Total Price</label>
+                            <label class="text-center">{{ __('Total Price') }}</label>
                         </div>
                         <div class="col-md-4">
                             <label class="text-center">{{$package->currency->symbol}} {{$total_price}}</label>
@@ -44,7 +44,7 @@
 
             <div class="row mt-1 mr-4">
                 <div class="offset-md-9 col-md-3 text-right pr-0">
-                    <label><b>TOTAL PRICE: {{$package->currency->symbol}} <span
+                    <label><b>{{ __('TOTAL PRICE:') }} {{$package->currency->symbol}} <span
                                     id="total_price">{{$package->price}}</span></b></label>
                 </div>
             </div>
@@ -70,14 +70,14 @@
                            value="{{ $TransactionTypeId }}">
 
                     <input autocomplete="off" id="TransactionReferenceNumber" name="TransactionReferenceNumber"
-                           placeholder="Order ID" type="hidden" value="{{ $HS_TransactionReferenceNumber }}">
+                           placeholder="{{ __('Order ID') }}" type="hidden" value="{{ $HS_TransactionReferenceNumber }}">
                     <input autocomplete="off" id="TransactionAmount" name="TransactionAmount"
-                           placeholder="Transaction Amount" type="hidden" value="{{ $TransactionAmount }}">
+                           placeholder="{{ __('Transaction Amount') }}" type="hidden" value="{{ $TransactionAmount }}">
 
 
                     <br>
                     <center>
-                        <button type="submit" class="btn btn-custon-four btn-danger" id="run" onclick="startLoading()">PAY ONLINE</button>
+                        <button type="submit" class="btn btn-custon-four btn-danger" id="run" onclick="startLoading()">{{ __('PAY ONLINE') }}</button>
                     </center>
                 </form>
             </div>
@@ -90,7 +90,7 @@
 <script>
     function startLoading() {
         var btn = document.getElementById("run");
-        btn.innerText = "Redirecting...";
+        btn.innerText = @json(__('Redirecting...'));
         btn.disabled = true;
 
         setTimeout(function () {

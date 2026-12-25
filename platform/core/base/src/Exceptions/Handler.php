@@ -8,6 +8,7 @@ use Botble\Base\Http\Responses\BaseHttpResponse;
 use EmailHandler;
 use Exception;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Cookie\CookieValuePrefix;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Support\Arr;
@@ -34,7 +35,7 @@ class Handler extends ExceptionHandler
         }
 
         if ($exception instanceof \Illuminate\Session\TokenMismatchException) {
-            return redirect()->back()->with('error_msg', 'Your session has expired. Please try again.');
+            return redirect()->back()->with('error_msg', __('Your session has expired. Please try again.'));
         }
 
         if ($exception instanceof ModelNotFoundException || $exception instanceof MethodNotAllowedHttpException) {
@@ -43,6 +44,8 @@ class Handler extends ExceptionHandler
 
         if ($this->isHttpException($exception)) {
             $code = $exception->getStatusCode();
+
+            $this->applyFrontendLocaleWithoutRoute($request);
 
             if ($request->expectsJson()) {
                 if (function_exists('admin_bar')) {
@@ -110,6 +113,37 @@ class Handler extends ExceptionHandler
         }
 
         parent::report($exception);
+    }
+
+    /**
+     * A URL no route matches (e.g. /account/anything) 404s before the web
+     * middleware group runs, so LocaleMiddleware never applies the visitor's
+     * language and the error page came out in English. Read the encrypted
+     * "app_locale" cookie the language switcher sets, the same way
+     * EncryptCookies would.
+     */
+    protected function applyFrontendLocaleWithoutRoute($request): void
+    {
+        if ($request->route() || $request->segment(1) === BaseHelper::getAdminPrefix()) {
+            return;
+        }
+
+        $raw = $request->cookies->get('app_locale');
+
+        if (!is_string($raw) || $raw === '') {
+            return;
+        }
+
+        try {
+            $encrypter = app('encrypter');
+            $locale = CookieValuePrefix::validate('app_locale', $encrypter->decrypt($raw, false), $encrypter->getAllKeys());
+        } catch (Throwable) {
+            return;
+        }
+
+        if (in_array($locale, ['en', 'ur'], true)) {
+            app()->setLocale($locale);
+        }
     }
 
     /**

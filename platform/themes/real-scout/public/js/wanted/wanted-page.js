@@ -19,6 +19,17 @@
 (function () {
     'use strict';
 
+    // UI text in the visitor's language: window.gpTrans (partials/js-translations)
+    // maps English strings to the current locale; :name placeholders are filled in.
+    function T(text, replacements) {
+        var map = window.gpTrans || {};
+        var out = Object.prototype.hasOwnProperty.call(map, text) ? map[text] : text;
+        Object.keys(replacements || {}).forEach(function (name) {
+            out = out.split(':' + name).join(replacements[name]);
+        });
+        return out;
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         var form = document.getElementById('wanted-form');
         if (!form) {
@@ -340,7 +351,7 @@
                 var errorEl = form.querySelector('[data-error-for="' + (key === 'city' ? 'city_id' : 'city_area_id') + '"]');
                 var isEmpty = !box || box.isEmpty();
                 if (errorEl) {
-                    errorEl.textContent = isEmpty ? (key === 'city' ? 'City field is required' : 'City area field is required') : '';
+                    errorEl.textContent = isEmpty ? (key === 'city' ? T('City field is required') : T('City area field is required')) : '';
                 }
                 if (isEmpty) {
                     valid = false;
@@ -415,7 +426,7 @@
                     if (errorBox) {
                         var list = errorBox.querySelector('ul');
                         var li = document.createElement('li');
-                        li.textContent = 'Something went wrong. Please try again.';
+                        li.textContent = T('Something went wrong. Please try again.');
                         list.appendChild(li);
                         errorBox.hidden = false;
                     }

@@ -104,7 +104,7 @@
                                     @foreach ($spokenLanguages as $language)
                                         <label class="checkbox-inline mr-3">
                                             <input type="checkbox" name="languages[]" value="{{ $language->id }}" {{ in_array($language->id, old('languages', $selectedLanguageIds)) ? 'checked' : '' }}>
-                                            {{ $language->name }}
+                                            {{ __($language->name) }}
                                         </label>
                                     @endforeach
                                 </div>
@@ -116,7 +116,7 @@
                                     @foreach ($specialtyCategories as $category)
                                         <label class="checkbox-inline mr-3">
                                             <input type="checkbox" name="specialties[]" value="{{ $category->id }}" {{ in_array($category->id, old('specialties', $selectedCategoryIds)) ? 'checked' : '' }}>
-                                            {{ $category->name }}
+                                            {{ __($category->name) }}
                                         </label>
                                     @endforeach
                                 </div>
