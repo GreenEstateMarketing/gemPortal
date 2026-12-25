@@ -6,6 +6,7 @@ use Assets;
 use Botble\Base\Enums\BaseStatusEnum;
 use Botble\Base\Forms\FormAbstract;
 use Botble\RealEstate\Http\Requests\AccountCreateRequest;
+use Botble\RealEstate\Http\Requests\AccountEditRequest;
 use Botble\RealEstate\Models\Account;
 use Botble\RealEstate\Models\Category;
 use Botble\RealEstate\Models\SpokenLanguage;
@@ -64,7 +65,10 @@ class AccountForm extends FormAbstract
 
         $this
             ->setupModel(new Account)
-            ->setValidatorClass(AccountCreateRequest::class)
+            // Editing must validate with the edit rules: the create rules check
+            // username / email / CNIC are unique without excluding this agent,
+            // so the agent's own values failed as "already taken".
+            ->setValidatorClass($this->getModel()->getKey() ? AccountEditRequest::class : AccountCreateRequest::class)
             ->withCustomFields()
             ->add('first_name', 'text', [
                 'label' => trans('plugins/real-estate::account.first_name'),
