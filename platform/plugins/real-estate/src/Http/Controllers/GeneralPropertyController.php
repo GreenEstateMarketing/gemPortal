@@ -1206,6 +1206,21 @@ class GeneralPropertyController extends Controller
             // Document uploads instead rely on RvMedia::handleUpload()'s own
             // config-driven mime whitelist below (core.media.media.allowed_mime_types),
             // same as the admin role already does.
+            // SCRUM-122 - Property Video (House): its own size/format check.
+            if ($request->input('type') === 'video') {
+                if ($videoError = \Botble\RealEstate\Services\PropertySubmissionService::videoUploadError($request)) {
+                    return $response->setError()->setMessage($videoError);
+                }
+
+                $result = \Botble\RealEstate\Services\PropertySubmissionService::storeVideo($request, 'members');
+
+                if ($result['error']) {
+                    return $response->setError(true)->setMessage($result['message']);
+                }
+
+                return $response->setData($result['data']);
+            }
+
             $isDocument = $request->input('type') === 'document';
 
             if ($isDocument) {

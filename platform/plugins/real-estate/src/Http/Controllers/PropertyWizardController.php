@@ -248,6 +248,21 @@ class PropertyWizardController extends Controller
      */
     public function postUpload(Request $request, BaseHttpResponse $response, PropertyImageValidationService $propertyImageValidationService)
     {
+        // SCRUM-122 - Property Video (House): its own size/format check.
+        if ($request->input('type') === 'video') {
+            if ($videoError = \Botble\RealEstate\Services\PropertySubmissionService::videoUploadError($request)) {
+                return $response->setError()->setMessage($videoError);
+            }
+
+            $result = \Botble\RealEstate\Services\PropertySubmissionService::storeVideo($request, null);
+
+            if ($result['error']) {
+                return $response->setError(true)->setMessage($result['message']);
+            }
+
+            return $response->setData($result['data']);
+        }
+
         $isDocument = $request->input('type') === 'document';
 
         if ($isDocument) {

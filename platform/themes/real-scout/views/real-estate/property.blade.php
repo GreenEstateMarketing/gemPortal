@@ -290,6 +290,18 @@
                     </section>
                 @endif
 
+                {{-- SCRUM-122 - Property Video (House listings). --}}
+                @if (! empty($property->videos) && \Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::usesVideos(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($property)))
+                    <section class="property-detail__card property-detail__videos">
+                        <h3 class="property-detail__card-title">{{ count($property->videos) > 1 ? __('Videos') : __('Video') }}</h3>
+                        <div class="property-detail__video-list">
+                            @foreach ($property->videos as $video)
+                                <video class="property-detail__video" src="{{ RvMedia::url($video) }}" controls preload="metadata" playsinline></video>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
                 @if ($property->latitude)
                     <section class="property-detail__card property-detail__map-card">
                         <iframe id="gmap_canvas" width="100%" height="420" loading="lazy" title="{{ __('Map') }}"

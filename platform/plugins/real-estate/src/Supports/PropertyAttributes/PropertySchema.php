@@ -90,7 +90,11 @@ class PropertySchema
                     continue;
                 }
 
-                if ($label) {
+                // A per-type override: a plain label, or (SCRUM-122) an array
+                // merged into the definition (label, options, display, choices...).
+                if (is_array($label)) {
+                    $definition = $label + $definition;
+                } elseif ($label) {
                     $definition['label'] = $label;
                 }
 
@@ -150,7 +154,9 @@ class PropertySchema
             }
 
             if ($section['slot'] !== 'specs') {
-                $section['fields'] = array_filter($section['fields'], fn ($definition) => $definition['type'] !== 'column');
+                // Columns are display-only references here, unless marked as
+                // an input (SCRUM-122: the House Bedrooms / Bathrooms pills).
+                $section['fields'] = array_filter($section['fields'], fn ($definition) => $definition['type'] !== 'column' || ! empty($definition['input']));
             }
 
             if ($section['fields']) {
@@ -446,6 +452,10 @@ class PropertySchema
                 return self::formatArea((float) $value);
             }
 
+            if (isset($definition['choices'][(int) $value])) {
+                return __($definition['choices'][(int) $value]);
+            }
+
             return (string) $value;
         }
 
@@ -487,6 +497,14 @@ class PropertySchema
                 return rtrim(rtrim(number_format((float) $value, 2), '0'), '.')
                     . (isset($definition['suffix']) ? ' ' . __($definition['suffix']) : '');
             case 'int':
+                if (isset($definition['choices'][(int) $value])) {
+                    return __($definition['choices'][(int) $value]);
+                }
+
+                if ((int) $value === 0 && ! empty($definition['none_option'])) {
+                    return __('No');
+                }
+
                 return number_format((int) $value);
             case 'date':
                 try {

@@ -13,6 +13,12 @@
             'name' => basename($url),
         ];
     })->filter()->values()->all();
+    $showVideos = \Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::usesVideos(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($p));
+    $videoItems = collect($p->videos)->filter(fn ($url) => is_string($url) && $url !== '')->map(fn ($url) => [
+        'url' => $url,
+        'full_url' => RvMedia::url($url),
+        'name' => basename($url),
+    ])->values()->all();
     $documentItems = json_decode($p->documents ?: '[]', true) ?: [];
     if (! empty($documentItems) && ! isset($documentItems[0]['url']) && isset($documentItems[0]['path'])) {
         // legacy shape from before this wizard - not carried over automatically
@@ -49,6 +55,24 @@
             </div>
             <div class="wizard-error" data-error-for="images"></div>
         </div>
+
+        @if ($showVideos)
+            {{-- SCRUM-122 - Property Video (House only, TypeSchemas::VIDEO_CODES). --}}
+            <div class="wizard-field wizard-field--span2" style="margin-top:20px;">
+                <label>{{ __('Property Video') }}</label>
+                <p class="wizard-hint" style="margin-bottom:10px;">{{ __('You can add up to :max videos (MP4, WebM or MOV, :size MB each).', ['max' => 5, 'size' => \Botble\RealEstate\Services\PropertySubmissionService::VIDEO_MAX_MB]) }} <span data-uploader-count="videos"></span></p>
+                <div data-uploader="videos">
+                    <div class="wizard-upload">
+                        <i class="fas fa-video"></i>
+                        {{ __('Click or drag videos here to upload') }}
+                        <input type="file" accept="video/mp4,video/webm,video/quicktime" multiple>
+                    </div>
+                    <input type="hidden" data-uploader-value="videos" value="{{ json_encode($videoItems) }}">
+                    <div class="wizard-thumbs" data-uploader-thumbs></div>
+                </div>
+                <div class="wizard-error" data-error-for="videos"></div>
+            </div>
+        @endif
 
         </div>
 

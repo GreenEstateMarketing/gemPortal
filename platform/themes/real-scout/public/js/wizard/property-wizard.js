@@ -338,10 +338,20 @@
                 // Every radio in the group shares the same data-field name,
                 // so only the checked one should ever set it - otherwise
                 // whichever radio happens to appear last in the DOM always
-                // wins, regardless of what the user actually picked.
+                // wins, regardless of what the user actually picked. An
+                // untouched (or unticked) group still sends '' so a cleared
+                // pill also clears the saved value (SCRUM-122 Bedrooms).
                 if (el.checked) {
                     data[name] = el.value;
+                } else if (!(name in data)) {
+                    data[name] = '';
                 }
+                return;
+            }
+
+            // SCRUM-122 - a count whose "No" pill is ticked is stored as 0.
+            if (el.hasAttribute('data-none-active')) {
+                data[name] = '0';
                 return;
             }
 
@@ -608,6 +618,9 @@
         }
         if (['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'].indexOf(ext) !== -1) {
             return 'fa-file-image';
+        }
+        if (['mp4', 'webm', 'mov', 'm4v'].indexOf(ext) !== -1) {
+            return 'fa-file-video';
         }
         return 'fa-file-alt';
     }
@@ -993,7 +1006,9 @@
                 // rejected photos sitting there.
                 var remaining = options.max - (items.length + reserved + invalidCount);
                 if (remaining <= 0) {
-                    window.alert(options.max === 1
+                    window.alert(options.kind === 'video'
+                        ? T('You can add up to :max videos.', { max: options.max })
+                        : options.max === 1
                         ? (options.kind === 'image' ? T('Only one photo can be added here - remove the existing one first.') : T('Only one document can be added here - remove the existing one first.'))
                         : (options.kind === 'image' ? T('You can add up to :max photos.', { max: options.max }) : T('You can add up to :max documents.', { max: options.max })));
                     return;
@@ -1013,7 +1028,8 @@
                 // validation - documents can legitimately be PDFs, Word
                 // files, etc. per whatever the category's document type
                 // allows (see the accept="" attribute on this input).
-                formData.append('type', 'document');
+                // SCRUM-122 - House videos share this path, checked as videos.
+                formData.append('type', options.kind === 'video' ? 'video' : 'document');
 
                 fetch(options.uploadUrl, {
                     method: 'POST',
@@ -1188,6 +1204,16 @@
                 });
             });
             payload.documents = documentsPayload;
+
+            // SCRUM-122 - Property Video (House only).
+            var videosHidden = form.querySelector('[data-uploader-value="videos"]');
+            if (videosHidden) {
+                try {
+                    payload.videos = JSON.parse(videosHidden.value || '[]').map(function (item) { return item.url; });
+                } catch (e) {
+                    payload.videos = [];
+                }
+            }
 
             // Belt-and-suspenders alongside the disabled submit button in
             // onInvalidCountChanged() (property-wizard.js's initUploader) -
@@ -2129,6 +2155,31 @@
         });
     }
 
+    // SCRUM-122 - "count or No" fields (Powder Room, Drawing Room...): ticking
+    // No empties and locks the count; typing a count unticks No.
+    function initNoneToggles(root) {
+        root.addEventListener('change', function (event) {
+            var toggle = event.target;
+            if (!toggle.matches || !toggle.matches('[data-none-toggle]')) {
+                return;
+            }
+            var group = toggle.closest('[data-none-group]');
+            var input = group && group.querySelector('input[type="number"]');
+            if (!input) {
+                return;
+            }
+            if (toggle.checked) {
+                input.value = '';
+                input.readOnly = true;
+                input.setAttribute('data-none-active', '');
+            } else {
+                input.readOnly = false;
+                input.removeAttribute('data-none-active');
+            }
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    }
+
     function fieldLabelText(field) {
         var label = field.querySelector('label:not(.wizard-pill):not(.wizard-checkbox)');
         if (!label) {
@@ -2328,6 +2379,7 @@
 
         var uploadUrl = root.getAttribute('data-upload-url');
         initUploader(root, { name: 'images', kind: 'image', uploadUrl: uploadUrl, min: 1, max: 20 });
+        initUploader(root, { name: 'videos', kind: 'video', uploadUrl: uploadUrl, max: 5 });
 
         // One uploader per admin-configured document slot ("documents_5",
         // "documents_9", ...), or the single generic "documents" fallback
@@ -2348,6 +2400,7 @@
         initDisableOnSubmit(root);
         initDetailsSwap(root);
         initPills(root);
+        initNoneToggles(root);
         initStepTools(root);
         initInlineFills(root);
     });

@@ -31,7 +31,28 @@ class TypeSchemas
      * SCRUM-119 - top-level categories the wizard offers for new listings.
      * A listing already in another group still sees its own group.
      */
-    public const WIZARD_GROUPS = ['PLOTS'];
+    public const WIZARD_GROUPS = ['PLOTS', 'HOME'];
+
+    /**
+     * SCRUM-122 - sub-categories the wizard offers for new listings (Flat has
+     * no mockup form yet). A listing already in another one keeps seeing it.
+     */
+    public const WIZARD_CODES = [
+        'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
+        'HOUSE',
+    ];
+
+    /**
+     * Mockup-driven forms (SCRUM-119 plots, SCRUM-122 house): they skip the
+     * COMMON sections and the Nearby Facilities repeater.
+     */
+    public const FORM_CODES = [
+        'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
+        'HOUSE',
+    ];
+
+    /** SCRUM-122 - types whose Documents & Media step has a Property Video upload. */
+    public const VIDEO_CODES = ['HOUSE'];
 
     /** Plot types that also collect CAA / FAR / Ground Coverage. */
     public const COMMERCIAL_PLOT_CODES = ['COMMERCIAL_PLOT', 'APARTMENT_PLOT'];
@@ -73,16 +94,21 @@ class TypeSchemas
         return $code !== null && in_array($code, self::GROUPS['PLOTS'], true);
     }
 
-    /** Whether the COMMON sections (highlights, availability...) apply - not to the Plot forms. */
+    /** Whether the COMMON sections (highlights, availability...) apply - not to the mockup forms. */
     public static function usesCommon(?string $code): bool
     {
-        return ! self::isPlot($code);
+        return ! in_array($code, self::FORM_CODES, true);
     }
 
-    /** Whether the Nearby Facilities repeater applies - not to the Plot forms. */
+    /** Whether the Nearby Facilities repeater applies - not to the mockup forms. */
     public static function usesFacilities(?string $code): bool
     {
-        return ! self::isPlot($code);
+        return ! in_array($code, self::FORM_CODES, true);
+    }
+
+    public static function usesVideos(?string $code): bool
+    {
+        return in_array($code, self::VIDEO_CODES, true);
     }
 
     public static function codes(): array
@@ -101,6 +127,7 @@ class TypeSchemas
         foreach (self::GROUPS['PLOTS'] as $code) {
             $plots[$code] = self::plotSchema(in_array($code, self::COMMERCIAL_PLOT_CODES, true));
         }
+        $plots['HOUSE'] = self::houseSchema();
 
         return $plots + [
             'COMMERCIAL_BUILDING' => [
@@ -236,33 +263,76 @@ class TypeSchemas
                 ]],
             ],
 
-            'HOUSE' => [
-                'property_information' => ['label' => 'Property Information', 'fields' => [
-                    'house_type', 'construction_status',
-                ]],
-                'house_details' => ['label' => 'House Details', 'fields' => [
-                    'number_bedroom', 'number_bathroom', 'kitchens', 'tv_lounges', 'drawing_rooms',
-                    'dining_rooms', 'living_rooms', 'store_rooms', 'servant_quarters',
-                    'square' => 'Total Covered Area', 'plot_area', 'number_floor' => 'Number of Floors',
-                    'basement', 'built_in', 'renovation_year', 'condition' => 'House Condition',
-                ]],
-                'interior_features' => ['label' => 'Interior Features', 'fields' => [
-                    'furnishing', 'built_in_wardrobes', 'flooring_type', 'ceiling_type', 'air_conditioning',
-                    'heating_system', 'windows_type', 'kitchen_type', 'laundry_area',
-                ]],
-                'exterior_features' => ['label' => 'Exterior Features', 'fields' => [
-                    'front_lawn', 'back_lawn', 'garden', 'garage', 'car_porch', 'terrace', 'roof_access',
-                    'boundary_wall', 'main_gate', 'facing_direction',
-                ]],
-                'utilities' => ['label' => 'Utilities', 'fields' => [
-                    'electricity', 'gas', 'water_supply', 'sewerage', 'internet', 'solar_system', 'generator',
-                ]],
-                'security_facilities' => ['label' => 'Security & Facilities', 'fields' => [
-                    'cctv', 'security_system', 'security_guards', 'fire_safety', 'parking_spaces',
-                    'servant_entrance',
-                ]],
-            ],
+        ];
+    }
 
+    /**
+     * SCRUM-122 - the Residential House form, from the mockup. Array entries
+     * override the shared definition for this type (label, options, display,
+     * choices, none_option, placeholder; `input` makes a column a real input;
+     * `bare` hides the field label where the section title already says it).
+     */
+    protected static function houseSchema(): array
+    {
+        $count = fn (string $label, string $placeholder) => ['label' => $label, 'none_option' => true, 'placeholder' => $placeholder];
+        $rooms = [1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5+'];
+
+        return [
+            'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'fields' => [
+                'construction_status' => ['label' => 'Property Status', 'options' => 'house_construction', 'display' => 'pills'],
+                'street_width',
+                'plot_number' => ['label' => 'Plot/ House No', 'placeholder' => 'Enter Plot/ House No'],
+                'square' => 'Plot Area',
+                'plot_dimensions',
+            ]],
+            'house_details' => [
+                'label' => 'House Details',
+                'subheadings' => ['front_lawn_area' => 'Lawn Area', 'garage_parkings' => 'Parking'],
+                'fields' => [
+                    'covered_area' => ['label' => 'House Covered Area', 'placeholder' => 'Enter House Covered Area'],
+                    'house_floors',
+                    'number_bedroom' => ['input' => true, 'choices' => $rooms],
+                    'number_bathroom' => ['input' => true, 'choices' => $rooms],
+                    'powder_rooms',
+                    'drawing_rooms' => $count('Drawing Room', 'No of Drawing Room'),
+                    'dining_rooms' => $count('Dining Room', 'No of Dining Room'),
+                    'tv_lounges' => $count('TV Lounge', 'No of TV Lounge'),
+                    'laundry_areas',
+                    'kitchens' => ['label' => 'Kitchen', 'choices' => [1 => '1', 2 => '2', 3 => '3+']],
+                    'store_rooms' => $count('Store Room', 'No of Store Rooms'),
+                    'servant_quarters' => $count('Servant Quarter', 'No of Servant Quarters'),
+                    'lift' => ['label' => 'Lift', 'display' => 'yes_no'],
+                    'front_lawn_area',
+                    'back_lawn_area',
+                    'garage_parkings',
+                    'driveway_parkings',
+                    'underground_parkings',
+                    'street_parking',
+                ],
+            ],
+            'features_amenities' => ['label' => 'Property Features & Amenities', 'fields' => [
+                'house_features' => ['bare' => true],
+            ]],
+            'utilities_facilities' => ['label' => 'Utilities & Facilities', 'fields' => [
+                'house_utilities' => ['bare' => true],
+            ]],
+            'interior_features' => ['label' => 'Interior Features', 'fields' => [
+                'appliances', 'house_flooring',
+            ]],
+            'building_structures' => ['label' => 'Building Structures', 'fields' => [
+                'foundation_type', 'construction_type', 'house_style',
+            ]],
+            'heating_cooling' => ['label' => 'Heating & Cooling', 'fields' => [
+                'cooling', 'fireplace', 'heating_type',
+            ]],
+            'neighbourhood_features' => ['label' => 'Neighbourhood Features', 'fields' => [
+                'community_features',
+            ]],
+            'price_details' => ['label' => 'Price Details', 'fields' => [
+                'maintenance_charges' => ['label' => 'Maintenance Charges', 'placeholder' => 'Enter Maintenance Charges'],
+                'annual_property_tax' => ['label' => 'Taxes', 'placeholder' => 'Enter Taxes'],
+                'transfer_charges',
+            ]],
         ];
     }
 

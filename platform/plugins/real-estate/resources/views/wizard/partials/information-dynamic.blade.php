@@ -92,7 +92,7 @@
     @if ($hasAreaFields)
         <div class="wizard-details-unit">
             <label for="wizard-details-area-unit">{{ __('Enter areas below in') }}</label>
-            <select class="wizard-select" id="wizard-details-area-unit" data-field="details_area_unit" data-previous-unit="{{ $detailsAreaUnit }}" data-area-factors="{{ json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]) }}" data-unit-labels="{{ json_encode(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS) }}">
+            <select class="wizard-select" id="wizard-details-area-unit" data-field="details_area_unit" data-previous-unit="{{ $detailsAreaUnit }}" data-area-factors="{{ json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]) }}" data-unit-labels="{{ json_encode(collect(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS)->map(fn ($unitLabel) => __($unitLabel))) }}">
                 @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS as $unitCode => $unitLabel)
                     <option value="{{ $unitCode }}" {{ $detailsAreaUnit === $unitCode ? 'selected' : '' }}>{{ __($unitLabel) }}</option>
                 @endforeach
@@ -108,6 +108,7 @@
                 'details' => $details,
                 'areaUnit' => $detailsAreaUnit,
                 'subheadings' => $section['subheadings'],
+                'property' => $p,
             ])
         </div>
     @endforeach

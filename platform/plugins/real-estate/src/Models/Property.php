@@ -146,6 +146,19 @@ class Property extends BaseModel
     }
 
     /**
+     * SCRUM-122 - Property Video uploads (House), a JSON list of storage paths.
+     *
+     * @param string|null $value
+     * @return array
+     */
+    public function getVideosAttribute($value): array
+    {
+        $videos = json_decode((string) $value, true);
+
+        return is_array($videos) ? array_values(array_filter($videos, 'is_string')) : [];
+    }
+
+    /**
      * The "For Sale / For Rent / Sold ..." badge shown on listing cards and
      * dashboard tables: For Sale = green, For Rent = black, and a sold /
      * rented / closed listing = grey (same rules as the property page).

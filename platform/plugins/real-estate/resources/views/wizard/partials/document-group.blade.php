@@ -11,7 +11,7 @@
     $heading = trim((string) $rows->first()->heading) ?: $rows->first()->document->name;
 @endphp
 <div class="wizard-doc-group">
-    <h4 class="wizard-doc-group__title">{{ $number }}. {{ $heading }}</h4>
+    <h4 class="wizard-doc-group__title">{{ $number }}. {{ __($heading) }}</h4>
     <div class="wizard-field-grid">
         @foreach ($rows as $categoryDocument)
             @php
@@ -22,7 +22,7 @@
             @endphp
             <div class="wizard-field">
                 <label class="{{ $categoryDocument->required ? 'required' : '' }}">
-                    {{ $label }}
+                    {{ __($label) }}
                     @unless ($categoryDocument->required)
                         <span class="wizard-hint">({{ __('optional') }})</span>
                     @endunless

@@ -39,9 +39,9 @@
                 <div class="wizard-review-item"><dt>{{ __('Bed / Bath') }}</dt><dd>{{ $p->number_bedroom ?: 0 }} / {{ $p->number_bathroom ?: 0 }}</dd></div>
             @endunless
             <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Address') }}</dt><dd>{{ $p->location ?: '-' }}</dd></div>
-            @unless ($isPlot)
+            @if (\Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::usesFacilities(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($p)))
                 <div class="wizard-review-item wizard-field--span2"><dt>{{ __('Nearby Facilities') }}</dt><dd>{{ $facilitiesLabel ?: '-' }}</dd></div>
-            @endunless
+            @endif
         </dl>
     </div>
 
@@ -64,6 +64,16 @@
                 <p class="wizard-hint">{{ __('No photos added yet.') }}</p>
             @endforelse
         </div>
+
+        @if (! empty($p->videos) && \Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::usesVideos(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($p)))
+            {{-- SCRUM-122 - Property Video (House). --}}
+            <h4 class="wizard-review-subheading">{{ __('Property Video') }}</h4>
+            <div class="wizard-review-videos">
+                @foreach ($p->videos as $video)
+                    <video src="{{ RvMedia::url($video) }}" controls preload="metadata" playsinline style="width:100%; max-width:360px; border-radius:8px; background:#000;"></video>
+                @endforeach
+            </div>
+        @endif
 
         <h4 class="wizard-review-subheading">{{ __('Documents') }}</h4>
         <div class="wizard-doc-grid">

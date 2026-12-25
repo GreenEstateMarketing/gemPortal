@@ -5,6 +5,7 @@ namespace Botble\RealEstate\Services;
 use Botble\RealEstate\Supports\FeatureFlag;
 use Botble\RealEstate\Supports\PropertyAttributes\DescriptionTemplate;
 use Botble\RealEstate\Supports\PropertyAttributes\PropertySchema;
+use Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas;
 use Botble\Location\Models\City;
 use Botble\Location\Models\Country;
 use Botble\Location\Models\State;
@@ -15,6 +16,33 @@ use Illuminate\Support\Arr;
 
 class PropertySubmissionService
 {
+    /** SCRUM-122 - largest Property Video upload, in MB (also needs PHP upload_max_filesize). */
+    public const VIDEO_MAX_MB = 50;
+
+    /** Video file extensions the Property Video uploader accepts. */
+    public const VIDEO_EXTENSIONS = ['mp4', 'webm', 'mov'];
+
+    /**
+     * SCRUM-122 - check a Property Video upload (type=video on the wizard
+     * upload endpoints). Returns the error message, or null when it's fine.
+     */
+    public static function videoUploadError(\Illuminate\Http\Request $request): ?string
+    {
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'file.0' => 'required|file|mimes:' . implode(',', self::VIDEO_EXTENSIONS) . '|max:' . (self::VIDEO_MAX_MB * 1024),
+        ], [], ['file.0' => __('video')]);
+
+        return $validator->fails() ? $validator->getMessageBag()->first() : null;
+    }
+
+    /** Upload a checked Property Video through the media library; [error, data] like RvMedia::handleUpload(). */
+    public static function storeVideo(\Illuminate\Http\Request $request, ?string $folder): array
+    {
+        // Already checked by videoUploadError() - skip RvMedia's sitewide
+        // mime list, which doesn't include webm / mov.
+        return \RvMedia::handleUpload(Arr::first((array) $request->file('file')), 0, $folder, true);
+    }
+
     /**
      * Create the draft row for a brand new "Submit Ad" journey. Called on
      * the first "Save & Continue" of Step 1 (not when the wizard is merely
@@ -223,6 +251,13 @@ class PropertySubmissionService
     {
         $property->images = json_encode(Arr::get($data, 'images', []));
         $property->documents = json_encode(Arr::get($data, 'documents', []));
+
+        // SCRUM-122 - Property Video, only for the types that collect it.
+        if (TypeSchemas::usesVideos(PropertySchema::codeForProperty($property))) {
+            $videos = array_values(array_filter((array) Arr::get($data, 'videos', []), fn ($url) => is_string($url) && $url !== ''));
+            $property->videos = $videos ? json_encode($videos) : null;
+        }
+
         $property->auto_renew = (bool) Arr::get($data, 'auto_renew', false);
 
         // SCRUM-119 - details collected on this step (plot approval status);

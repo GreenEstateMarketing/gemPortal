@@ -18,6 +18,8 @@ class PropertyWizardMediaStepRequest extends Request
             'documents' => 'nullable|array',
             'documents.*.document_id' => 'nullable|integer',
             'documents.*.url' => 'nullable|string',
+            'videos' => 'nullable|array|max:5',
+            'videos.*' => 'string|max:500',
             'auto_renew' => 'nullable|boolean',
             'never_expired' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',

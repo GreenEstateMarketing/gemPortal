@@ -267,6 +267,84 @@ class AttributeRegistry
             'appointment' => 'By Appointment',
             'virtual' => 'Virtual Viewing',
         ],
+        // SCRUM-122 - the Residential House form.
+        'house_construction' => [
+            'ready' => 'Constructed',
+            'under_construction' => 'Under Construction',
+        ],
+        'house_features' => [
+            'terrace' => 'Terrace',
+            'guard_security' => 'Guard Security',
+            'cctv' => 'CCTV',
+            'solar_system' => 'Solar System',
+            'fire_safety' => 'Fire Safety System',
+        ],
+        'house_utilities' => [
+            'road' => 'Road',
+            'electricity' => 'Electricity',
+            'water_supply' => 'Water Supply',
+            'gas' => 'Gas',
+            'sewerage' => 'Sewerage',
+            'internet' => 'Internet',
+            'telephone' => 'Telephone',
+        ],
+        'appliances' => [
+            'washing_machine' => 'Laundry Washing Machine',
+            'refrigerator' => 'Refrigerator',
+            'stove' => 'Stove',
+            'dryer' => 'Dryer',
+            'kitchen_hood' => 'Kitchen Hood',
+            'curtains' => 'Roller Blinds/Fabric Curtain/Wood Curtain',
+        ],
+        'house_flooring' => [
+            'carpeted' => 'Carpeted',
+            'hardwood' => 'Hardwood',
+            'ceramic_tile' => 'Ceramic Tile',
+            'laminate' => 'Laminate',
+            'marble' => 'Marble',
+            'other' => 'Other',
+        ],
+        'foundation_type' => [
+            'rcc' => 'RCC (Reinforced Concrete)',
+            'concrete_block' => 'Concrete Block',
+            'brick_masonry' => 'Brick Masonry',
+            'stone_masonry' => 'Stone Masonry',
+        ],
+        'construction_type' => [
+            'frame' => 'Frame',
+            'steel' => 'Steel',
+            'masonry' => 'Masonry',
+            'dual' => 'Dual',
+        ],
+        'house_style' => [
+            'detached' => 'Detached',
+            'semi_detached' => 'Semi-Detached',
+            'attached' => 'Attached',
+            'duplex' => 'Duplex',
+            'townhouse' => 'Townhouse',
+        ],
+        'cooling' => [
+            'central_ac' => 'Central Air Conditioning',
+            'vrf_ac' => 'VRF Air Conditioning',
+            'split_ac' => 'Split Air Conditioning',
+        ],
+        'heating_type' => [
+            'insulation' => 'Building Insulation',
+            'hydronic' => 'Hydronic (Floor) Heating',
+            'geothermal' => 'Geothermal Heating',
+            'natural_gas' => 'Natural Gas',
+            'hot_water' => 'Hot Water',
+        ],
+        'community_features' => [
+            'school' => 'School',
+            'shopping' => 'Shopping',
+            'hospital' => 'Hospital',
+            'park' => 'Park',
+            'worship' => 'Mosques/ Churches/ Imam Bargah',
+            'playground' => 'Playground',
+            'lake' => 'Lake',
+            'golf_course' => 'Golf Course',
+        ],
     ];
 
     public static function all(): array
@@ -284,6 +362,7 @@ class AttributeRegistry
             self::utilities(),
             self::plot(),
             self::plotForm(),
+            self::houseForm(),
             self::agricultural(),
             self::legal(),
             self::financial(),
@@ -531,6 +610,40 @@ class AttributeRegistry
             'ground_coverage' => ['label' => 'Ground Coverage', 'type' => 'decimal', 'max' => 100, 'addon' => '%', 'placeholder' => 'Enter percentage'],
             'plot_approval' => ['label' => 'Approval Options', 'type' => 'multiselect', 'options' => 'plot_approval', 'display' => 'pills'],
             'govt_department' => ['label' => 'Govt. Project Plot', 'type' => 'text', 'max' => 150, 'placeholder' => 'Enter department name'],
+        ];
+    }
+
+    /**
+     * SCRUM-122 - the Residential House form. Rooms are "a count, or No"
+     * (none_option, No = 0); feature groups are checkbox pills.
+     */
+    protected static function houseForm(): array
+    {
+        $pills = fn (string $label, string $options) => ['label' => $label, 'type' => 'multiselect', 'options' => $options, 'display' => 'pills'];
+        $count = fn (string $label, string $placeholder) => ['label' => $label, 'type' => 'int', 'max' => 50, 'none_option' => true, 'placeholder' => $placeholder];
+
+        return [
+            'house_floors' => ['label' => 'Number of Floors', 'type' => 'text', 'max' => 40, 'placeholder' => 'Enter B+G+1'],
+            'powder_rooms' => $count('Powder Room', 'No of Powder Room'),
+            'laundry_areas' => $count('Laundry Area', 'No of Laundry Area'),
+            'front_lawn_area' => ['label' => 'Front Lawn Area', 'type' => 'area', 'placeholder' => 'Enter Front Lawn Area'],
+            'back_lawn_area' => ['label' => 'Back Lawn Area', 'type' => 'area', 'placeholder' => 'Enter Back Lawn Area'],
+            'garage_parkings' => ['label' => 'Garage Parkings', 'type' => 'int', 'max' => 100, 'placeholder' => 'No of Garage Parkings'],
+            'driveway_parkings' => ['label' => 'Driveway Parkings', 'type' => 'int', 'max' => 100, 'placeholder' => 'No of Driveway Parkings'],
+            'underground_parkings' => ['label' => 'Underground Parkings', 'type' => 'int', 'max' => 100, 'placeholder' => 'No of Underground Parkings'],
+            'street_parking' => ['label' => 'Street Parking', 'type' => 'bool'],
+            'house_features' => $pills('Features', 'house_features'),
+            'house_utilities' => $pills('Utilities', 'house_utilities'),
+            'appliances' => $pills('Appliances Included', 'appliances'),
+            'house_flooring' => $pills('Flooring', 'house_flooring'),
+            'foundation_type' => $pills('Foundation Type', 'foundation_type'),
+            'construction_type' => $pills('Construction Type', 'construction_type'),
+            'house_style' => $pills('House Style', 'house_style'),
+            'cooling' => $pills('Cooling', 'cooling'),
+            'fireplace' => ['label' => 'Fireplace', 'type' => 'int', 'max' => 50, 'choices' => [1 => '1', 2 => '2', 3 => '3', 4 => '4+', 0 => 'None']],
+            'heating_type' => $pills('Heating Type', 'heating_type'),
+            'community_features' => $pills('Community Features', 'community_features'),
+            'transfer_charges' => ['label' => 'Transfer Charges', 'type' => 'money', 'placeholder' => 'Enter Transfer Charges'],
         ];
     }
 

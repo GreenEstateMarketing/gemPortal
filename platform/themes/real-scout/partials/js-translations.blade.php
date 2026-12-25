@@ -25,6 +25,7 @@
             'Only one document can be added here - remove the existing one first.',
             'You can add up to :max photos.',
             'You can add up to :max documents.',
+            'You can add up to :max videos.',
             'Only :remaining more file(s) can be added (max :max total) - the rest were skipped.',
             'Upload failed',
             'Upload failed, please try again.',

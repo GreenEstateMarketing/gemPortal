@@ -166,16 +166,16 @@ class SearchFilters
                 'lift' => ['bool', 'Lift / Elevator'],
                 'built_in' => ['range'],
             ],
+            // SCRUM-122 - the Residential House form's fields.
             'HOUSE' => [
-                'house_type' => ['select'],
-                'square' => ['range', 'Total Covered Area'],
-                'plot_area' => ['range', 'Total Plot Area'],
-                'number_floor' => ['range', 'Number of Floors'],
-                'basement' => ['bool'],
-                'garage|car_porch' => ['bool', 'Garage / Car Porch'],
-                'furnishing' => ['select', 'Furnishing Status'],
-                'built_in' => ['range'],
-                'condition' => ['select', 'House Condition'],
+                'square' => ['range', 'Plot Area'],
+                'covered_area' => ['range', 'House Covered Area'],
+                'loc_project' => ['text', 'Project Name / Location'],
+                'loc_sector' => ['text', 'Sector / Block / Phase'],
+                'kitchens' => ['min', 'Kitchen'],
+                'garage_parkings' => ['min', 'Garage Parkings'],
+                'lift' => ['bool', 'Lift'],
+                'street_parking' => ['bool'],
             ],
         ];
     }

@@ -73,6 +73,16 @@
             @endforelse
         </div>
 
+        @if (! empty($p->videos) && \Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::usesVideos(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeForProperty($p)))
+            {{-- SCRUM-122 - Property Video (House). --}}
+            <h4 class="wizard-review-subheading">{{ __('Property Video') }}</h4>
+            <div class="wizard-review-videos">
+                @foreach ($p->videos as $video)
+                    <video src="{{ RvMedia::url($video) }}" controls preload="metadata" playsinline style="width:100%; max-width:360px; border-radius:8px; background:#000;"></video>
+                @endforeach
+            </div>
+        @endif
+
         <h4 class="wizard-review-subheading">{{ __('Documents') }}</h4>
         <div class="wizard-doc-grid">
             @forelse ($documentItems as $document)

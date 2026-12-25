@@ -714,6 +714,21 @@ class PublicAccountController extends Controller
         if (setting('media_chunk_enabled') != '1') {
             // Same shared-endpoint situation as GeneralPropertyController::postUpload() -
             // the wizard's per-category document slots need this, not just photos.
+            // SCRUM-122 - Property Video (House): its own size/format check.
+            if ($request->input('type') === 'video') {
+                if ($videoError = \Botble\RealEstate\Services\PropertySubmissionService::videoUploadError($request)) {
+                    return $response->setError()->setMessage($videoError);
+                }
+
+                $result = \Botble\RealEstate\Services\PropertySubmissionService::storeVideo($request, 'accounts');
+
+                if ($result['error']) {
+                    return $response->setError(true)->setMessage($result['message']);
+                }
+
+                return $response->setData($result['data']);
+            }
+
             $isDocument = $request->input('type') === 'document';
 
             if ($isDocument) {

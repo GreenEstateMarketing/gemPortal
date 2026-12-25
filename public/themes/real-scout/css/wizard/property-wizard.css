@@ -683,6 +683,23 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     gap: 8px;
 }
 
+/* SCRUM-122 - a count with a "No" pill beside it (Powder Room, Drawing Room...) */
+.wizard-count-none {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+.wizard-count-none .wizard-input {
+    flex: 1;
+    min-width: 0;
+}
+.wizard-count-none .wizard-input[readonly] {
+    background: #f3f5f4;
+}
+.wizard-count-none .wizard-pill {
+    flex: 0 0 auto;
+}
+
 /* Searchable dropdown (country/state/city/city-area) */
 .wizard-combobox {
     position: relative;

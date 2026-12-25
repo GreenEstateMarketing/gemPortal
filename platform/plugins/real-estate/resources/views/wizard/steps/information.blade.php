@@ -35,7 +35,10 @@
         ->filter(fn ($c) => in_array($c->code, TypeSchemas::WIZARD_GROUPS, true) || $c->id == $currentParentId)
         ->pluck('id')
         ->all();
-    $wizardCategories = $categories->filter(fn ($c) => in_array((int) $c->parent_id === 0 ? $c->id : (int) $c->parent_id, $wizardParentIds));
+    // SCRUM-122 - and within them only the sub-categories that have a wizard
+    // form (Residential offers House, not Flat), again plus the listing's own.
+    $wizardCategories = $categories->filter(fn ($c) => in_array((int) $c->parent_id === 0 ? $c->id : (int) $c->parent_id, $wizardParentIds)
+        && ((int) $c->parent_id === 0 || in_array($c->code, TypeSchemas::WIZARD_CODES, true) || $c->id == optional($currentCategory)->id));
 
     // Only categories tied to the active Listing Type - except the
     // listing's own saved category/parent.

@@ -1498,3 +1498,16 @@ body.modal-open .whatsapp-float {
         padding-right: 12px !important;
     }
 }
+
+/* SCRUM-122 - Property Video (House listings) */
+.property-detail__video-list {
+    display: grid;
+    gap: 16px;
+}
+.property-detail__video {
+    display: block;
+    width: 100%;
+    max-height: 480px;
+    border-radius: 10px;
+    background: #000;
+}

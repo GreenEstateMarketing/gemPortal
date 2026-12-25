@@ -13,14 +13,16 @@
 --}}
 @php
     $subheadings = $subheadings ?? [];
-    $boolFields = array_filter($fields, fn ($d) => $d['type'] === 'bool' && empty($d['inline']));
+    // A `yes_no` bool (SCRUM-122 Lift) is its own Yes / No pill field, in order.
+    $isYesNo = fn ($d) => $d['type'] === 'bool' && ($d['display'] ?? null) === 'yes_no';
+    $boolFields = array_filter($fields, fn ($d) => $d['type'] === 'bool' && empty($d['inline']) && ! $isYesNo($d));
     $valueFields = array_diff_key($fields, $boolFields);
 
     // Inline bools attach to the value field right before them.
     $inlineFor = [];
     $previousKey = null;
     foreach ($valueFields as $key => $definition) {
-        if ($definition['type'] === 'bool') {
+        if ($definition['type'] === 'bool' && ! $isYesNo($definition)) {
             if ($previousKey) {
                 $inlineFor[$previousKey][$key] = $definition;
             }
@@ -41,6 +43,21 @@
             @if ($definition['type'] === 'column')
                 @if (($definition['column'] ?? null) === 'square' && isset($property))
                     @include('plugins/real-estate::wizard.partials.square-input', ['p' => $property, 'label' => $definition['label']])
+                @elseif (! empty($definition['choices']) && isset($property))
+                    {{-- SCRUM-122 - a column picked from pills (House Bedrooms 1..5+). --}}
+                    @php $columnValue = $property->getAttribute($definition['column']); @endphp
+                    <div class="wizard-field" data-details-key="{{ $key }}">
+                        <label>{{ __($definition['label']) }}</label>
+                        <div class="wizard-pill-group" data-pill-single>
+                            @foreach ($definition['choices'] as $choiceValue => $choiceLabel)
+                                <label class="wizard-pill">
+                                    <input type="radio" name="wizard-pill-{{ $key }}" data-field="{{ $definition['column'] }}" value="{{ $choiceValue }}" {{ $columnValue !== null && $columnValue !== '' && (int) $columnValue === (int) $choiceValue ? 'checked' : '' }}>
+                                    <span>{{ __($choiceLabel) }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <div class="wizard-error" data-error-for="{{ $definition['column'] }}"></div>
+                    </div>
                 @endif
                 @continue
             @endif
@@ -61,13 +78,13 @@
                     }
                 }
             @endphp
-            <div class="wizard-field {{ $wide ? 'wizard-field--span2' : '' }}" data-details-key="{{ $key }}">
-                <div class="wizard-field__label-row">
+            <div class="wizard-field {{ $wide || ! empty($definition['bare']) ? 'wizard-field--span2' : '' }}" data-details-key="{{ $key }}">
+                <div class="wizard-field__label-row" @if (! empty($definition['bare'])) style="display:none;" @endif>
                     <label for="wizard-details-{{ $key }}">
                         {{ __($definition['label']) }}
                         @if (! $addon)
                             @if ($definition['type'] === 'area')
-                                <span class="wizard-hint" data-details-area-unit-label>({{ \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS[$areaUnit] ?? $areaUnit }})</span>
+                                <span class="wizard-hint" data-details-area-unit-label>({{ __(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS[$areaUnit] ?? $areaUnit) }})</span>
                             @elseif ($definition['type'] === 'length')
                                 <span class="wizard-hint">({{ __('ft') }})</span>
                             @elseif (! empty($definition['suffix']))
@@ -87,6 +104,37 @@
                     <div class="wizard-input-group">
                 @endif
 
+                @if ($isYesNo($definition))
+                    <div class="wizard-pill-group" data-pill-single>
+                        @foreach (['1' => 'Yes', '0' => 'No'] as $choiceValue => $choiceLabel)
+                            <label class="wizard-pill">
+                                <input type="radio" name="wizard-pill-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $choiceValue }}" {{ (string) $choiceValue === '1' && ! empty($details[$key]) ? 'checked' : '' }}>
+                                <span>{{ __($choiceLabel) }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                @elseif ($definition['type'] === 'int' && ! empty($definition['choices']))
+                    <div class="wizard-pill-group" data-pill-single>
+                        @foreach ($definition['choices'] as $choiceValue => $choiceLabel)
+                            <label class="wizard-pill">
+                                <input type="radio" name="wizard-pill-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $choiceValue }}" {{ $value !== null && (int) $value === (int) $choiceValue ? 'checked' : '' }}>
+                                <span>{{ __($choiceLabel) }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                @elseif ($definition['type'] === 'int' && ! empty($definition['none_option']))
+                    {{-- SCRUM-122 - a count, or "No" (stored as 0); see initNoneToggles in property-wizard.js. --}}
+                    @php $isNone = $value !== null && (int) $value === 0; @endphp
+                    <div class="wizard-count-none" data-none-group>
+                        <input type="number" class="wizard-input" id="wizard-details-{{ $key }}" data-field="{{ $fieldName }}" value="{{ $isNone ? '' : $value }}" min="0" step="1"
+                               @if (isset($definition['max'])) max="{{ $definition['max'] }}" @endif
+                               placeholder="{{ $placeholder }}" {{ $isNone ? 'readonly' : '' }} @if ($isNone) data-none-active @endif>
+                        <label class="wizard-pill">
+                            <input type="checkbox" data-none-toggle {{ $isNone ? 'checked' : '' }}>
+                            <span>{{ __('No') }}</span>
+                        </label>
+                    </div>
+                @else
                 @switch($definition['type'])
                     @case('select')
                         @if ($pills)
@@ -148,6 +196,7 @@
                                @if ($fillText) data-fill-text="{{ $fillText }}" @endif
                                placeholder="{{ $definition['type'] === 'year' ? __('e.g. 2019') : $placeholder }}">
                 @endswitch
+                @endif
 
                 @if ($addon)
                         <span class="wizard-input-addon">{{ __($addon) }}</span>
