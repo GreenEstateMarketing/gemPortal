@@ -183,7 +183,7 @@ class PropertySubmissionService
 
         // There is no separate Ad Title any more - the title is the location
         // without province/country ("Street 5, Sector C, DHA Phase 6, Lahore").
-        $title = $this->composeTitle($details);
+        $title = $this->composeTitle($details, PropertySchema::codeForProperty($property));
         if ($title === '' && $property->category_id) {
             $title = (string) optional($property->category)->name;
         }
@@ -211,12 +211,21 @@ class PropertySubmissionService
     }
 
     /**
-     * The listing title from the typed location, narrowest part first, down
-     * to the city/district (province and country are left out).
+     * The listing title: the type's number first ("Plot No 123", "Unit No 12",
+     * or a building / unit name as typed - TypeSchemas::TITLE_NUMBER_FIELDS),
+     * then the typed location, narrowest part first, down to the city/district
+     * (province and country are left out).
      */
-    public function composeTitle(array $details): string
+    public function composeTitle(array $details, ?string $code = null): string
     {
         $parts = [];
+
+        $numberKey = TypeSchemas::titleNumberField($code);
+        $number = $numberKey ? trim((string) ($details[$numberKey] ?? '')) : '';
+        if ($number !== '') {
+            $parts[] = self::titleNumber($number, $code);
+        }
+
         foreach (['loc_street', 'loc_sub_sector', 'loc_sector', 'loc_project', 'loc_city', 'loc_district'] as $key) {
             $part = trim((string) ($details[$key] ?? ''));
             if ($part !== '' && ! in_array(mb_strtolower($part), array_map('mb_strtolower', $parts), true)) {
@@ -225,6 +234,24 @@ class PropertySubmissionService
         }
 
         return trim(mb_substr(implode(', ', $parts), 0, 120), ' ,');
+    }
+
+    /** "123" -> "Plot No 123" (or Unit / Office / Apartment No); names are used as typed. */
+    public static function titleNumber(string $number, ?string $code): string
+    {
+        // A bare number or short code ("123", "12-B", "45/2", "12A"), not a name.
+        if (! preg_match('/^(?=.*\d)[0-9A-Za-z][0-9A-Za-z\-\/]{0,11}$/', $number)) {
+            return $number;
+        }
+
+        $word = match ($code) {
+            'COMMERCIAL_UNIT' => 'Unit No',
+            'OFFICE' => 'Office No',
+            'APARTMENT', 'APARTMENT_BUILDING_UNIT' => 'Apartment No',
+            default => 'Plot No',
+        };
+
+        return $word . ' ' . $number;
     }
 
     protected function matchByName($query, ?string $name)

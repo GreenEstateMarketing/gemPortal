@@ -90,7 +90,7 @@
             @endphp
             <div class="wizard-field {{ $wide || ! empty($definition['bare']) ? 'wizard-field--span2' : '' }}" data-details-key="{{ $key }}">
                 <div class="wizard-field__label-row" @if (! empty($definition['bare'])) style="display:none;" @endif>
-                    <label for="wizard-details-{{ $key }}">
+                    <label for="wizard-details-{{ $key }}" class="{{ ! empty($definition['required']) ? 'required' : '' }}">
                         {{ __($definition['label']) }}
                         @if (! $addon)
                             @if ($definition['type'] === 'area')

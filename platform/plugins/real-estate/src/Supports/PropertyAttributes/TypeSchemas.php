@@ -66,6 +66,25 @@ class TypeSchemas
      */
     public const COMMERCIAL_SUB_CODES = ['COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT'];
 
+    /**
+     * The required number that leads each type's listing title
+     * (PropertySubmissionService::composeTitle): the plot number for plots
+     * and houses, the building's name / plot no for buildings, the unit's
+     * own name / no for units inside a building.
+     */
+    public const TITLE_NUMBER_FIELDS = [
+        'RESIDENTIAL_PLOT' => 'plot_number', 'COMMERCIAL_PLOT' => 'plot_number', 'APARTMENT_PLOT' => 'plot_number',
+        'INDUSTRIAL_PLOT' => 'plot_number', 'AGRICULTURAL_PLOT' => 'plot_number', 'HOUSE' => 'plot_number',
+        'COMMERCIAL_BUILDING' => 'building_plot_no', 'APARTMENT_BUILDING' => 'building_plot_no',
+        'COMMERCIAL_UNIT' => 'unit_name', 'OFFICE' => 'unit_name', 'APARTMENT' => 'unit_name',
+        'APARTMENT_BUILDING_UNIT' => 'unit_name',
+    ];
+
+    public static function titleNumberField(?string $code): ?string
+    {
+        return $code ? (self::TITLE_NUMBER_FIELDS[$code] ?? null) : null;
+    }
+
     /** SCRUM-122 - types whose Documents & Media step has a Property Video upload. */
     public const VIDEO_CODES = ['HOUSE'];
 

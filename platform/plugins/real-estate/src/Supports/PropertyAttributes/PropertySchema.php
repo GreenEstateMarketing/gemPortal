@@ -103,6 +103,11 @@ class PropertySchema
                     $definition['label'] = $label;
                 }
 
+                // The number leading the title is required (see TypeSchemas::TITLE_NUMBER_FIELDS).
+                if ($key === TypeSchemas::titleNumberField($code)) {
+                    $definition['required'] = true;
+                }
+
                 $fields[$key] = $definition;
             }
 
@@ -257,6 +262,10 @@ class PropertySchema
                     break;
                 default:
                     $rules[$field] = 'nullable|string|max:' . ($max ?? 255);
+            }
+
+            if (! empty($definition['required'])) {
+                $rules[$field] = preg_replace('/^nullable\|/', 'required|', $rules[$field]);
             }
         }
 

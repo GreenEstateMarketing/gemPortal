@@ -144,6 +144,7 @@ class SeedCatalog extends Command
         $cityPlan = $this->factory->allocate($cities, $count);
 
         $faker = new ListingDetailsFaker($this->factory);
+        $titles = app(\Botble\RealEstate\Services\PropertySubmissionService::class);
         $templates = $categories->map(fn ($category) => DescriptionTemplate::resolve($category))->all();
         $prefix = \SlugHelper::getPrefix(Property::class) ?: 'properties';
         $nextId = (int) DB::table('re_properties')->max('id') + 1;
@@ -163,6 +164,8 @@ class SeedCatalog extends Command
             $category = $categories[$code];
             $listing = $this->factory->makeForCode($code, $city, $area);
             $details = $faker->details($listing, $city, $area, $provinceOf[$city['name']] ?? null);
+            // The title the wizard would give it: number first, then the typed location.
+            $listing['name'] = $titles->composeTitle($details, $code) ?: $listing['name'];
 
             $published = now()->subDays(mt_rand(0, 59))->subMinutes(mt_rand(0, 1440));
             $isRent = $listing['type'] === 'rent';
