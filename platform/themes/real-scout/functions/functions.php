@@ -652,21 +652,17 @@ function getPrices($multiples = '5', $limit = '11')
 }
 function getLandAreaUnits($area = '', $unit = '')
 {
-    $default = area_unit();
     $marla_unit = setting('real_estate_sqaure_feet_unit_to_marla');
     $square_meter_unit = setting('real_estate_sqaure_feet_unit_to_square_meter');
-    //squara feet //square meter //marla
     $marla = 0;
     $square_meter = 0;
     $square_feet = 0;
     $yards = 0;
-    $kanal = 0;
-    $html = '<ul>';
     if ($area == '') {
         $area = 0;
     }
 
-    $current = 'bold';
+    // Each unit's conversion of $area (given in $unit).
     switch ($unit) {
         case 'ft²':
             if ($area > 0) {
@@ -674,14 +670,7 @@ function getLandAreaUnits($area = '', $unit = '')
                 $square_meter = round($area / $square_meter_unit, 2);
                 $square_feet = $area;
                 $yards = round($area / 9, 2);
-                $kanal = round($area / 4500, 2);
-                ;
             }
-            $html .= "<li class='" . $current . "'>" . $square_feet . " Square Feet</li>";
-            $html .= "<li>" . $square_meter . " Square Meter</li>";
-            $html .= "<li>" . $yards . " Yards</li>";
-            $html .= "<li>" . $marla . " Marla</li>";
-            $html .= "<li>" . $kanal . " Kanal</li>";
             break;
         case 'm²':
             if ($area > 0) {
@@ -689,15 +678,7 @@ function getLandAreaUnits($area = '', $unit = '')
                 $square_meter = $area;
                 $square_feet = round($area * 10.764, 2);
                 $yards = round($area * 1.196, 2);
-                $kanal = round($area / 418.06, 2);
-                ;
             }
-            $html .= "<li>" . $square_feet . " Square Feet</li>";
-            $html .= "<li class='" . $current . "'>" . $square_meter . " Square Meters</li>";
-            $html .= "<li>" . $yards . " Yards</li>";
-            $html .= "<li>" . $marla . " Marla</li>";
-            $html .= "<li>" . $kanal . " Kanal</li>";
-            // $html.="<li>".$square_feet." m²</li>";
             break;
         case 'marla':
             if ($area > 0) {
@@ -705,48 +686,30 @@ function getLandAreaUnits($area = '', $unit = '')
                 $square_meter = round($area * 20.90, 2);
                 $square_feet = round($area * 225, 2);
                 $yards = round($area * 25, 2);
-                $kanal = round($area / 20, 2);
             }
-            $html .= "<li>" . $square_feet . " Square Feet</li>";
-            $html .= "<li>" . $square_meter . " Square Meters</li>";
-            $html .= "<li class='" . $current . "'>" . $yards . " Yards</li>";
-            $html .= "<li class='" . $current . "'>" . $marla . " Marla</li>";
-            $html .= "<li class='" . $current . "'>" . $kanal . " Kanal</li>";
             break;
         case 'yards':
             if ($area > 0) {
                 $yards = $area; //meed to add in db settings table admin side later
                 $square_meter = round($area / 1.196, 2);
                 $square_feet = setting('real_estate_yards_to_sq_ft') * $area;
-                $kanal = round($area / 25, 2);
                 $marla = round($area / 25, 2);
             }
-            $html .= "<li>" . $square_feet . " Square Feet</li>";
-            $html .= "<li>" . $square_meter . " Square Meters</li>";
-            ;
-            $html .= "<li class='" . $current . "'>" . $yards . " Yards</li>";
-            $html .= "<li class='" . $current . "'>" . $marla . " Marla</li>";
-            $html .= "<li class='" . $current . "'>" . $kanal . " Kanal</li>";
             break;
-        case 'kanal':
-            if ($area > 0) {
-                $yards = round($area * 500, 2);//meed to add in db settings table admin side later
-                $square_meter = round($area * 418.06, 2);
-                $square_feet = setting('real_estate_kanal_to_sq_ft') * $area;
-                $kanal = $area;
-                $marla = round($area * 20, 2);
-            }
-            $html .= "<li>" . $square_feet . " Square Feet</li>";
-            $html .= "<li>" . $square_meter . " Square Meters</li>";
-            $html .= "<li class='" . $current . "'>" . $yards . " Yards</li>";
-            $html .= "<li class='" . $current . "'>" . $marla . " Marla</li>";
-            $html .= "<li class='" . $current . "'>" . $kanal . " Kanal</li>";
-            break;
+        default:
+            return '<ul></ul>';
+    }
 
+    // Rows in the site's unit order (area_unit_choices(): Sq.ft, Sq.yards,
+    // Sq.meters, Marla); the unit the area was given in is bold.
+    $values = ['ft²' => $square_feet, 'yards' => $yards, 'm²' => $square_meter, 'marla' => $marla];
+    $html = '<ul>';
+    foreach (area_unit_choices() as $code => $label) {
+        $html .= '<li' . ($code === $unit ? " class='bold'" : '') . '>' . $values[$code] . ' ' . e(__($label)) . '</li>';
     }
     $html .= '</ul>';
-    return $html;
 
+    return $html;
 }
 function no_of_listings($id)
 {
@@ -799,15 +762,6 @@ function getDefaultAreaByUnit($area = '', $unit = '')
             }
             return $yards;
             break;
-        case 'kanal':
-            if ($area > 0) {
-                // Same fix as yards above - was dividing the setting by the
-                // area (backwards) instead of the area by the setting.
-                $kanal = round($area / setting('real_estate_kanal_to_sq_ft'), 2);
-
-            }
-            return $kanal;
-            break;
 
     }
 }
@@ -820,16 +774,15 @@ function getDefaultAreaByUnitForNextPage(){
     $unit = area_unit();
     
     switch($unit){
-        case 'm²':
-            return 'Square meter';
+        // Same labels as area_unit_choices(); properties-map.js maps them back.
         case 'ft²':
-            return 'Square feet';
+            return 'Sq.ft';
+        case 'yards':
+            return 'Sq.yards';
+        case 'm²':
+            return 'Sq.meters';
         case 'marla':
             return 'Marla';
-        case 'yards':
-            return 'Yards';
-        case 'kanal':
-            return 'Kanal';
         default:
             break;
     }
@@ -851,9 +804,6 @@ function getAreaLists()
         
         case 'marla':
             return ['3', '4', '6', '9', '11', '16', '21', '31', '41', '51'];
-        
-        case 'kanal':
-            return ['0.15', '0.2', '0.3', '0.45', '0.55', '0.8', '1.05', '1.55', '2.05', '2.55'];
 
         default:
             break;

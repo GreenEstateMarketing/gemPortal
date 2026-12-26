@@ -19,11 +19,9 @@
                         <div class="ui-select-wrapper">
                             <select class="ui-select" name="real_estate_square_unit" id="real_estate_square_unit">
                                 <option value="" @if (setting('real_estate_square_unit', 'm²') == null) selected @endif>{{ trans('plugins/real-estate::settings.square_unit_none') }}</option>
-                                <option value="m²" @if (setting('real_estate_square_unit', 'm²') === 'm²') selected @endif>{{ trans('plugins/real-estate::settings.square_unit_meter') }}</option>
-                                <option value="ft²" @if (setting('real_estate_square_unit', 'm²') === 'ft²') selected @endif>{{ trans('plugins/real-estate::settings.square_unit_feet') }}</option>
-                                <option value="marla" @if (setting('real_estate_square_unit', 'm²') === 'marla') selected @endif>{{ trans('plugins/real-estate::settings.square_unit_marla') }}</option>
-                                <option value="yards" @if (setting('real_estate_square_unit', 'm²') === 'yards') selected @endif>{{ trans('plugins/real-estate::settings.square_unit_yard') }}</option>
-                                <option value="kanal" @if (setting('real_estate_square_unit', 'm²') === 'kanal') selected @endif>{{ trans('plugins/real-estate::settings.square_unit_kanal') }}</option>
+                                @foreach (area_unit_choices() as $areaUnitCode => $areaUnitLabel)
+                                    <option value="{{ $areaUnitCode }}" @if (setting('real_estate_square_unit', 'm²') === $areaUnitCode) selected @endif>{{ __($areaUnitLabel) }}</option>
+                                @endforeach
 
                             </select>
                             <svg class="svg-next-icon svg-next-icon-size-16">

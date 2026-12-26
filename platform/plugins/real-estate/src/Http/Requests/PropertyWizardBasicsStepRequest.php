@@ -42,7 +42,7 @@ class PropertyWizardBasicsStepRequest extends Request
             'currency_id' => 'nullable',
             'price_unit' => 'nullable|string|max:120',
             'square' => 'required|numeric|min:0|max:99999999',
-            'area_units' => ['required', Rule::in(['ft2', 'm2', 'marla', 'yards', 'kanal'])],
+            'area_units' => ['required', Rule::in(array_keys(area_unit_labels()))],
             'number_bedroom' => 'nullable|numeric|min:0|max:10000',
             'number_bathroom' => 'nullable|numeric|min:0|max:10000',
             'number_floor' => 'nullable|numeric|min:0|max:10000',

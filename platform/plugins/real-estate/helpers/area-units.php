@@ -13,20 +13,39 @@ if (!defined('AREA_UNIT_COOKIE')) {
     define('AREA_UNIT_COOKIE', 'app_area_unit');
 }
 
+if (!function_exists('area_unit_labels')) {
+    /**
+     * The site's area units - ascii code => label - in the one order every
+     * unit list shows them: Sq.ft, Sq.yards, Sq.meters, Marla (Kanal was
+     * dropped). Stored areas are always sq ft.
+     *
+     * @return array<string, string>
+     */
+    function area_unit_labels(): array
+    {
+        return [
+            'ft2' => 'Sq.ft',
+            'yards' => 'Sq.yards',
+            'm2' => 'Sq.meters',
+            'marla' => 'Marla',
+        ];
+    }
+}
+
 if (!function_exists('area_unit_choices')) {
     /**
-     * Unit code => label, in the order the unit pickers list them.
+     * Display unit code (as stored in the cookie / setting) => label, in the
+     * order of area_unit_labels().
      *
      * @return array<string, string>
      */
     function area_unit_choices(): array
     {
         return [
-            'm²' => 'Square Meter',
-            'ft²' => 'Square Feet',
-            'yards' => 'Yards',
+            'ft²' => 'Sq.ft',
+            'yards' => 'Sq.yards',
+            'm²' => 'Sq.meters',
             'marla' => 'Marla',
-            'kanal' => 'Kanal',
         ];
     }
 }
@@ -37,7 +56,10 @@ if (!function_exists('default_area_unit')) {
      */
     function default_area_unit(): string
     {
-        return (string) setting('real_estate_square_unit', 'm²') ?: 'm²';
+        $unit = (string) setting('real_estate_square_unit', 'm²') ?: 'm²';
+
+        // A setting still on a retired unit (Kanal) falls back to Marla.
+        return array_key_exists($unit, area_unit_choices()) ? $unit : 'marla';
     }
 }
 

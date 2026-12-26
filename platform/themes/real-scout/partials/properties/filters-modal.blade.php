@@ -53,7 +53,7 @@
     }
 
     $areaUnit = array_key_exists($value('area_unit'), PropertySchema::AREA_INPUT_UNITS) ? $value('area_unit') : 'marla';
-    $areaUnits = ['marla' => __('Marla'), 'kanal' => __('Kanal'), 'ft2' => __('Sq Ft'), 'm2' => __('Sq M'), 'yards' => __('Sq Yards')];
+    $areaUnits = array_map(fn ($label) => __($label), area_unit_labels());
 @endphp
 
 <div class="properties-filters-modal" id="properties-filters-modal" hidden>

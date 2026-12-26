@@ -29,7 +29,7 @@
     ];
     $groupBefore['sections'] = collect($leadSections)->last()['group'] ?? ($specsSection['group'] ?? $groupBefore['specs']);
     $areaUnitOptions = json_encode(collect(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS)->map(fn ($unitLabel) => __($unitLabel)));
-    $areaFactors = json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]);
+    $areaFactors = json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft')]);
 @endphp
 
 @php

@@ -6,7 +6,7 @@
     Expects: $p (property). Optional: $label, $required (default true).
 --}}
 @php
-    $displayToAsciiAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'];
+    $displayToAsciiAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards'];
     $currentDisplayUnit = area_unit();
     $selectedAreaUnit = old('area_units', $displayToAsciiAreaUnit[$currentDisplayUnit] ?? 'ft2');
     $squareValue = old('square', $p->square ? getDefaultAreaByUnit($p->square, $currentDisplayUnit) : $p->square);
@@ -16,9 +16,8 @@
         'm2' => setting('real_estate_square_meter_to_sq_ft'),
         'marla' => setting('real_estate_marla_to_square_ft'),
         'yards' => setting('real_estate_yards_to_sq_ft'),
-        'kanal' => setting('real_estate_kanal_to_sq_ft'),
     ];
-    $areaUnitLabels = ['ft2' => 'Sq.ft', 'm2' => 'Sq.m', 'marla' => 'Marla', 'yards' => 'Sq.yards', 'kanal' => 'Kanal'];
+    $areaUnitLabels = area_unit_labels();
 @endphp
 <div class="wizard-field">
     <label class="{{ ($required ?? true) ? 'required' : '' }}" for="wizard-square">{{ __($label ?? 'Area') }}</label>

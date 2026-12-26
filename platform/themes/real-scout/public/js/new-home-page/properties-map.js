@@ -30,13 +30,12 @@
     // #selected-unit's value is a human label from getDefaultAreaByUnitForNextPage()
     // ("Marla", "Square feet", ...) - the backend's unit-conversion switch
     // in getPropertiesByMap() matches on the short codes used by the Area
-    // Unit modal's own <select> (m², ft², marla, yard, kanal) instead.
+    // Unit modal's own <select> (ft², yards, m², marla) instead.
     var UNIT_LABEL_TO_CODE = {
-        'Square meter': 'm²',
-        'Square feet': 'ft²',
-        'Marla': 'marla',
-        'Yards': 'yard',
-        'Kanal': 'kanal'
+        'Sq.ft': 'ft²',
+        'Sq.yards': 'yard',
+        'Sq.meters': 'm²',
+        'Marla': 'marla'
     };
 
     function buildSearchParams(form) {

@@ -362,7 +362,7 @@ class PropertyWizardController extends Controller
         }
 
         $code = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeFor(Category::find($request->input('category_id')));
-        $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'][area_unit()] ?? 'ft2';
+        $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards'][area_unit()] ?? 'ft2';
 
         $render = fn (string $part) => view('plugins/real-estate::wizard.partials.information-dynamic', [
             'part' => $part,

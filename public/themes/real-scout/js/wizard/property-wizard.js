@@ -398,8 +398,7 @@
         ft2: 'ft²',
         m2: 'm²',
         marla: 'marla',
-        yards: 'yards',
-        kanal: 'kanal'
+        yards: 'yards'
     };
 
     // Delegated from the root (not bound to the select itself) because

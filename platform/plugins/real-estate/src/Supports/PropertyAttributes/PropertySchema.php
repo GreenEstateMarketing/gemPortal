@@ -20,7 +20,8 @@ class PropertySchema
     public const STEP_DOCUMENTS = 'documents';
 
     /** Area units the wizard accepts, as the ASCII codes getSqFeet() understands. */
-    public const AREA_INPUT_UNITS = ['ft2' => 'sq ft', 'm2' => 'sq m', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'];
+    // Same units and order as area_unit_labels() (Sq.ft, Sq.yards, Sq.meters, Marla).
+    public const AREA_INPUT_UNITS = ['ft2' => 'Sq.ft', 'yards' => 'Sq.yards', 'm2' => 'Sq.meters', 'marla' => 'Marla'];
 
     public static function codeFor(?Category $category): ?string
     {

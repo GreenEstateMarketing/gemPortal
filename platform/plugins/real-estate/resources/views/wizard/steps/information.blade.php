@@ -92,7 +92,7 @@
     }
 
     // Area inputs start in the visitor's area unit (same default as Plot Area).
-    $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'][area_unit()] ?? 'ft2';
+    $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards'][area_unit()] ?? 'ft2';
 
 
     $showFacilities = ! $code || TypeSchemas::usesFacilities($code);
