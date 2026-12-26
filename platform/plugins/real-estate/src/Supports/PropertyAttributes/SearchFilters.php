@@ -95,19 +95,40 @@ class SearchFilters
             'possession_status' => ['select'],
         ];
 
+        // SCRUM-123 - the Commercial Property forms: every Unit / Office /
+        // Apartment is in a building, so they share its location filters.
+        $inBuilding = [
+            'square' => ['range', 'Covered Area'],
+            'loc_project' => ['text', 'Project Name / Location'],
+            'loc_sector' => ['text', 'Sector / Block / Phase'],
+            'unit_floor_level' => ['text', 'Floor Level'],
+            'unit_position' => ['select'],
+        ];
+
         return array_fill_keys(TypeSchemas::GROUPS['PLOTS'], $plot) + [
             'COMMERCIAL_BUILDING' => [
-                'building_type' => ['select'],
-                'square' => ['range', 'Total Building Area'],
-                'total_land_area' => ['range'],
-                'number_floor' => ['range', 'Total Floors / Storeys'],
-                'available_units' => ['min'],
-                'built_in' => ['range'],
-                'condition' => ['select', 'Building Condition'],
-                'parking_spaces' => ['min'],
-                'lift' => ['bool', 'Lift / Elevator'],
-                'maintenance_charges' => ['range', 'Monthly Maintenance Charges'],
-                'annual_property_tax' => ['range'],
+                'square' => ['range', 'Plot Area'],
+                'covered_area' => ['range', 'Covered Area'],
+                'loc_project' => ['text', 'Project Name / Location'],
+                'loc_sector' => ['text', 'Sector / Block / Phase'],
+                'front_street_width' => ['min'],
+                'lifts' => ['min'],
+                'parking_floors' => ['min'],
+            ],
+            'COMMERCIAL_UNIT' => $inBuilding + [
+                'separate_entrance' => ['bool'],
+                'shutter_front' => ['select'],
+            ],
+            'OFFICE' => $inBuilding + [
+                'total_rooms' => ['min'],
+                'washrooms' => ['min'],
+                'furnishing_status' => ['select'],
+                'separate_entrance' => ['bool'],
+            ],
+            'APARTMENT' => $inBuilding + [
+                'furnishing_status' => ['select'],
+                'corner_apartment' => ['bool'],
+                'balconies' => ['min'],
             ],
             'FACTORY' => [
                 'factory_type' => ['select'],
@@ -131,18 +152,6 @@ class SearchFilters
                 'machinery_available' => ['bool', 'Machinery Availability'],
                 'truck_access' => ['bool'],
                 'noc_status' => ['select', 'NOC / Approval Status'],
-            ],
-            'OFFICE' => [
-                'office_type' => ['select'],
-                'square' => ['range', 'Total Office Area'],
-                'floor_number' => ['range'],
-                'total_building_floors' => ['range'],
-                'cabins' => ['min', 'Number of Cabins'],
-                'workstations' => ['min'],
-                'furnishing' => ['select', 'Furnishing Status'],
-                'meeting_rooms' => ['min', 'Meeting / Conference Rooms'],
-                'parking_spaces' => ['min'],
-                'maintenance_charges' => ['range', 'Monthly Maintenance Charges'],
             ],
             'SHOP' => [
                 'shop_type' => ['select'],

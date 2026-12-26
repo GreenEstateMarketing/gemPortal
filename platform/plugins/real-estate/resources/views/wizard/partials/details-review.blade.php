@@ -16,7 +16,13 @@
                 <a href="{{ $editUrl }}" class="wizard-btn wizard-btn--ghost">{{ __('Edit') }}</a>
             @endif
         </div>
+        @php $currentGroup = null; @endphp
         @foreach ($detailSections as $detailSection)
+            {{-- SCRUM-123 - "Commercial Building Information" / "Commercial Unit Information"... --}}
+            @if ($detailSection['group'] && $detailSection['group'] !== $currentGroup)
+                <h3 class="wizard-review-group-title">{{ $detailSection['group'] }}</h3>
+            @endif
+            @php $currentGroup = $detailSection['group']; @endphp
             <h4 class="wizard-review-subheading">{{ $detailSection['label'] }}</h4>
             <dl class="wizard-review-grid">
                 @foreach ($detailSection['items'] as $item)

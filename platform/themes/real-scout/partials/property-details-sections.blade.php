@@ -19,8 +19,14 @@
     }
 @endphp
 
+@php $currentGroup = null; @endphp
 @foreach ($detailSections as $slug => $detailSection)
+    {{-- SCRUM-123 - "Commercial Building Information" / "Commercial Unit Information"... --}}
+    @if ($detailSection['group'] && $detailSection['group'] !== $currentGroup)
+        <h3 class="property-detail__group-title">{{ $detailSection['group'] }}</h3>
+    @endif
     @php
+        $currentGroup = $detailSection['group'];
         $checks = array_filter($detailSection['items'], fn ($item) => $item['type'] === 'bool');
         $values = array_filter($detailSection['items'], fn ($item) => $item['type'] !== 'bool');
     @endphp

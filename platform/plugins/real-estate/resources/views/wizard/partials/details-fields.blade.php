@@ -58,6 +58,14 @@
                         </div>
                         <div class="wizard-error" data-error-for="{{ $definition['column'] }}"></div>
                     </div>
+                @elseif (! empty($definition['input']) && isset($property))
+                    {{-- SCRUM-123 - a column typed in (Apartment Bedrooms / Bathrooms). --}}
+                    <div class="wizard-field" data-details-key="{{ $key }}">
+                        <label for="wizard-column-{{ $key }}">{{ __($definition['label']) }}</label>
+                        <input type="number" min="0" step="1" class="wizard-input" id="wizard-column-{{ $key }}" data-field="{{ $definition['column'] }}"
+                               value="{{ $property->getAttribute($definition['column']) }}" placeholder="{{ isset($definition['placeholder']) ? __($definition['placeholder']) : '' }}">
+                        <div class="wizard-error" data-error-for="{{ $definition['column'] }}"></div>
+                    </div>
                 @endif
                 @continue
             @endif

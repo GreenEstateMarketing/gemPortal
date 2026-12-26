@@ -29,10 +29,19 @@ class Scrum122HouseDocumentsSeeder extends Scrum119PlotDocumentsSeeder
 
     public function run()
     {
-        $categoryId = DB::table('re_categories')->where('code', 'HOUSE')->value('id');
+        $this->attachHouseDocuments('HOUSE');
+    }
+
+    /**
+     * Give the category with this code exactly the HOUSE_DOCUMENTS (SCRUM-123
+     * reuses it for the Commercial Property types).
+     */
+    protected function attachHouseDocuments(string $code): void
+    {
+        $categoryId = DB::table('re_categories')->where('code', $code)->value('id');
 
         if (! $categoryId) {
-            $this->command->warn('No HOUSE category found.');
+            $this->command->warn('No ' . $code . ' category found.');
 
             return;
         }
@@ -63,6 +72,6 @@ class Scrum122HouseDocumentsSeeder extends Scrum119PlotDocumentsSeeder
             ->whereNotIn('document_id', $documentIds)
             ->delete();
 
-        $this->command->info('House documents attached (' . count($documentIds) . '), ' . $removed . ' old link(s) removed.');
+        $this->command->info($code . ': documents attached (' . count($documentIds) . '), ' . $removed . ' old link(s) removed.');
     }
 }

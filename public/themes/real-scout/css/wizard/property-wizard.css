@@ -2775,3 +2775,21 @@ html {
 .wizard-map-compass svg text {
     font-family: inherit;
 }
+
+/* SCRUM-123 - heading over a run of detail sections ("Commercial Unit Information"). */
+.wizard-group-title {
+    margin: 34px 0 6px;
+    padding-top: 22px;
+    border-top: 1px solid var(--pw-border);
+    font-family: var(--pw-font-heading);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--pw-navy);
+}
+
+.wizard-review-group-title {
+    margin: 22px 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--pw-navy);
+}

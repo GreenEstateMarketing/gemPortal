@@ -896,7 +896,8 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                         $like = '%' . addcslashes($text, '%_\\') . '%';
                         $query = $query->where(function ($q) use ($keys, $like) {
                             foreach ($keys as $part) {
-                                $q->orWhereRaw($this->detailText($part) . ' LIKE ?', [$like]);
+                                // JSON values compare as binary (case-sensitive): "ground" must find "Ground".
+                                $q->orWhereRaw('LOWER(' . $this->detailText($part) . ') LIKE ?', [mb_strtolower($like)]);
                             }
                         });
                     }

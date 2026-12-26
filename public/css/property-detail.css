@@ -1511,3 +1511,20 @@ body.modal-open .whatsapp-float {
     border-radius: 10px;
     background: #000;
 }
+
+/* SCRUM-123 - heading over a run of detail sections ("Commercial Unit Information"). */
+.property-detail .property-detail__group-title {
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--pd-green-dark);
+    margin: 22px 0 14px;
+    padding-top: 16px;
+    border-top: 1px solid var(--pd-border);
+}
+
+.property-detail .property-detail__group-title:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}

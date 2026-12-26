@@ -345,6 +345,76 @@ class AttributeRegistry
             'lake' => 'Lake',
             'golf_course' => 'Golf Course',
         ],
+        // SCRUM-123 - the Commercial Property forms.
+        'commercial_construction' => [
+            'ready' => 'Constructed',
+            'under_construction' => 'Under Construction',
+            'pre_construction' => 'Pre-Construction',
+        ],
+        'building_style' => [
+            'detached' => 'Detached',
+            'semi_detached' => 'Semi-Detached',
+            'attached' => 'Attached',
+        ],
+        'commercial_heating' => [
+            'insulation' => 'Building Insulation',
+            'natural_gas' => 'Natural Gas',
+            'hot_water' => 'Hot Water',
+            'radiant_heater' => 'Radiant Heater',
+            'hydronic' => 'Hydronic (Floor) Heating',
+            'geothermal' => 'Geothermal Heating',
+        ],
+        'unit_amenities' => [
+            'guard_security' => 'Guard Security',
+            'cctv' => 'CCTV',
+            'solar_system' => 'Solar System',
+            'fire_safety' => 'Fire Safety System',
+        ],
+        'apartment_amenities' => [
+            'guard_security' => 'Security',
+            'cctv' => 'CCTV',
+            'solar_system' => 'Solar System',
+            'fire_safety' => 'Fire Safety System',
+        ],
+        'unit_utilities' => [
+            'electricity' => 'Electricity',
+            'water_supply' => 'Water Supply',
+            'gas' => 'Gas',
+            'internet' => 'Internet',
+            'telephone' => 'Telephone',
+        ],
+        'apartment_utilities' => [
+            'sewerage' => 'Sewerage',
+            'electricity' => 'Electricity',
+            'water_supply' => 'Water Supply',
+            'gas' => 'Gas',
+            'internet' => 'Internet',
+            'telephone' => 'Telephone',
+        ],
+        'unit_position' => [
+            'front' => 'Front / Main Road Facing',
+            'corner' => 'Corner',
+            'back' => 'Back Side',
+            'inner' => 'Inner / Middle',
+        ],
+        'shutter_front' => [
+            'rolling_shutter' => 'Rolling Shutter',
+            'glass_front' => 'Glass Front',
+            'glass_shutter' => 'Glass + Shutter',
+            'grill' => 'Grill',
+            'none' => 'None',
+        ],
+        'reserved_parking' => [
+            'reserved' => 'Reserved / Owned Parking',
+        ],
+        'furnishing_simple' => [
+            'furnished' => 'Furnished',
+            'unfurnished' => 'Unfurnished',
+        ],
+        'lease_period' => [
+            'months' => 'Months',
+            'years' => 'Years',
+        ],
     ];
 
     public static function all(): array
@@ -363,6 +433,7 @@ class AttributeRegistry
             self::plot(),
             self::plotForm(),
             self::houseForm(),
+            self::commercialForm(),
             self::agricultural(),
             self::legal(),
             self::financial(),
@@ -644,6 +715,78 @@ class AttributeRegistry
             'heating_type' => $pills('Heating Type', 'heating_type'),
             'community_features' => $pills('Community Features', 'community_features'),
             'transfer_charges' => ['label' => 'Transfer Charges', 'type' => 'money', 'placeholder' => 'Enter Transfer Charges'],
+        ];
+    }
+
+    /**
+     * SCRUM-123 - the Commercial Property forms. The building's own fields
+     * are shared by all four types; a Unit / Office / Apartment's own fields
+     * are prefixed (unit_*, office_*, apartment_*) where the building has a
+     * field of the same name, so the two never overwrite each other in
+     * `details`.
+     */
+    protected static function commercialForm(): array
+    {
+        $pills = fn (string $label, string $options) => ['label' => $label, 'type' => 'multiselect', 'options' => $options, 'display' => 'pills'];
+        $count = fn (string $label, string $placeholder) => ['label' => $label, 'type' => 'int', 'max' => 1000, 'placeholder' => $placeholder];
+        $feet = fn (string $label, string $placeholder) => ['label' => $label, 'type' => 'length', 'max' => 10000, 'addon' => 'Feet', 'placeholder' => $placeholder];
+        $text = fn (string $label, string $placeholder, int $max = 100) => ['label' => $label, 'type' => 'text', 'max' => $max, 'placeholder' => $placeholder];
+        $money = fn (string $label) => ['label' => $label, 'type' => 'money', 'placeholder' => 'Enter ' . $label];
+
+        return [
+            // Building - specifications
+            'front_street_width' => $feet('Front Street Width', 'Enter Front Street Width'),
+            'back_street_width' => $feet('Back Street Width', 'Enter Back Street Width'),
+            'building_plot_no' => $text('Building Name / Plot No', 'Enter Building Name / Plot No', 150),
+            // Building - floors, parking and access
+            'total_floors' => $text('Total Floors', 'e.g. B+G+1', 40),
+            'commercial_floors' => $count('Commercial Floors', 'No of Commercial Floors'),
+            'office_floors' => $count('Office Floors', 'No of Office Floors'),
+            'apartment_floors' => $count('Apartment Floors', 'No of Apartment Floors'),
+            'parking_floors' => $count('Parking Floors', 'No of Parking Floors'),
+            'surface_parking' => $count('Surface Parking', 'No of Surface Parkings'),
+            'visitor_parking' => $count('Visitor Parking', 'No of Visitor Parkings'),
+            'lifts' => $count('Lifts', 'No of Lifts'),
+            'elevators' => $count('Elevators', 'No of Elevators'),
+            'staircases' => $count('Staircases', 'No of Staircases'),
+            'emergency_staircases' => $count('Emergency Staircases', 'No of Emergency Staircases'),
+            // Building - features
+            'building_amenities' => $pills('Amenities', 'house_features'),
+            'building_utilities' => $pills('Utilities', 'house_utilities'),
+            'building_flooring' => $pills('Flooring', 'house_flooring'),
+            'building_style' => $pills('Building Style', 'building_style'),
+            'building_heating' => $pills('Heating Type', 'commercial_heating'),
+
+            // Unit / Office / Apartment - details
+            'unit_use' => $text('Use of Unit', 'Enter Use of Unit', 150),
+            'unit_name' => $text('Unit Name / No', 'Enter Unit Name / No', 100),
+            'unit_dimensions' => $text('Unit Dimensions (Feet)', 'e.g. 20 x 40', 60),
+            'unit_depth' => $feet('Depth', 'Enter Depth'),
+            'unit_floor_level' => $text('Floor Level', 'e.g. Ground, 1st, Mezzanine', 40),
+            'unit_position' => ['label' => 'Position', 'type' => 'select', 'options' => 'unit_position'],
+            'separate_entrance' => ['label' => 'Separate Entrance', 'type' => 'bool', 'display' => 'yes_no'],
+            'reserved_parking' => $pills('Parking', 'reserved_parking'),
+            'shutter_front' => ['label' => 'Shutter Front Type', 'type' => 'select', 'options' => 'shutter_front'],
+            'total_rooms' => $count('Total Rooms', 'No of Rooms'),
+            'washrooms' => $count('Washrooms', 'No of Washrooms'),
+            'reception_areas' => $count('Reception Area', 'No of Reception Areas'),
+            'office_kitchen' => ['label' => 'Kitchen', 'type' => 'bool', 'display' => 'yes_no'],
+            'furnishing_status' => ['label' => 'Furnishing Status', 'type' => 'select', 'options' => 'furnishing_simple', 'display' => 'pills'],
+            'corner_apartment' => ['label' => 'Corner Apartment', 'type' => 'bool', 'display' => 'yes_no'],
+            'dressing_rooms' => $count('Dressing Rooms', 'No of Dressing Rooms'),
+            'balconies' => $count('Balconies', 'No of Balconies'),
+            'study_rooms' => $count('Study Rooms', 'No of Study Rooms'),
+            'guest_rooms' => $count('Guest Rooms', 'No of Guest Rooms'),
+            // Unit / Office / Apartment - features
+            'unit_amenities' => $pills('Amenities', 'unit_amenities'),
+            'unit_utilities' => $pills('Utilities', 'unit_utilities'),
+            'unit_flooring' => $pills('Flooring', 'house_flooring'),
+            'unit_cooling' => $pills('Cooling', 'cooling'),
+            'unit_heating' => $pills('Heating Type', 'commercial_heating'),
+            // Unit / Office / Apartment - price
+            'service_charges' => $money('Service Charges'),
+            'lease_duration' => ['label' => 'Lease Duration', 'type' => 'int', 'max' => 1000, 'placeholder' => 'Enter Lease Duration'],
+            'lease_period' => ['label' => 'Lease Period', 'type' => 'select', 'options' => 'lease_period', 'display' => 'pills'],
         ];
     }
 

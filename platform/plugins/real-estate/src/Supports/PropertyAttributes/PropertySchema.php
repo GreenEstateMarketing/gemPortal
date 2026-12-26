@@ -31,7 +31,9 @@ class PropertySchema
 
     /**
      * Whether a category is residential (Home, or anything under it - including
-     * retired Home sub-categories like Room that have no code of their own).
+     * retired Home sub-categories like Room that have no code of their own -
+     * and a Commercial Property Apartment). Only decides the Bedrooms /
+     * Bathrooms stats on the property and print pages.
      */
     public static function isHomeCategory(?Category $category): bool
     {
@@ -39,7 +41,8 @@ class PropertySchema
             return false;
         }
 
-        if ($category->code === 'HOME' || in_array($category->code, TypeSchemas::GROUPS['HOME'], true)) {
+        // SCRUM-123 - a Commercial Property Apartment has bedrooms / bathrooms too.
+        if ($category->code === 'HOME' || $category->code === 'APARTMENT' || in_array($category->code, TypeSchemas::GROUPS['HOME'], true)) {
             return true;
         }
 
@@ -108,6 +111,8 @@ class PropertySchema
                     'slot' => $section['slot'] ?? null,
                     'step' => $section['step'] ?? self::STEP_INFORMATION,
                     'subheadings' => $section['subheadings'] ?? [],
+                    // SCRUM-123 - heading over a run of sections ("Commercial Unit Information").
+                    'group' => $section['group'] ?? null,
                 ];
             }
         }
@@ -432,7 +437,11 @@ class PropertySchema
             }
 
             if ($items) {
-                $sections[$slug] = ['label' => __($section['label']), 'items' => $items];
+                $sections[$slug] = [
+                    'label' => __($section['label']),
+                    'items' => $items,
+                    'group' => $section['group'] ? __($section['group']) : null,
+                ];
             }
         }
 

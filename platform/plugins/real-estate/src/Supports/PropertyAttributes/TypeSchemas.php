@@ -19,7 +19,9 @@ class TypeSchemas
 {
     /** Category codes, grouped under their parent category code. */
     public const GROUPS = [
-        'COMMERCIAL' => ['COMMERCIAL_BUILDING', 'FACTORY', 'INDUSTRIAL', 'OFFICE', 'SHOP'],
+        // SCRUM-123 - the first four have wizard forms; Factory / Industrial /
+        // Shop are legacy types with no category any more.
+        'COMMERCIAL' => ['COMMERCIAL_BUILDING', 'COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT', 'FACTORY', 'INDUSTRIAL', 'SHOP'],
         'HOME' => ['FLAT', 'HOUSE'],
         'PLOTS' => [
             'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT',
@@ -31,7 +33,7 @@ class TypeSchemas
      * SCRUM-119 - top-level categories the wizard offers for new listings.
      * A listing already in another group still sees its own group.
      */
-    public const WIZARD_GROUPS = ['PLOTS', 'HOME'];
+    public const WIZARD_GROUPS = ['PLOTS', 'HOME', 'COMMERCIAL'];
 
     /**
      * SCRUM-122 - sub-categories the wizard offers for new listings (Flat has
@@ -40,6 +42,7 @@ class TypeSchemas
     public const WIZARD_CODES = [
         'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
         'HOUSE',
+        'COMMERCIAL_BUILDING', 'COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT',
     ];
 
     /**
@@ -49,7 +52,15 @@ class TypeSchemas
     public const FORM_CODES = [
         'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
         'HOUSE',
+        'COMMERCIAL_BUILDING', 'COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT',
     ];
+
+    /**
+     * SCRUM-123 - Commercial types that are part of a building: their form is
+     * the whole Commercial Building form (less its Price Details) followed by
+     * their own sections.
+     */
+    public const COMMERCIAL_SUB_CODES = ['COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT'];
 
     /** SCRUM-122 - types whose Documents & Media step has a Property Video upload. */
     public const VIDEO_CODES = ['HOUSE'];
@@ -128,32 +139,12 @@ class TypeSchemas
             $plots[$code] = self::plotSchema(in_array($code, self::COMMERCIAL_PLOT_CODES, true));
         }
         $plots['HOUSE'] = self::houseSchema();
+        $plots['COMMERCIAL_BUILDING'] = self::commercialBuildingSchema(false);
+        $plots['COMMERCIAL_UNIT'] = self::commercialBuildingSchema(true) + self::unitSchema();
+        $plots['OFFICE'] = self::commercialBuildingSchema(true) + self::officeSchema();
+        $plots['APARTMENT'] = self::commercialBuildingSchema(true) + self::apartmentSchema();
 
         return $plots + [
-            'COMMERCIAL_BUILDING' => [
-                'property_information' => ['label' => 'Property Information', 'fields' => [
-                    'building_name', 'building_type', 'construction_status',
-                ]],
-                'building_details' => ['label' => 'Building Details', 'fields' => [
-                    'square' => 'Total Building Area', 'total_land_area', 'number_floor' => 'Total Floors',
-                    'total_units', 'available_units', 'built_in', 'condition' => 'Building Condition',
-                    'structure_type', 'ceiling_height', 'floor_number',
-                ]],
-                'building_features' => ['label' => 'Building Features', 'fields' => [
-                    'lift', 'reception_area', 'lobby', 'fire_safety', 'cctv', 'security_guards',
-                    'generator', 'solar_system', 'air_conditioning', 'heating_system',
-                    'internet' => 'Internet Availability',
-                ]],
-                'facilities' => ['label' => 'Facilities', 'fields' => [
-                    'parking_spaces' => 'Total Parking Spaces', 'number_bathroom' => 'Washrooms',
-                    'water_supply', 'electricity', 'gas', 'sewerage', 'maintenance_facilities', 'loading_area',
-                ]],
-                'financial_details' => ['label' => 'Financial Details', 'fields' => [
-                    'annual_property_tax', 'maintenance_charges', 'rental_income', 'security_deposit',
-                ]],
-                'location_details' => ['label' => 'Location Details', 'fields' => ['road_width']],
-            ],
-
             'FACTORY' => [
                 'property_information' => ['label' => 'Property Information', 'fields' => [
                     'factory_name', 'factory_type', 'construction_status',
@@ -198,25 +189,6 @@ class TypeSchemas
                 ]],
                 'legal_details' => ['label' => 'Legal Details', 'fields' => [
                     'industrial_zoning', 'approved_industrial_use', 'noc_status', 'environmental_approval',
-                ]],
-            ],
-
-            'OFFICE' => [
-                'property_information' => ['label' => 'Property Information', 'fields' => [
-                    'office_type', 'construction_status',
-                ]],
-                'office_details' => ['label' => 'Office Details', 'fields' => [
-                    'square' => 'Total Office Area', 'floor_number', 'building_name', 'total_building_floors',
-                    'cabins' => 'Number of Cabins', 'rooms' => 'Number of Rooms', 'meeting_rooms',
-                    'conference_rooms', 'workstations', 'reception_area', 'waiting_area',
-                ]],
-                'office_features' => ['label' => 'Office Features', 'fields' => [
-                    'furnishing', 'air_conditioning', 'heating_system', 'internet' => 'Internet Availability',
-                    'server_room', 'kitchen_pantry', 'attached_washrooms', 'lighting_system',
-                ]],
-                'building_facilities' => ['label' => 'Building Facilities', 'fields' => [
-                    'lift', 'generator', 'cctv', 'security_guards', 'fire_safety', 'parking_spaces',
-                    'maintenance_charges',
                 ]],
             ],
 
@@ -334,6 +306,171 @@ class TypeSchemas
                 'transfer_charges',
             ]],
         ];
+    }
+
+    /**
+     * SCRUM-123 - the Commercial Building form, from the mockup. A Unit /
+     * Office / Apartment ($sub) shows it too, under a "Commercial Building
+     * Information" heading (section key `group`), without its Price Details
+     * (the ad's price is the unit's) and with Plot Area as a detail - the
+     * headline area (`square`) is then the unit's own Covered Area.
+     */
+    protected static function commercialBuildingSchema(bool $sub): array
+    {
+        $sections = [
+            // array_merge, not +: the lists mix plain keys and key => override.
+            'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'fields' => array_merge([
+                'construction_status' => ['label' => 'Property Status', 'options' => 'commercial_construction', 'display' => 'pills'],
+                'front_street_width',
+                'back_street_width',
+                'building_plot_no',
+                'building_height' => ['label' => 'Building Height', 'placeholder' => 'Enter Building Height'],
+                'covered_area' => ['label' => 'Covered Area', 'placeholder' => 'Enter Covered Area'],
+            ], $sub
+                ? ['plot_area' => ['label' => 'Plot Area', 'placeholder' => 'Enter Plot Area']]
+                : ['square' => 'Plot Area'], [
+                'plot_dimensions' => ['label' => 'Plot Dimensions (Feet)', 'addon' => null],
+            ])],
+            'floors_parking_access' => ['label' => 'Floors, Parking and Access', 'fields' => [
+                'total_floors', 'commercial_floors', 'office_floors', 'apartment_floors', 'parking_floors',
+                'surface_parking', 'visitor_parking', 'lifts', 'elevators', 'staircases', 'emergency_staircases',
+            ]],
+            'building_features' => ['label' => 'Features', 'fields' => [
+                'building_amenities', 'building_utilities', 'building_flooring', 'foundation_type',
+                'construction_type', 'building_style', 'cooling', 'building_heating', 'community_features',
+            ]],
+        ];
+
+        if ($sub) {
+            foreach ($sections as $slug => $section) {
+                $sections[$slug]['group'] = 'Commercial Building Information';
+            }
+
+            return $sections;
+        }
+
+        return $sections + [
+            'price_details' => ['label' => 'Price Details', 'fields' => self::commercialCharges(false)],
+        ];
+    }
+
+    /** SCRUM-123 - a Commercial Unit's own sections. */
+    protected static function unitSchema(): array
+    {
+        return [
+            'unit_details' => ['label' => 'Unit Details', 'group' => 'Commercial Unit Information', 'fields' => array_merge([
+                'unit_use',
+                'unit_name',
+                'square' => ['label' => 'Covered Area', 'input' => true],
+                'unit_dimensions',
+            ], self::commercialSpace(), [
+                'separate_entrance',
+                'reserved_parking',
+                'shutter_front',
+            ])],
+            'unit_features' => ['label' => 'Features', 'group' => 'Commercial Unit Information', 'fields' => self::commercialUnitFeatures()],
+            'unit_price' => ['label' => 'Price Details', 'group' => 'Commercial Unit Information', 'fields' => self::commercialCharges(true)],
+        ];
+    }
+
+    /** SCRUM-123 - an Office's own sections. */
+    protected static function officeSchema(): array
+    {
+        $count = fn (string $placeholder) => ['placeholder' => $placeholder];
+
+        return [
+            'office_details' => ['label' => 'Office Details', 'group' => 'Office Information', 'fields' => array_merge([
+                'unit_use' => ['label' => 'Use of Office', 'placeholder' => 'Enter Use of Office'],
+                'unit_name' => ['label' => 'Office Name / No', 'placeholder' => 'Enter Office Name / No'],
+                'square' => ['label' => 'Covered Area', 'input' => true],
+                'unit_dimensions' => ['label' => 'Office Dimensions (Feet)'],
+            ], self::commercialSpace(), [
+                'total_rooms',
+                'washrooms',
+                'cabins' => $count('No of Cabins'),
+                'meeting_rooms' => $count('No of Meeting Rooms'),
+                'reception_areas',
+                'office_kitchen',
+                'furnishing_status',
+                'reserved_parking',
+                'separate_entrance',
+            ])],
+            'office_features' => ['label' => 'Features', 'group' => 'Office Information', 'fields' => self::commercialUnitFeatures()],
+            'office_price' => ['label' => 'Price Details', 'group' => 'Office Information', 'fields' => self::commercialCharges(true)],
+        ];
+    }
+
+    /** SCRUM-123 - an Apartment's own sections. */
+    protected static function apartmentSchema(): array
+    {
+        $count = fn (string $label, string $placeholder) => ['label' => $label, 'placeholder' => $placeholder, 'none_option' => false];
+
+        return [
+            'apartment_details' => ['label' => 'Apartment Details', 'group' => 'Apartment Information', 'fields' => array_merge([
+                'unit_name' => ['label' => 'Apartment Name / No', 'placeholder' => 'Enter Apartment Name / No'],
+                'square' => ['label' => 'Covered Area', 'input' => true],
+                'unit_dimensions' => ['label' => 'Apartment Dimensions (Feet)'],
+            ], self::commercialSpace(), [
+                'corner_apartment',
+                'reserved_parking',
+                'furnishing_status',
+            ])],
+            'apartment_rooms' => ['label' => 'Layout and Rooms', 'group' => 'Apartment Information', 'fields' => [
+                'number_bedroom' => ['input' => true, 'placeholder' => 'No of Bedrooms'],
+                'number_bathroom' => ['input' => true, 'placeholder' => 'No of Bathrooms'],
+                'living_rooms' => $count('Living Rooms', 'No of Living Rooms'),
+                'dining_rooms' => $count('Dining Areas', 'No of Dining Areas'),
+                'kitchens' => $count('Kitchens', 'No of Kitchens'),
+                'dressing_rooms',
+                'balconies',
+                'study_rooms',
+                'guest_rooms',
+                'servant_quarters' => $count('Servant Rooms', 'No of Servant Rooms'),
+                'store_rooms' => $count('Store Rooms', 'No of Store Rooms'),
+                'laundry_areas' => $count('Laundry Areas', 'No of Laundry Areas'),
+            ]],
+            'apartment_features' => ['label' => 'Features', 'group' => 'Apartment Information', 'fields' => [
+                'unit_amenities' => ['options' => 'apartment_amenities'],
+                'unit_utilities' => ['options' => 'apartment_utilities'],
+                'unit_flooring',
+                'unit_cooling',
+                'unit_heating',
+                'fireplace' => ['choices' => [0 => 'None', 1 => '1', 2 => '2', 3 => '3', 4 => '4+']],
+            ]],
+            'apartment_price' => ['label' => 'Price Details', 'group' => 'Apartment Information', 'fields' => array_merge(self::commercialCharges(false), [
+                'lease_duration',
+                'lease_period',
+            ])],
+        ];
+    }
+
+    /** SCRUM-123 - the size / placement fields a Unit, Office and Apartment share. */
+    protected static function commercialSpace(): array
+    {
+        return [
+            'front_width' => ['addon' => 'Feet', 'placeholder' => 'Enter Front Width'],
+            'unit_depth',
+            'ceiling_height' => ['addon' => 'Feet', 'placeholder' => 'Enter Ceiling Height'],
+            'unit_floor_level',
+            'unit_position',
+        ];
+    }
+
+    /** SCRUM-123 - the Features a Unit / Office has (an Apartment swaps two option sets). */
+    protected static function commercialUnitFeatures(): array
+    {
+        return ['unit_amenities', 'unit_utilities', 'unit_flooring', 'unit_cooling', 'unit_heating'];
+    }
+
+    /** SCRUM-123 - the charges under the Demand Price; a Unit / Office adds Service Charges. */
+    protected static function commercialCharges(bool $service): array
+    {
+        return ['maintenance_charges' => ['label' => 'Maintenance Charges', 'placeholder' => 'Enter Maintenance Charges']]
+            + ($service ? ['service_charges' => []] : [])
+            + [
+                'annual_property_tax' => ['label' => 'Taxes', 'placeholder' => 'Enter Taxes'],
+                'transfer_charges' => [],
+            ];
     }
 
     /**

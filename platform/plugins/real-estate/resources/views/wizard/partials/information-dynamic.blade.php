@@ -11,10 +11,35 @@
     $stepSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::stepSections($code);
     $specsSection = collect($stepSections)->first(fn ($section) => $section['slot'] === 'specs');
     $otherSections = array_filter($stepSections, fn ($section) => ! in_array($section['slot'], ['location', 'specs'], true));
+    $sectionHasArea = fn ($section) => collect($section['fields'])->contains('type', 'area');
+    // The "Enter areas below in" unit select goes with the first part that
+    // has area inputs (SCRUM-123: a Commercial Building's specs carry
+    // Covered Area); there is only ever one.
+    $specsHasArea = $specsSection && $sectionHasArea($specsSection);
+    $areaUnitOptions = json_encode(collect(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS)->map(fn ($unitLabel) => __($unitLabel)));
+    $areaFactors = json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]);
+@endphp
+
+@php
+    $renderAreaUnit = function () use ($detailsAreaUnit, $areaUnitOptions, $areaFactors) {
+        $html = '<div class="wizard-details-unit"><label for="wizard-details-area-unit">' . e(__('Enter areas below in')) . '</label>'
+            . '<select class="wizard-select" id="wizard-details-area-unit" data-field="details_area_unit" data-previous-unit="' . e($detailsAreaUnit) . '" data-area-factors="' . e($areaFactors) . '" data-unit-labels="' . e($areaUnitOptions) . '">';
+        foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS as $unitCode => $unitLabel) {
+            $html .= '<option value="' . e($unitCode) . '"' . ($detailsAreaUnit === $unitCode ? ' selected' : '') . '>' . e(__($unitLabel)) . '</option>';
+        }
+
+        return $html . '</select></div>';
+    };
 @endphp
 
 @if ($part === 'specs')
     @if ($specsSection)
+        @if ($specsSection['group'])
+            <h2 class="wizard-group-title">{{ __($specsSection['group']) }}</h2>
+        @endif
+        @if ($specsHasArea)
+            {!! $renderAreaUnit() !!}
+        @endif
         @include('plugins/real-estate::wizard.partials.details-fields', [
             'fields' => $specsSection['fields'],
             'details' => $details,
@@ -86,21 +111,21 @@
     @endif
 @else
     @php
-        $hasAreaFields = collect($otherSections)->contains(fn ($section) => collect($section['fields'])->contains('type', 'area'));
+        $hasAreaFields = ! $specsHasArea && collect($otherSections)->contains($sectionHasArea);
+        // Group headings (SCRUM-123): shown when the group changes, the
+        // specs slot (rendered above) counting as the first.
+        $currentGroup = $specsSection['group'] ?? null;
     @endphp
 
     @if ($hasAreaFields)
-        <div class="wizard-details-unit">
-            <label for="wizard-details-area-unit">{{ __('Enter areas below in') }}</label>
-            <select class="wizard-select" id="wizard-details-area-unit" data-field="details_area_unit" data-previous-unit="{{ $detailsAreaUnit }}" data-area-factors="{{ json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]) }}" data-unit-labels="{{ json_encode(collect(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS)->map(fn ($unitLabel) => __($unitLabel))) }}">
-                @foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS as $unitCode => $unitLabel)
-                    <option value="{{ $unitCode }}" {{ $detailsAreaUnit === $unitCode ? 'selected' : '' }}>{{ __($unitLabel) }}</option>
-                @endforeach
-            </select>
-        </div>
+        {!! $renderAreaUnit() !!}
     @endif
 
     @foreach ($otherSections as $slug => $section)
+        @if ($section['group'] && $section['group'] !== $currentGroup)
+            <h2 class="wizard-group-title">{{ __($section['group']) }}</h2>
+        @endif
+        @php $currentGroup = $section['group']; @endphp
         <div class="wizard-block" data-section="{{ $slug }}">
             <h3 class="wizard-block__title">{{ __($section['label']) }}</h3>
             @include('plugins/real-estate::wizard.partials.details-fields', [

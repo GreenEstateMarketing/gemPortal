@@ -204,8 +204,10 @@ class DescriptionTemplate
             case 'bathrooms':
                 return $count($property->number_bathroom);
             case 'floors':
-                // SCRUM-122 - the House form types its floors ("B+G+1").
-                $typedFloors = trim((string) (($property->details ?: [])['house_floors'] ?? ''));
+                // SCRUM-122 / SCRUM-123 - the House and Commercial forms type
+                // their floors ("B+G+1").
+                $typedDetails = $property->details ?: [];
+                $typedFloors = trim((string) ($typedDetails['house_floors'] ?? $typedDetails['total_floors'] ?? ''));
 
                 return $typedFloors !== '' ? $typedFloors : $count($property->number_floor);
             case 'built_in':
