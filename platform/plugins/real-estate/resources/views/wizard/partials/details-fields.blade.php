@@ -41,7 +41,9 @@
             @endif
 
             @if ($definition['type'] === 'column')
-                @if (($definition['column'] ?? null) === 'square' && isset($property))
+                @if (($definition['display'] ?? null) === 'price' && isset($property))
+                    @include('plugins/real-estate::wizard.partials.price-fields', ['property' => $property, 'definition' => $definition])
+                @elseif (($definition['column'] ?? null) === 'square' && isset($property))
                     @include('plugins/real-estate::wizard.partials.square-input', ['p' => $property, 'label' => $definition['label']])
                 @elseif (! empty($definition['choices']) && isset($property))
                     {{-- SCRUM-122 - a column picked from pills (House Bedrooms 1..5+). --}}

@@ -4,18 +4,30 @@
     endpoint when the sub-category changes (property-wizard.js swaps them in
     place, keeping values for fields both forms share).
 
-    Expects: $part ('specs' | 'sections'), $code (category code or null),
+    Expects: $part ('basic' | 'specs' | 'sections'), $code (category code or null),
              $p (property), $details (stored details), $detailsAreaUnit.
+
+    Step 1 follows the mockups: 'basic' (Property Status) sits above the
+    Location block, 'specs' (the specifications + any `lead` sections) right
+    after it, then Description and the map, then 'sections' (the rest).
 --}}
 @php
     $stepSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::stepSections($code);
+    $basicSections = array_filter($stepSections, fn ($section) => $section['slot'] === 'basic');
     $specsSection = collect($stepSections)->first(fn ($section) => $section['slot'] === 'specs');
-    $otherSections = array_filter($stepSections, fn ($section) => ! in_array($section['slot'], ['location', 'specs'], true));
+    $leadSections = array_filter($stepSections, fn ($section) => ! $section['slot'] && $section['lead']);
+    $otherSections = array_filter($stepSections, fn ($section) => ! $section['slot'] && ! $section['lead']);
     $sectionHasArea = fn ($section) => collect($section['fields'])->contains('type', 'area');
     // The "Enter areas below in" unit select goes with the first part that
     // has area inputs (SCRUM-123: a Commercial Building's specs carry
     // Covered Area); there is only ever one.
-    $specsHasArea = $specsSection && $sectionHasArea($specsSection);
+    $specsHasArea = ($specsSection && $sectionHasArea($specsSection)) || collect($leadSections)->contains($sectionHasArea);
+    // Group headings (SCRUM-123) print when the group changes, counting
+    // through the parts in page order: basic, specs + lead, the rest.
+    $groupBefore = [
+        'specs' => collect($basicSections)->last()['group'] ?? null,
+    ];
+    $groupBefore['sections'] = collect($leadSections)->last()['group'] ?? ($specsSection['group'] ?? $groupBefore['specs']);
     $areaUnitOptions = json_encode(collect(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS)->map(fn ($unitLabel) => __($unitLabel)));
     $areaFactors = json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft'), 'kanal' => (float) setting('real_estate_kanal_to_sq_ft')]);
 @endphp
@@ -32,9 +44,58 @@
     };
 @endphp
 
-@if ($part === 'specs')
+@php
+    $renderSections = function (array $sections, ?string $currentGroup) use ($details, $detailsAreaUnit, $p) {
+        $html = '';
+        foreach ($sections as $slug => $section) {
+            if ($section['group'] && $section['group'] !== $currentGroup) {
+                $html .= '<h2 class="wizard-group-title">' . e(__($section['group'])) . '</h2>';
+            }
+            $currentGroup = $section['group'];
+            $html .= '<div class="wizard-block" data-section="' . e($slug) . '">'
+                . '<h3 class="wizard-block__title">' . e(__($section['label'])) . '</h3>'
+                . view('plugins/real-estate::wizard.partials.details-fields', [
+                    'fields' => $section['fields'],
+                    'details' => $details,
+                    'areaUnit' => $detailsAreaUnit,
+                    'subheadings' => $section['subheadings'],
+                    'property' => $p,
+                ])->render()
+                . '</div>';
+        }
+
+        return $html;
+    };
+@endphp
+
+@if ($part === 'price')
+    {{-- The fixed Demand Price spot, for types whose schema doesn't place
+         the `price` field itself (no mockup form / no sub-category yet). --}}
+    @unless (collect($stepSections)->contains(fn ($section) => isset($section['fields']['price'])))
+        <div class="wizard-field-grid">
+            @include('plugins/real-estate::wizard.partials.price-fields', ['property' => $p])
+        </div>
+    @endunless
+@elseif ($part === 'basic')
+    @php $currentGroup = null; @endphp
+    @foreach ($basicSections as $slug => $section)
+        @if ($section['group'] && $section['group'] !== $currentGroup)
+            <h2 class="wizard-group-title">{{ __($section['group']) }}</h2>
+        @endif
+        @php $currentGroup = $section['group']; @endphp
+        <div class="wizard-block" data-section="{{ $slug }}">
+            @include('plugins/real-estate::wizard.partials.details-fields', [
+                'fields' => $section['fields'],
+                'details' => $details,
+                'areaUnit' => $detailsAreaUnit,
+                'subheadings' => $section['subheadings'],
+                'property' => $p,
+            ])
+        </div>
+    @endforeach
+@elseif ($part === 'specs')
     @if ($specsSection)
-        @if ($specsSection['group'])
+        @if ($specsSection['group'] && $specsSection['group'] !== $groupBefore['specs'])
             <h2 class="wizard-group-title">{{ __($specsSection['group']) }}</h2>
         @endif
         @if ($specsHasArea)
@@ -47,6 +108,7 @@
             'subheadings' => $specsSection['subheadings'],
             'property' => $p,
         ])
+        {!! $renderSections($leadSections, $specsSection['group']) !!}
     @else
         @php
             // Non-plot types keep the Step 1 measurement columns they had before SCRUM-119.
@@ -112,29 +174,11 @@
 @else
     @php
         $hasAreaFields = ! $specsHasArea && collect($otherSections)->contains($sectionHasArea);
-        // Group headings (SCRUM-123): shown when the group changes, the
-        // specs slot (rendered above) counting as the first.
-        $currentGroup = $specsSection['group'] ?? null;
     @endphp
 
     @if ($hasAreaFields)
         {!! $renderAreaUnit() !!}
     @endif
 
-    @foreach ($otherSections as $slug => $section)
-        @if ($section['group'] && $section['group'] !== $currentGroup)
-            <h2 class="wizard-group-title">{{ __($section['group']) }}</h2>
-        @endif
-        @php $currentGroup = $section['group']; @endphp
-        <div class="wizard-block" data-section="{{ $slug }}">
-            <h3 class="wizard-block__title">{{ __($section['label']) }}</h3>
-            @include('plugins/real-estate::wizard.partials.details-fields', [
-                'fields' => $section['fields'],
-                'details' => $details,
-                'areaUnit' => $detailsAreaUnit,
-                'subheadings' => $section['subheadings'],
-                'property' => $p,
-            ])
-        </div>
-    @endforeach
+    {!! $renderSections($otherSections, $groupBefore['sections']) !!}
 @endif

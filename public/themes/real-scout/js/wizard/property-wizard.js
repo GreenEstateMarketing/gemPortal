@@ -1721,9 +1721,10 @@
     // "Price Unit" (e.g. /month) only makes sense for rentals.
     function initRentOnlyFields(root) {
         var typeSelect = document.getElementById('wizard-type');
-        var rentFields = root.querySelectorAll('[data-rent-only-field]');
 
-        if (!typeSelect || !rentFields.length) {
+        // Looked up on every sync: Price Unit lives in the swapped parts of
+        // Step 1 now (it follows Demand Price wherever the mockup puts it).
+        if (!typeSelect) {
             return;
         }
 
@@ -1737,12 +1738,13 @@
             // stays merely hidden, not destroyed, while the type is
             // something other than "rent".
             var isRent = typeSelect.value === 'rent';
-            rentFields.forEach(function (field) {
+            root.querySelectorAll('[data-rent-only-field]').forEach(function (field) {
                 field.style.display = isRent ? '' : 'none';
             });
         }
 
         typeSelect.addEventListener('change', sync);
+        document.addEventListener('wizard:details-swapped', sync);
         sync();
     }
 
@@ -2089,8 +2091,14 @@
             return;
         }
         var url = form.getAttribute('data-details-form-url');
-        var specs = form.querySelector('[data-info-specs]');
-        var sections = form.querySelector('[data-info-sections]');
+        // In page order: Property Status, specs (+ lead sections), the
+        // fixed price spot, the remaining sections.
+        var parts = {
+            basic: form.querySelector('[data-info-basic]'),
+            specs: form.querySelector('[data-info-specs]'),
+            price: form.querySelector('[data-info-price]'),
+            sections: form.querySelector('[data-info-sections]')
+        };
         var facilitiesBlock = form.querySelector('[data-facilities-block]');
         var seq = 0;
         // Everything typed so far, across every type shown this visit - so
@@ -2100,7 +2108,12 @@
         form.addEventListener('wizard:category-changed', function (event) {
             var categoryId = event.detail && event.detail.id;
             var current = seq += 1;
-            var values = Object.assign(remembered, specs ? snapshotFields(specs) : {}, sections ? snapshotFields(sections) : {});
+            var values = remembered;
+            Object.keys(parts).forEach(function (name) {
+                if (parts[name]) {
+                    Object.assign(values, snapshotFields(parts[name]));
+                }
+            });
 
             form.classList.add('wizard-form--loading');
 
@@ -2108,14 +2121,13 @@
                 if (current !== seq || !result.ok || !result.json) {
                     return;
                 }
-                if (specs) {
-                    specs.innerHTML = result.json.specs || '';
-                    restoreFields(specs, values);
-                }
-                if (sections) {
-                    sections.innerHTML = result.json.sections || '';
-                    restoreFields(sections, values);
-                }
+                Object.keys(parts).forEach(function (name) {
+                    if (parts[name]) {
+                        parts[name].innerHTML = result.json[name] || '';
+                        restoreFields(parts[name], values);
+                    }
+                });
+                document.dispatchEvent(new CustomEvent('wizard:details-swapped'));
                 if (facilitiesBlock) {
                     facilitiesBlock.style.display = result.json.facilities ? '' : 'none';
                 }

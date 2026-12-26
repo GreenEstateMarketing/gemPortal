@@ -373,6 +373,8 @@ class PropertyWizardController extends Controller
         ])->render();
 
         return response()->json([
+            'basic' => $render('basic'),
+            'price' => $render('price'),
             'specs' => $render('specs'),
             'sections' => $render('sections'),
             'facilities' => ! $code || \Botble\RealEstate\Supports\PropertyAttributes\TypeSchemas::usesFacilities($code),

@@ -94,9 +94,6 @@
     // Area inputs start in the visitor's area unit (same default as Plot Area).
     $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards', 'kanal' => 'kanal'][area_unit()] ?? 'ft2';
 
-    // Currency: PKR / USD (the ticket's choice), plus the listing's own if it has another.
-    $selectedCurrencyId = old('currency_id', $p->currency_id ?: optional($currencies->firstWhere('is_default', 1))->id);
-    $currencyChoices = $currencies->filter(fn ($c) => in_array(strtoupper($c->title), ['PKR', 'USD'], true) || $c->id == $selectedCurrencyId)->values();
 
     $showFacilities = ! $code || TypeSchemas::usesFacilities($code);
     $selectedFacilities = $p->exists ? $p->facilities->map(function ($facility) {
@@ -161,6 +158,11 @@
             <input type="hidden" id="wizard-category-name" value="{{ $categoryNameValue }}">
         </div>
 
+        {{-- House / Commercial: Property Status comes before the location. --}}
+        <div data-info-basic>
+            @include('plugins/real-estate::wizard.partials.information-dynamic', ['part' => 'basic', 'code' => $code, 'p' => $p, 'details' => $details, 'detailsAreaUnit' => $detailsAreaUnit])
+        </div>
+
         <div class="wizard-block">
             <h3 class="wizard-block__title">{{ __('Location') }}</h3>
             <div data-location-fields>
@@ -173,8 +175,9 @@
             @include('plugins/real-estate::wizard.partials.information-dynamic', ['part' => 'specs', 'code' => $code, 'p' => $p, 'details' => $details, 'detailsAreaUnit' => $detailsAreaUnit])
         </div>
 
-        {{-- After the specifications (Plot Direction is the last one), outside
-             [data-info-specs] so a sub-category swap doesn't replace it. --}}
+        {{-- Description + map: after the mockup's opening block (location +
+             specifications, with the price for Plots), before its next
+             section - outside [data-info-specs] so a swap doesn't replace them. --}}
         <div class="wizard-field-grid" style="margin-bottom:20px;">
             <div class="wizard-field wizard-field--span2">
                 <label>{{ __('Description') }}</label>
@@ -184,29 +187,9 @@
             </div>
         </div>
 
-        <div class="wizard-field-grid">
-            <div class="wizard-field">
-                <label class="required" for="wizard-price">{{ __('Demand Price') }}</label>
-                <input type="number" step="0.01" min="0" class="wizard-input" id="wizard-price" data-field="price" value="{{ $p->price }}" placeholder="{{ __('Enter demand price') }}">
-                <div class="wizard-error" data-error-for="price"></div>
-            </div>
-
-            <div class="wizard-field" data-rent-only-field style="{{ $effectiveType == 'rent' ? '' : 'display:none;' }}">
-                <label>{{ __('Price Unit') }} <span class="wizard-hint">({{ __('optional') }})</span></label>
-                <input type="text" class="wizard-input" data-field="price_unit" value="{{ $p->price_unit }}" placeholder="{{ __('e.g. /month') }}">
-            </div>
-
-            <div class="wizard-field wizard-field--span2">
-                <div class="wizard-pill-group wizard-pill-group--plain">
-                    @foreach ($currencyChoices as $currency)
-                        <label class="wizard-pill wizard-pill--plain">
-                            <input type="radio" name="wizard-currency" data-field="currency_id" value="{{ $currency->id }}" {{ $selectedCurrencyId == $currency->id ? 'checked' : '' }}>
-                            <span>{{ strtoupper($currency->title) }}</span>
-                        </label>
-                    @endforeach
-                </div>
-                <div class="wizard-error" data-error-for="currency_id"></div>
-            </div>
+        {{-- The fixed price spot, for types without a mockup form (Flat...). --}}
+        <div data-info-price>
+            @include('plugins/real-estate::wizard.partials.information-dynamic', ['part' => 'price', 'code' => $code, 'p' => $p, 'details' => $details, 'detailsAreaUnit' => $detailsAreaUnit])
         </div>
 
         <div class="wizard-block">

@@ -250,8 +250,10 @@ class TypeSchemas
         $rooms = [1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5+'];
 
         return [
-            'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'fields' => [
+            'basic' => ['label' => 'Basic Details', 'slot' => 'basic', 'fields' => [
                 'construction_status' => ['label' => 'Property Status', 'options' => 'house_construction', 'display' => 'pills'],
+            ]],
+            'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'fields' => [
                 'street_width',
                 'plot_number' => ['label' => 'Plot/ House No', 'placeholder' => 'Enter Plot/ House No'],
                 'square' => 'Plot Area',
@@ -259,6 +261,9 @@ class TypeSchemas
             ]],
             'house_details' => [
                 'label' => 'House Details',
+                // The mockup runs these on from the specifications, before
+                // Description / Map.
+                'lead' => true,
                 'subheadings' => ['front_lawn_area' => 'Lawn Area', 'garage_parkings' => 'Parking'],
                 'fields' => [
                     'covered_area' => ['label' => 'House Covered Area', 'placeholder' => 'Enter House Covered Area'],
@@ -301,6 +306,7 @@ class TypeSchemas
                 'community_features',
             ]],
             'price_details' => ['label' => 'Price Details', 'fields' => [
+                'price' => ['currency_label' => 'Select Unit'],
                 'maintenance_charges' => ['label' => 'Maintenance Charges', 'placeholder' => 'Enter Maintenance Charges'],
                 'annual_property_tax' => ['label' => 'Taxes', 'placeholder' => 'Enter Taxes'],
                 'transfer_charges',
@@ -318,9 +324,11 @@ class TypeSchemas
     protected static function commercialBuildingSchema(bool $sub): array
     {
         $sections = [
+            'basic' => ['label' => 'Basic Details', 'slot' => 'basic', 'fields' => [
+                'construction_status' => ['label' => 'Property Status', 'options' => 'commercial_construction', 'display' => 'pills'],
+            ]],
             // array_merge, not +: the lists mix plain keys and key => override.
             'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'fields' => array_merge([
-                'construction_status' => ['label' => 'Property Status', 'options' => 'commercial_construction', 'display' => 'pills'],
                 'front_street_width',
                 'back_street_width',
                 'building_plot_no',
@@ -350,7 +358,7 @@ class TypeSchemas
         }
 
         return $sections + [
-            'price_details' => ['label' => 'Price Details', 'fields' => self::commercialCharges(false)],
+            'price_details' => ['label' => 'Price Details', 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(false))],
         ];
     }
 
@@ -369,7 +377,7 @@ class TypeSchemas
                 'shutter_front',
             ])],
             'unit_features' => ['label' => 'Features', 'group' => 'Commercial Unit Information', 'fields' => self::commercialUnitFeatures()],
-            'unit_price' => ['label' => 'Price Details', 'group' => 'Commercial Unit Information', 'fields' => self::commercialCharges(true)],
+            'unit_price' => ['label' => 'Price Details', 'group' => 'Commercial Unit Information', 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(true))],
         ];
     }
 
@@ -396,7 +404,7 @@ class TypeSchemas
                 'separate_entrance',
             ])],
             'office_features' => ['label' => 'Features', 'group' => 'Office Information', 'fields' => self::commercialUnitFeatures()],
-            'office_price' => ['label' => 'Price Details', 'group' => 'Office Information', 'fields' => self::commercialCharges(true)],
+            'office_price' => ['label' => 'Price Details', 'group' => 'Office Information', 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(true))],
         ];
     }
 
@@ -437,7 +445,7 @@ class TypeSchemas
                 'unit_heating',
                 'fireplace' => ['choices' => [0 => 'None', 1 => '1', 2 => '2', 3 => '3', 4 => '4+']],
             ]],
-            'apartment_price' => ['label' => 'Price Details', 'group' => 'Apartment Information', 'fields' => array_merge(self::commercialCharges(false), [
+            'apartment_price' => ['label' => 'Price Details', 'group' => 'Apartment Information', 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(false), [
                 'lease_duration',
                 'lease_period',
             ])],
@@ -480,7 +488,12 @@ class TypeSchemas
      *
      * Section keys beyond label/fields:
      *  - slot         'specs' renders right after the location inputs (before
-     *                 price and the map); column fields (square) are inputs there.
+     *                 Description and the map); column fields (square) are
+     *                 inputs there. 'basic' renders before the location inputs
+     *                 (House / Commercial: Property Status).
+     *  - lead         true = rendered with the specs, before Description / map.
+     *  - group        heading shown before the first section of a run.
+     *  'price' (Demand Price + currency) sits where each mockup puts it.
      *  - step         'documents' = collected on the Documents & Media step.
      *  - subheadings  field key => sub-header shown before that field.
      */
@@ -494,7 +507,7 @@ class TypeSchemas
         return [
             'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'fields' => [
                 'street_width', 'plot_number' => 'Plot No', 'square' => 'Plot Area',
-                'plot_dimensions', 'plot_direction',
+                'plot_dimensions', 'plot_direction', 'price',
             ]],
             'additional_details' => ['label' => 'Additional Details', 'fields' => [
                 'plot_position', 'development_status', 'possession_status', 'plot_utilities',

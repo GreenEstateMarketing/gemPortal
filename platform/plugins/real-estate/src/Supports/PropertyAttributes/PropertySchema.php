@@ -113,6 +113,8 @@ class PropertySchema
                     'subheadings' => $section['subheadings'] ?? [],
                     // SCRUM-123 - heading over a run of sections ("Commercial Unit Information").
                     'group' => $section['group'] ?? null,
+                    // Rendered with the specs, before Description / map.
+                    'lead' => ! empty($section['lead']),
                 ];
             }
         }
@@ -421,6 +423,11 @@ class PropertySchema
 
             foreach ($section['fields'] as $key => $definition) {
                 if (! $includeColumns && $definition['type'] === 'column') {
+                    continue;
+                }
+
+                // The price is in the header / review summary already.
+                if (($definition['display'] ?? null) === 'price') {
                     continue;
                 }
 

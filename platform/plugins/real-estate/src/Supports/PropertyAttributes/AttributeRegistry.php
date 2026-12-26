@@ -271,6 +271,7 @@ class AttributeRegistry
         'house_construction' => [
             'ready' => 'Constructed',
             'under_construction' => 'Under Construction',
+            'pre_construction' => 'Pre-Construction',
         ],
         'house_features' => [
             'terrace' => 'Terrace',
@@ -350,6 +351,16 @@ class AttributeRegistry
             'ready' => 'Constructed',
             'under_construction' => 'Under Construction',
             'pre_construction' => 'Pre-Construction',
+        ],
+        // The Commercial mockups' Utilities order (House has its own).
+        'commercial_utilities' => [
+            'road' => 'Road',
+            'sewerage' => 'Sewerage',
+            'electricity' => 'Electricity',
+            'water_supply' => 'Water Supply',
+            'gas' => 'Gas',
+            'internet' => 'Internet',
+            'telephone' => 'Telephone',
         ],
         'building_style' => [
             'detached' => 'Detached',
@@ -456,6 +467,9 @@ class AttributeRegistry
             'number_floor' => ['label' => 'Floors', 'type' => 'column', 'column' => 'number_floor', 'format' => 'int'],
             'built_in' => ['label' => 'Construction Year', 'type' => 'column', 'column' => 'built_in', 'format' => 'text'],
             'industry_type' => ['label' => 'Industry Type', 'type' => 'column', 'column' => 'industry_type', 'format' => 'text'],
+            // Demand Price + Price Unit + currency, placed where each mockup
+            // has it (wizard/partials/price-fields); never a detail row.
+            'price' => ['label' => 'Demand Price', 'type' => 'column', 'column' => 'price', 'format' => 'money', 'display' => 'price', 'input' => true],
         ];
     }
 
@@ -752,7 +766,7 @@ class AttributeRegistry
             'emergency_staircases' => $count('Emergency Staircases', 'No of Emergency Staircases'),
             // Building - features
             'building_amenities' => $pills('Amenities', 'house_features'),
-            'building_utilities' => $pills('Utilities', 'house_utilities'),
+            'building_utilities' => $pills('Utilities', 'commercial_utilities'),
             'building_flooring' => $pills('Flooring', 'house_flooring'),
             'building_style' => $pills('Building Style', 'building_style'),
             'building_heating' => $pills('Heating Type', 'commercial_heating'),
