@@ -261,9 +261,6 @@ class TypeSchemas
             ]],
             'house_details' => [
                 'label' => 'House Details',
-                // The mockup runs these on from the specifications, before
-                // Description / Map.
-                'lead' => true,
                 'subheadings' => ['front_lawn_area' => 'Lawn Area', 'garage_parkings' => 'Parking'],
                 'fields' => [
                     'covered_area' => ['label' => 'House Covered Area', 'placeholder' => 'Enter House Covered Area'],
