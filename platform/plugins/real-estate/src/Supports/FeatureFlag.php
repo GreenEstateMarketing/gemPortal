@@ -18,6 +18,8 @@ class FeatureFlag
 
     const PROPERTY_FEATURES_ADMIN = 'property_features_admin';
 
+    const PROPERTY_PHOTO_MIN_RESOLUTION = 'property_photo_min_resolution';
+
     public static function all(): array
     {
         return [
@@ -37,11 +39,18 @@ class FeatureFlag
                 'name' => 'Show the legacy property Features admin screen',
                 'description' => 'Amenities are now collected as per-type property details (SCRUM-116). Keep this off; turning it on re-exposes the old Features list, which the wizard no longer uses.',
             ],
+            self::PROPERTY_PHOTO_MIN_RESOLUTION => [
+                'name' => 'Enforce minimum resolution for property photos',
+                'description' => 'When enabled, property photos must be at least 1024 × 768 pixels and not wider or taller than 3:1. When disabled, photos of any resolution and shape can be uploaded (file type and the 5 MB limit still apply).',
+                // On until an admin saves it off - keeps the restriction there was before the flag.
+                'default' => true,
+            ],
         ];
     }
 
     public static function enabled(string $key): bool
     {
-        return (bool) setting('feature_flag_' . $key, false);
+        // A flag nobody has saved yet uses its own default (off unless it says otherwise).
+        return (bool) setting('feature_flag_' . $key, self::all()[$key]['default'] ?? false);
     }
 }

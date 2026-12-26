@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Services;
 
+use Botble\RealEstate\Supports\FeatureFlag;
 use Illuminate\Http\UploadedFile;
 
 /**
@@ -26,6 +27,12 @@ class PropertyImageValidationService
     // within a 3:1 ratio either way still passes, so normal portrait/landscape/
     // square phone photos are never rejected on shape alone.
     public const MAX_ASPECT_RATIO = 3.0;
+
+    /** Whether the minimum resolution / shape rules apply (Feature Flags, on by default). */
+    public static function enforcesResolution(): bool
+    {
+        return FeatureFlag::enabled(FeatureFlag::PROPERTY_PHOTO_MIN_RESOLUTION);
+    }
 
     /**
      * Returns null if the file is acceptable, or a user-facing error message if not.
@@ -63,6 +70,12 @@ class PropertyImageValidationService
 
         if ($dimensions === false) {
             return 'This image appears to be corrupted or unsupported. Please upload a different photo.';
+        }
+
+        // Admin > Feature Flags: with the minimum-resolution flag off, any size
+        // and shape is accepted (format, file size and corruption still checked).
+        if (! self::enforcesResolution()) {
+            return null;
         }
 
         [$width, $height] = $dimensions;

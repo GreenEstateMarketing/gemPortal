@@ -87,13 +87,21 @@
 
     // Probes actual pixel dimensions by loading the file into an off-DOM
     // Image() - the only reliable way to read this client-side before upload.
-    function checkImageDimensions(file, callback) {
+    // `enforce` false (Admin > Feature Flags: minimum photo resolution off)
+    // skips the size / shape rules - the image is still loaded so corrupt
+    // files are caught.
+    function checkImageDimensions(file, callback, enforce) {
         var url = URL.createObjectURL(file);
         var img = new Image();
         img.onload = function () {
             var width = img.naturalWidth;
             var height = img.naturalHeight;
             URL.revokeObjectURL(url);
+
+            if (enforce === false) {
+                callback(null);
+                return;
+            }
 
             if (width < MIN_IMAGE_WIDTH || height < MIN_IMAGE_HEIGHT) {
                 callback(T('This image resolution is too low. Please upload an image with a minimum resolution of :width × :height pixels.', { width: MIN_IMAGE_WIDTH, height: MIN_IMAGE_HEIGHT }));
@@ -1137,7 +1145,7 @@
                         return;
                     }
                     uploadImage(file, wrap);
-                });
+                }, widget.getAttribute('data-min-resolution') !== '0');
             });
         }
     }

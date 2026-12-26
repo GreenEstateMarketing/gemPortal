@@ -19,7 +19,7 @@
                             <input type="hidden" name="feature_flag_{{ $key }}" value="0">
                             <label>
                                 <input type="checkbox" class="hrv-checkbox" value="1"
-                                       @if (setting('feature_flag_' . $key)) checked @endif
+                                       @if (\Botble\RealEstate\Supports\FeatureFlag::enabled($key)) checked @endif
                                        name="feature_flag_{{ $key }}" id="feature_flag_{{ $key }}">
                                 {{ $flag['name'] }}
                             </label>
