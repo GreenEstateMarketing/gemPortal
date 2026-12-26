@@ -130,6 +130,18 @@ class SearchFilters
                 'corner_apartment' => ['bool'],
                 'balconies' => ['min'],
             ],
+            // SCRUM-124 - the Apartment forms.
+            'APARTMENT_BUILDING' => [
+                'square' => ['range', 'Plot Area'],
+                'covered_area' => ['range', 'Covered Area'],
+                'loc_project' => ['text', 'Project Name / Location'],
+                'loc_sector' => ['text', 'Sector / Block / Phase'],
+                'number_of_apartments' => ['min'],
+                'passenger_lifts' => ['min'],
+            ],
+            'APARTMENT_BUILDING_UNIT' => $inBuilding + [
+                'furnishing_status' => ['select'],
+            ],
             'FACTORY' => [
                 'factory_type' => ['select'],
                 'square' => ['range', 'Total Factory Area'],

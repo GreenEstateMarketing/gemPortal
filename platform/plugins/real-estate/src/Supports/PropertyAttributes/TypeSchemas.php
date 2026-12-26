@@ -27,13 +27,15 @@ class TypeSchemas
             'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT',
             'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
         ],
+        // SCRUM-124 (APARTMENT is Commercial's "Apartment Unit").
+        'APARTMENTS' => ['APARTMENT_BUILDING', 'APARTMENT_BUILDING_UNIT'],
     ];
 
     /**
      * SCRUM-119 - top-level categories the wizard offers for new listings.
      * A listing already in another group still sees its own group.
      */
-    public const WIZARD_GROUPS = ['PLOTS', 'HOME', 'COMMERCIAL'];
+    public const WIZARD_GROUPS = ['PLOTS', 'HOME', 'COMMERCIAL', 'APARTMENTS'];
 
     /**
      * SCRUM-122 - sub-categories the wizard offers for new listings (Flat has
@@ -43,6 +45,7 @@ class TypeSchemas
         'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
         'HOUSE',
         'COMMERCIAL_BUILDING', 'COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT',
+        'APARTMENT_BUILDING', 'APARTMENT_BUILDING_UNIT',
     ];
 
     /**
@@ -53,6 +56,7 @@ class TypeSchemas
         'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
         'HOUSE',
         'COMMERCIAL_BUILDING', 'COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT',
+        'APARTMENT_BUILDING', 'APARTMENT_BUILDING_UNIT',
     ];
 
     /**
@@ -143,6 +147,8 @@ class TypeSchemas
         $plots['COMMERCIAL_UNIT'] = self::commercialBuildingSchema(true) + self::unitSchema();
         $plots['OFFICE'] = self::commercialBuildingSchema(true) + self::officeSchema();
         $plots['APARTMENT'] = self::commercialBuildingSchema(true) + self::apartmentSchema();
+        $plots['APARTMENT_BUILDING'] = self::apartmentBuildingSchema(false);
+        $plots['APARTMENT_BUILDING_UNIT'] = self::apartmentBuildingSchema(true) + self::apartmentUnitSchema();
 
         return $plots + [
             'FACTORY' => [
@@ -446,6 +452,106 @@ class TypeSchemas
                 'lease_duration',
                 'lease_period',
             ])],
+        ];
+    }
+
+    /**
+     * SCRUM-124 - the Apartment Building form, from the mockup: up to its
+     * Price Details for a Building ad. An "Apartment Unit in Apartment
+     * Building" ($unit) shows it without the Price Details (the ad's price is
+     * the unit's) and with Plot Area as a detail - `square` is then the
+     * unit's Covered Area.
+     */
+    protected static function apartmentBuildingSchema(bool $unit): array
+    {
+        $group = 'Apartment Building Information';
+
+        $sections = [
+            'basic' => ['label' => 'Basic Details', 'slot' => 'basic', 'group' => $group, 'fields' => [
+                'construction_status' => ['label' => 'Property Status', 'options' => 'commercial_construction', 'display' => 'pills'],
+            ]],
+            // The mockup runs all of these on under Location, so they are the
+            // specs: Description / map follow, before Building Facilities.
+            'specifications' => ['label' => 'Property Specifications', 'slot' => 'specs', 'group' => $group, 'fields' => array_merge([
+                'front_street_width',
+                'back_street_width',
+                'building_plot_no',
+                'building_height' => ['label' => 'Building Height', 'placeholder' => 'Enter Building Height'],
+                'covered_area' => ['label' => 'Covered Area (Sq. Ft.)', 'placeholder' => 'Enter Covered Area'],
+            ], $unit
+                ? ['plot_area' => ['label' => 'Plot Area', 'placeholder' => 'Enter Plot Area']]
+                : ['square' => 'Plot Area'], [
+                'plot_dimensions' => ['label' => 'Plot Dimensions (Feet)', 'addon' => null],
+                'number_of_apartments',
+                'total_floors' => ['label' => 'Total Floors (e.g. B+G+1)'],
+                'apartment_floors',
+                'parking_floors',
+                'surface_parking',
+                'visitor_parking',
+                'passenger_lifts',
+                'service_lifts',
+                'elevators',
+                'staircases',
+                'emergency_staircases',
+            ])],
+            'building_facilities' => ['label' => 'Building Facilities & Features', 'group' => $group, 'fields' => [
+                'building_utilities' => ['options' => 'apartment_building_utilities'],
+                'building_flooring',
+                'foundation_type',
+                'construction_type',
+                'building_style',
+                'cooling',
+                'building_heating',
+                'water_facilities',
+                'apartment_other_facilities',
+            ]],
+        ];
+
+        if ($unit) {
+            return $sections;
+        }
+
+        return $sections + [
+            'price_details' => ['label' => 'Price Details', 'group' => $group, 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(true))],
+        ];
+    }
+
+    /** SCRUM-124 - an Apartment Unit's own sections, under "Units Information". */
+    protected static function apartmentUnitSchema(): array
+    {
+        $group = 'Units Information';
+
+        return [
+            'apt_unit_details' => ['label' => 'Unit Details', 'group' => $group, 'fields' => [
+                'unit_name',
+                'square' => ['label' => 'Covered Area', 'input' => true],
+                'ceiling_height' => ['addon' => 'Feet', 'placeholder' => 'Enter Ceiling Height'],
+                'unit_floor_level',
+                'unit_position',
+                'reserved_parking',
+                'furnishing_status',
+            ]],
+            'apt_unit_rooms' => ['label' => 'Layout and Rooms', 'group' => $group, 'fields' => [
+                'number_bedroom' => ['input' => true, 'placeholder' => 'No of Bedrooms'],
+                'number_bathroom' => ['input' => true, 'placeholder' => 'No of Bathrooms'],
+                'apt_living_room',
+                'apt_dining_area',
+                'apt_kitchen',
+                'apt_dressing_room',
+                'apt_study_room',
+                'apt_servant_room',
+                'apt_store_room',
+                'apt_laundry_area',
+            ]],
+            'apt_unit_features' => ['label' => 'Features', 'group' => $group, 'fields' => [
+                'unit_amenities' => ['options' => 'apartment_unit_amenities'],
+                'unit_utilities',
+                'unit_flooring',
+                'unit_cooling',
+                'unit_heating',
+                'fireplace' => ['choices' => [0 => 'None', 1 => '1', 2 => '2', 3 => '3', 4 => '4+']],
+            ]],
+            'apt_unit_price' => ['label' => 'Price Details', 'group' => $group, 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(false))],
         ];
     }
 

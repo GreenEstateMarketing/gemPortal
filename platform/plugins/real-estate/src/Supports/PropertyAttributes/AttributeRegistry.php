@@ -418,6 +418,40 @@ class AttributeRegistry
         'reserved_parking' => [
             'reserved' => 'Reserved / Owned Parking',
         ],
+        // SCRUM-124 - the Apartment forms, in mockup order.
+        'apartment_building_utilities' => [
+            'road' => 'Road',
+            'sewerage' => 'Sewerage',
+            'electricity' => 'Electricity',
+            'water_supply' => 'Water Supply',
+            'gas' => 'Gas',
+            'internet' => 'Internet',
+            'telephone' => 'Telephone',
+            'rainwater_harvesting' => 'Rainwater Harvesting',
+            'waste_management' => 'Waste Management',
+            'cctv' => 'CCTV',
+            'fire_alarm' => 'Fire Alarm',
+            'fire_extinguishers' => 'Fire Extinguishers',
+            'emergency_lighting' => 'Emergency Lighting',
+            'emergency_exit' => 'Emergency Exit',
+        ],
+        'water_facilities' => [
+            'underground_tank' => 'Underground Water Tank',
+            'overhead_tank' => 'Overhead Water Tank',
+        ],
+        'apartment_other_facilities' => [
+            'maintenance_office' => 'Maintenance Office',
+            'laundry_facility' => 'Laundry Facility',
+            'gym' => 'Gym',
+            'swimming_pool' => 'Swimming Pool',
+            'mosque' => 'Mosque',
+            'visitor_lounge' => 'Visitor Lounge',
+        ],
+        'apartment_unit_amenities' => [
+            'cctv' => 'CCTV',
+            'solar_system' => 'Solar System',
+            'fire_safety' => 'Fire Safety System',
+        ],
         'furnishing_simple' => [
             'furnished' => 'Furnished',
             'unfurnished' => 'Unfurnished',
@@ -445,6 +479,7 @@ class AttributeRegistry
             self::plotForm(),
             self::houseForm(),
             self::commercialForm(),
+            self::apartmentForm(),
             self::agricultural(),
             self::legal(),
             self::financial(),
@@ -801,6 +836,31 @@ class AttributeRegistry
             'service_charges' => $money('Service Charges'),
             'lease_duration' => ['label' => 'Lease Duration', 'type' => 'int', 'max' => 1000, 'placeholder' => 'Enter Lease Duration'],
             'lease_period' => ['label' => 'Lease Period', 'type' => 'select', 'options' => 'lease_period', 'display' => 'pills'],
+        ];
+    }
+
+    /** SCRUM-124 - keys only the Apartment forms add (the rest reuse the Commercial ones). */
+    protected static function apartmentForm(): array
+    {
+        $count = fn (string $label, string $placeholder) => ['label' => $label, 'type' => 'int', 'max' => 10000, 'placeholder' => $placeholder];
+        $pills = fn (string $label, string $options) => ['label' => $label, 'type' => 'multiselect', 'options' => $options, 'display' => 'pills'];
+        $tick = fn (string $label) => ['label' => $label, 'type' => 'bool'];
+
+        return [
+            'number_of_apartments' => $count('Number of Apartments', 'No of Apartments'),
+            'passenger_lifts' => $count('Passenger Lifts', 'No of Passenger Lifts'),
+            'service_lifts' => $count('Service Lifts', 'No of Service Lifts'),
+            'water_facilities' => $pills('Water Facilities', 'water_facilities'),
+            'apartment_other_facilities' => $pills('Other Facilities', 'apartment_other_facilities'),
+            // The unit's rooms, ticked rather than counted.
+            'apt_living_room' => $tick('Living Room'),
+            'apt_dining_area' => $tick('Dining Area'),
+            'apt_kitchen' => $tick('Kitchen'),
+            'apt_dressing_room' => $tick('Dressing Room'),
+            'apt_study_room' => $tick('Study Room'),
+            'apt_servant_room' => $tick('Servant Room'),
+            'apt_store_room' => $tick('Store Room'),
+            'apt_laundry_area' => $tick('Laundry Area'),
         ];
     }
 

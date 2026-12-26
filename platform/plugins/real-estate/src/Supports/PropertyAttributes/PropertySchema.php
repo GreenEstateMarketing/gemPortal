@@ -42,8 +42,9 @@ class PropertySchema
             return false;
         }
 
-        // SCRUM-123 - a Commercial Property Apartment has bedrooms / bathrooms too.
-        if ($category->code === 'HOME' || $category->code === 'APARTMENT' || in_array($category->code, TypeSchemas::GROUPS['HOME'], true)) {
+        // SCRUM-123 / SCRUM-124 - a Commercial Property Apartment and an
+        // Apartment Unit in an Apartment Building have bedrooms / bathrooms too.
+        if (in_array($category->code, ['HOME', 'APARTMENT', 'APARTMENT_BUILDING_UNIT'], true) || in_array($category->code, TypeSchemas::GROUPS['HOME'], true)) {
             return true;
         }
 
