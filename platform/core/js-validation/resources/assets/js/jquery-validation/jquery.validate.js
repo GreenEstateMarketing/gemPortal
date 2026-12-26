@@ -41,6 +41,9 @@ $.extend($.fn, {
 		if ( validator.settings.onsubmit ) {
 
 			this.on( "click.validate", ":submit", function( event ) {
+				// The clicked button (not an icon inside it), re-sent after remote validation.
+				validator.lastSubmitButton = this;
+
 				if ( validator.settings.submitHandler ) {
 					validator.submitButton = event.target;
 				}
@@ -930,8 +933,18 @@ $.extend( $.validator, {
 			}
 			delete this.pending[ element.name ];
 			if ( valid && this.pendingRequest === 0 && this.formSubmitted && this.form() ) {
-				$( this.currentForm ).submit();
 				this.formSubmitted = false;
+				// $( form ).submit() silently does nothing when a control is named "submit"
+				// (Botble's Save / Save & Edit buttons hide form.submit()), which left forms with
+				// remote rules needing a second click. requestSubmit() isn't hidden, runs the
+				// submit handlers again and sends the clicked button's name / value.
+				var form = this.currentForm,
+					button = this.lastSubmitButton;
+				if ( typeof form.requestSubmit === "function" ) {
+					form.requestSubmit( button && button.form === form ? button : undefined );
+				} else {
+					$( form ).submit();
+				}
 			} else if (!valid && this.pendingRequest === 0 && this.formSubmitted ) {
 				$( this.currentForm ).triggerHandler( "invalid-form", [ this ]);
 				this.formSubmitted = false;
