@@ -10,27 +10,72 @@
         width: 100%;
     }
 
-    .map-control {
-        background-color: #f3a54a;
-        border: none;
-        border-radius: 50%;
-        width: 40px;
-        height: 40px;
-        margin-right: 10px;
-        font-size: 20px;
-        color: #ffffff;
-        display: flex;
-        justify-content: center;
+    /* Delete-shape button, bottom left of the map */
+    .agent-map-delete {
+        margin: 0 0 14px 10px;
+        display: inline-flex;
         align-items: center;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        gap: 6px;
+        padding: 8px 15px 8px 12px;
+        border: 0;
+        border-radius: 20px;
+        background: #fff;
+        color: #c0392b;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
         cursor: pointer;
-        transition: all 0.3s ease;
-        z-index: 999;
+        transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
     }
 
-    .map-control:hover {
-        background-color: #e67e22;
-        box-shadow: 0 4px 10px rgba(230, 126, 34, 0.4);
+    .agent-map-delete svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+    }
+
+    .agent-map-delete:not(.is-idle):hover {
+        background: #e74c3c;
+        color: #fff;
+        box-shadow: 0 3px 10px rgba(231, 76, 60, 0.4);
+    }
+
+    .agent-map-delete.is-idle {
+        color: #9aa0a6;
+        cursor: default;
+    }
+
+    /* Boundary status, top left, with its action button */
+    .agent-map-badge {
+        margin: 10px;
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-width: 360px;
+        background: #fff;
+        border-radius: 6px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+        font-size: 12px;
+    }
+
+    .agent-map-badge button {
+        padding: 4px 10px;
+        border: 1px solid #2e8b22;
+        border-radius: 14px;
+        background: #fff;
+        color: #2e8b22;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .agent-map-badge button:hover {
+        background: #2e8b22;
+        color: #fff;
     }
 
     /* Floating redo button style (extra specific for visibility) */
@@ -39,7 +84,6 @@
         bottom: 15px;
         right: 60px;
         z-index: 9999;
-        background-color: #3498db !important;
         display: none;
     }
 </style>
@@ -63,6 +107,8 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
     let currentPolygon = null;
     let currentPath = null;
     let drawingListener = null;
+    let drawingManager = null;
+    let deleteButton = null;
 
     function convertArray(array) {
         if (array.type === "Polygon" && array.coordinates) {
@@ -89,6 +135,7 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         clearSelection();
         selectedShape = shape;
         selectedShape.setEditable(true);
+        refreshDeleteButton();
     }
 
     function clearSelection() {
@@ -96,27 +143,30 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
             selectedShape.setEditable(false);
             selectedShape = null;
         }
+        refreshDeleteButton();
     }
 
+    // Zoom is by mouse wheel / pinch (gestureHandling "greedy"); the only
+    // custom control is "Delete shape", bottom left.
     function addCustomControls() {
-        const controls = [
-            { text: "+", action: () => map.setZoom(map.getZoom() + 1) },
-            { text: "-", action: () => map.setZoom(map.getZoom() - 1) },
-            { text: "🗑", action: removeSelectedPolygon }
-        ];
+        deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'agent-map-delete';
+        deleteButton.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            + '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+        const label = document.createElement('span');
+        label.textContent = boundaryText.delete;
+        deleteButton.appendChild(label);
+        deleteButton.addEventListener('click', removeSelectedPolygon);
+        map.controls[google.maps.ControlPosition.LEFT_BOTTOM].push(deleteButton);
+        refreshDeleteButton();
+    }
 
-        controls.forEach(ctrl => {
-            const button = document.createElement("button");
-            button.textContent = ctrl.text;
-            button.classList.add("map-control");
-            button.type = "button";
-            if (ctrl.text === "🗑") {
-                button.style.backgroundColor = "#e74c3c";
-            }
-
-            map.controls[google.maps.ControlPosition.BOTTOM_RIGHT].push(button);
-            button.addEventListener("click", ctrl.action);
-        });
+    function refreshDeleteButton() {
+        if (deleteButton) {
+            deleteButton.classList.toggle('is-idle', !selectedShape);
+            deleteButton.title = selectedShape ? '' : boundaryText.deleteHint;
+        }
     }
 
     function removeSelectedPolygon() {
@@ -124,9 +174,10 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
             selectedShape.setMap(null);
             shapesArray = shapesArray.filter(shape => shape !== selectedShape);
             selectedShape = null;
+            refreshDeleteButton();
             updateCoordArray();
         } else {
-            alert("Please select a polygon to remove by clicking on it.");
+            setBadge(boundaryText.deleteHint);
         }
     }
 
@@ -197,7 +248,7 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
     }
 
     function initDrawingManager() {
-        const drawingManager = new google.maps.drawing.DrawingManager({
+        drawingManager = new google.maps.drawing.DrawingManager({
             drawingControl: true,
             drawingControlOptions: {
                 position: google.maps.ControlPosition.TOP_CENTER,
@@ -292,7 +343,9 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
     // OpenStreetMap via account.location-boundary, else Google's box for
     // the place) as the agent's coverage area. Those "auto" shapes are
     // replaced on the next pick; hand-drawn shapes are kept. An agent's
-    // saved area is only replaced after a confirm.
+    // saved area is only replaced after a confirm. "Remove & draw my own"
+    // drops the boundary and switches to hand drawing: from then on a pick
+    // only zooms, until "Use the boundary instead".
     // ------------------------------------------------------------------
     const boundaryUrl = @json(route('account.location-boundary'));
     const boundaryText = {
@@ -301,12 +354,18 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         box: @json(__('Approximate area - adjust it if needed.')),
         none: @json(__('Couldn\'t find a boundary for :place - draw it by hand.')),
         replace: @json(__('Replace the coverage area with the boundary of :place?')),
+        drawOwn: @json(__('Remove & draw my own')),
+        drawing: @json(__('Click on the map to draw the area, double-click to finish.')),
+        useBoundary: @json(__('Use the boundary instead')),
+        delete: @json(__('Delete shape')),
+        deleteHint: @json(__('Click a shape on the map first, then delete it.')),
     };
     let geocoder = null;
     let boundaryBadge = null;
     let boundarySeq = 0;
     let boundaryTimer = null;
     let locationTouched = false;
+    let manualArea = false;
 
     function selectedText(name) {
         const option = $('select[name="' + name + '"] option:selected').filter(function () { return this.value !== ''; });
@@ -336,15 +395,41 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         return [];
     }
 
-    function setBadge(text) {
+    // action: optional { label, onClick } button after the text.
+    function setBadge(text, action) {
         if (!boundaryBadge) {
             boundaryBadge = document.createElement('div');
             boundaryBadge.className = 'agent-map-badge';
-            boundaryBadge.style.cssText = 'margin:10px;padding:6px 10px;background:#fff;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.3);font-size:12px;max-width:320px;';
+            boundaryBadge.appendChild(document.createElement('span'));
+            const button = document.createElement('button');
+            button.type = 'button';
+            boundaryBadge.appendChild(button);
             map.controls[google.maps.ControlPosition.TOP_LEFT].push(boundaryBadge);
         }
-        boundaryBadge.textContent = text || '';
-        boundaryBadge.style.display = text ? 'block' : 'none';
+        const button = boundaryBadge.querySelector('button');
+        boundaryBadge.querySelector('span').textContent = text || '';
+        button.textContent = action ? action.label : '';
+        button.onclick = action ? action.onClick : null;
+        button.style.display = action ? '' : 'none';
+        boundaryBadge.style.display = text ? 'flex' : 'none';
+    }
+
+    function drawOwnArea() {
+        manualArea = true;
+        clearShapes(['auto']);
+        updateCoordArray();
+        if (drawingManager) {
+            drawingManager.setDrawingMode(google.maps.drawing.OverlayType.POLYGON);
+        }
+        setBadge(boundaryText.drawing, { label: boundaryText.useBoundary, onClick: useBoundary });
+    }
+
+    function useBoundary() {
+        manualArea = false;
+        if (drawingManager) {
+            drawingManager.setDrawingMode(null);
+        }
+        followLocation(true);
     }
 
     function boxRing(bounds) {
@@ -392,6 +477,7 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
             }
             return true;
         });
+        refreshDeleteButton();
     }
 
     function drawAutoShapes(results) {
@@ -431,6 +517,10 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         const seq = ++boundarySeq;
         const label = targets.map(t => t.label).join(', ');
 
+        if (manualArea) {
+            drawBoundary = false;
+        }
+
         if (drawBoundary && shapesArray.some(shape => shape.origin === 'saved')) {
             if (!window.confirm(boundaryText.replace.replace(':place', label))) {
                 drawBoundary = false;
@@ -459,12 +549,17 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
             if (drawBoundary) {
                 clearShapes(['auto', 'saved']);
                 drawAutoShapes(found);
-                setBadge(found.some(result => result.source === 'osm') ? boundaryText.osm : boundaryText.box);
+                setBadge(found.some(result => result.source === 'osm') ? boundaryText.osm : boundaryText.box,
+                    { label: boundaryText.drawOwn, onClick: drawOwnArea });
             } else {
                 const bounds = new google.maps.LatLngBounds();
                 found.forEach(result => result.rings.forEach(ring => ring.forEach(p => bounds.extend(p))));
                 map.fitBounds(bounds);
-                setBadge('');
+                if (manualArea) {
+                    setBadge(boundaryText.drawing, { label: boundaryText.useBoundary, onClick: useBoundary });
+                } else {
+                    setBadge('');
+                }
             }
         });
     }
@@ -476,7 +571,12 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
     });
 
     function setUpMap(center, zoom) {
-        map = new google.maps.Map(document.getElementById("map"), { center, zoom });
+        map = new google.maps.Map(document.getElementById("map"), {
+            center,
+            zoom,
+            zoomControl: false,
+            gestureHandling: 'greedy', // mouse wheel zooms without Ctrl
+        });
 
         addCustomControls();
         initDrawingManager();

@@ -1976,5 +1976,10 @@
     "Boundary from OpenStreetMap - adjust it if needed.": "حدود اوپن اسٹریٹ میپ سے لی گئیں - ضرورت ہو تو درست کریں۔",
     "Approximate area - adjust it if needed.": "تخمینی علاقہ - ضرورت ہو تو درست کریں۔",
     "Couldn't find a boundary for :place - draw it by hand.": ":place کی حدود نہیں ملیں - براہ کرم خود بنائیں۔",
-    "Replace the coverage area with the boundary of :place?": "کیا کوریج ایریا کو :place کی حدود سے بدل دیں؟"
+    "Replace the coverage area with the boundary of :place?": "کیا کوریج ایریا کو :place کی حدود سے بدل دیں؟",
+    "Remove & draw my own": "ہٹائیں اور خود بنائیں",
+    "Click on the map to draw the area, double-click to finish.": "علاقہ بنانے کے لیے نقشے پر کلک کریں، ختم کرنے کے لیے ڈبل کلک کریں۔",
+    "Use the boundary instead": "اس کے بجائے حدود استعمال کریں",
+    "Delete shape": "شکل حذف کریں",
+    "Click a shape on the map first, then delete it.": "پہلے نقشے پر کسی شکل پر کلک کریں، پھر اسے حذف کریں۔"
 }
