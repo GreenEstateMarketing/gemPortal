@@ -43,4 +43,9 @@ class PropertyCacheDecorator extends CacheAbstractDecorator implements PropertyI
     {
         return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
     }
+
+    public function getMapPinsOrClusters($filters = [], int $zoom = 6, int $pinLimit = 2000): array
+    {
+        return $this->getDataIfExistCache(__FUNCTION__, func_get_args());
+    }
 }

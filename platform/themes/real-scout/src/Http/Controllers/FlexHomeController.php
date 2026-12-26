@@ -443,6 +443,23 @@ class FlexHomeController extends PublicController
                 unset($request['property_type']);
                 $pinsOnly = $request->boolean('pins');
                 unset($request['pins']);
+
+                // pins=1: the map's markers for the visible area - real pins,
+                // or server-side clusters with true counts when there are too
+                // many (PropertyRepository::getMapPinsOrClusters). Without
+                // bounds (a new search) it also returns the search's total
+                // and extent so the map can fit to it.
+                if ($pinsOnly) {
+                    $zoom = (int) $request->input('zoom', 6);
+                    unset($request['zoom']);
+                    $filters = $request->input();
+                    unset($filters['no_location_default'], $filters['page'], $filters['per_page']);
+
+                    return $response
+                        ->setData(app(PropertyInterface::class)->getMapPinsOrClusters($filters, $zoom))
+                        ->toApiResponse();
+                }
+
                 $filters = $request->input();
 
                 // pins=1: every match, slim fields, for the /properties map.

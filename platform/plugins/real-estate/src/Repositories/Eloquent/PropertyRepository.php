@@ -778,11 +778,96 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             $this->model = $this->model->where('re_properties.country_id', $filters['country_id']);
         }
 
-        //$bindings = $this->model->getBindings();
-        // $sql = str_replace('?', '%s', $this->model->toSql());
-        // $sql = sprintf($sql, ...$bindings);
-        //echo $sql;exit;
+        // The map's pins / clusters (getMapPinsOrClusters) build their own
+        // queries on top of exactly the same matching.
+        if (! empty($params['query_only'])) {
+            $this->applyConditions($params['condition']);
+            $query = $this->model;
+            // Same order as the list pages, so a pin's place in this order
+            // tells the map which list page its card is on.
+            foreach ($params['order_by'] as $column => $direction) {
+                $query = $query->orderBy($column, $direction);
+            }
+            $this->resetModel();
+
+            return $query;
+        }
+
         return $this->advancedGet($params);
+    }
+
+    /**
+     * The /properties map's markers for the visible area: every matching
+     * listing as a pin when there are few enough (or the map is zoomed right
+     * in), otherwise server-side grid clusters of about 60 screen pixels with
+     * their real counts. Without `bounds` the response also carries the
+     * search's total and extent, so a new search can fit the map to it.
+     */
+    public function getMapPinsOrClusters($filters = [], int $zoom = 6, int $pinLimit = 2000): array
+    {
+        $hasBounds = ! empty($filters['bounds']);
+        $zoom = max(1, min(20, $zoom));
+
+        $base = $this->getPropertiesByMap($filters, ['query_only' => true])
+            ->toBase()
+            ->whereNotNull('re_properties.latitude')
+            ->whereNotNull('re_properties.longitude');
+        $base->columns = null;
+
+        // Counting / grouping doesn't need the list order (its price-sort
+        // expression carries bindings of its own).
+        $unordered = clone $base;
+        $unordered->orders = null;
+        $unordered->bindings['order'] = [];
+
+        // One grouped query gives the per-cell counts; their sum is the
+        // number in view and their min/max the extent - no separate count.
+        // Grid cell in degrees for ~60px at this zoom (256px tiles).
+        $cell = 360 / (2 ** $zoom) * 60 / 256;
+
+        $clusters = (clone $unordered)
+            ->selectRaw(
+                'COUNT(*) AS n, AVG(re_properties.latitude) AS lat, AVG(re_properties.longitude) AS lng,'
+                . ' MIN(re_properties.latitude) AS south, MIN(re_properties.longitude) AS west,'
+                . ' MAX(re_properties.latitude) AS north, MAX(re_properties.longitude) AS east'
+            )
+            ->groupByRaw('FLOOR(re_properties.latitude / ?), FLOOR(re_properties.longitude / ?)', [$cell, $cell])
+            ->get();
+
+        $inView = (int) $clusters->sum('n');
+        $result = ['in_view' => $inView];
+
+        if (! $hasBounds) {
+            $result['total'] = $inView;
+            $result['extent'] = $inView ? [
+                'south' => (float) $clusters->min('south'),
+                'west' => (float) $clusters->min('west'),
+                'north' => (float) $clusters->max('north'),
+                'east' => (float) $clusters->max('east'),
+            ] : null;
+        }
+
+        if ($inView <= $pinLimit || $zoom >= 15) {
+            $result['mode'] = 'pins';
+            $result['pins'] = (clone $base)
+                ->select(['re_properties.id', 're_properties.latitude', 're_properties.longitude'])
+                ->limit($pinLimit)
+                ->get()
+                ->map(fn ($row) => ['id' => (int) $row->id, 'latitude' => (float) $row->latitude, 'longitude' => (float) $row->longitude])
+                ->all();
+
+            return $result;
+        }
+
+        $result['mode'] = 'clusters';
+        $result['clusters'] = $clusters->map(fn ($row) => [
+            'count' => (int) $row->n,
+            'latitude' => round((float) $row->lat, 6),
+            'longitude' => round((float) $row->lng, 6),
+            'bounds' => [round((float) $row->south, 6), round((float) $row->west, 6), round((float) $row->north, 6), round((float) $row->east, 6)],
+        ])->values()->all();
+
+        return $result;
     }
 
     public function delete(Model $model)

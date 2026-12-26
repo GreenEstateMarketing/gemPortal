@@ -36,4 +36,7 @@ interface PropertyInterface extends RepositoryInterface
      */
     public function getPropertiesByConditions(array $condition, $limit, array $with = []);
     public function getPropertiesByMap($filters = [], $params = []);
+
+    /** The /properties map's pins or clusters for the visible area (see the Eloquent repository). */
+    public function getMapPinsOrClusters($filters = [], int $zoom = 6, int $pinLimit = 2000): array;
 }

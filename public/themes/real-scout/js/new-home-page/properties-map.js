@@ -442,6 +442,18 @@
         })
         : L.featureGroup();
     clusterGroup.addTo(map);
+
+    // Area clusters counted on the server (zoomed out over many listings -
+    // see PropertyRepository::getMapPinsOrClusters): same look as the
+    // client-side clusters, click zooms into the area.
+    var areaLayer = L.layerGroup().addTo(map);
+
+    function areaIcon(count) {
+        var size = count < 10 ? 38 : (count < 100 ? 44 : (count < 1000 ? 52 : 60));
+        var tier = count < 10 ? 'sm' : (count < 100 ? 'md' : 'lg');
+        var text = count >= 10000 ? Math.round(count / 1000) + 'k' : (count >= 1000 ? (count / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(count));
+        return pinIcon(size, '<span class="gp-pin__count">' + text + '</span>', 'gp-pin--cluster gp-pin--' + tier);
+    }
     map.on('zoomstart', function () { if (typeof clearHoverBubble === 'function') { clearHoverBubble(); } });
 
     var markersById = {};
@@ -800,58 +812,120 @@
             });
     }
 
-    function renderPins(properties) {
-        clusterGroup.clearLayers();
-        markersById = {};
-        activeId = null;
+    function makePinMarker(property, lat, lng) {
+        // Pins arrive as just id + coordinates; the popup's details
+        // are fetched the first time it opens (see loadPinDetails).
+        var marker = L.marker([lat, lng], { icon: String(activeId) === String(property.id) ? singleIconActive : singleIcon, keyboard: true })
+            .bindPopup(POPUP_LOADING_HTML, {
+                minWidth: 230,
+                maxWidth: 230,
+                // Scopes the popup-width override in properties-map.css
+                // (style.css forces a global .leaflet-popup width).
+                className: 'properties-map-popup-leaflet'
+            });
+
+        marker.on('click', function () {
+            showCardFor(property.id);
+        });
+
+        marker.on('popupopen', function (event) {
+            loadPinDetails(property.id, event.popup);
+        });
+
+        return marker;
+    }
+
+    // The server's markers for the current view: `pins` (every match in
+    // view, clustered client-side as before) or `clusters` (area counts
+    // when there are too many to send). Pins still in view keep their
+    // marker, so an open popup or the active pin survives a pan.
+    function renderPins(result, isNewSearch) {
+        result = result || {};
+
+        if (isNewSearch) {
+            // Different filters: none of the previous markers carry over.
+            clusterGroup.clearLayers();
+            markersById = {};
+            activeId = null;
+            pinCount = Number(result.total) || 0;
+            searchExtent = result.extent || null;
+            pendingFit = pinCount > 0;
+        }
+
+        areaLayer.clearLayers();
+        var pins = result.mode === 'pins' && Array.isArray(result.pins) ? result.pins : [];
+
         // Same order as the list pages (shared filters + sort), so a pin's
         // position tells us which page its card is on.
-        pinOrder = (properties || []).map(function (property) { return String(property.id); });
+        pinOrder = [];
         pinPos = {};
+        var keep = {};
+        var added = [];
 
-        var markers = [];
-
-        (properties || []).forEach(function (property) {
+        pins.forEach(function (property) {
             var lat = parseFloat(property.latitude);
             var lng = parseFloat(property.longitude);
-
             if (!lat || !lng) {
                 return;
             }
-
-            // Pins arrive as just id + coordinates; the popup's details
-            // are fetched the first time it opens (see loadPinDetails).
-            var marker = L.marker([lat, lng], { icon: singleIcon, keyboard: true })
-                .bindPopup(POPUP_LOADING_HTML, {
-                    minWidth: 230,
-                    maxWidth: 230,
-                    // Scopes the popup-width override in properties-map.css
-                    // (style.css forces a global .leaflet-popup width).
-                    className: 'properties-map-popup-leaflet'
-                });
-
-            marker.on('click', function () {
-                showCardFor(property.id);
-            });
-
-            marker.on('popupopen', function (event) {
-                loadPinDetails(property.id, event.popup);
-            });
-
-            markersById[property.id] = marker;
-            pinPos[String(property.id)] = [lat, lng];
-            markers.push(marker);
+            var id = String(property.id);
+            pinOrder.push(id);
+            pinPos[id] = [lat, lng];
+            keep[id] = true;
+            if (!markersById[id]) {
+                markersById[id] = makePinMarker(property, lat, lng);
+                added.push(markersById[id]);
+            }
         });
 
-        if (clusterGroup.addLayers) {
-            clusterGroup.addLayers(markers);
+        var removed = [];
+        Object.keys(markersById).forEach(function (id) {
+            if (!keep[id]) {
+                removed.push(markersById[id]);
+                delete markersById[id];
+            }
+        });
+
+        if (clusterGroup.removeLayers) {
+            clusterGroup.removeLayers(removed);
+            clusterGroup.addLayers(added);
         } else {
-            markers.forEach(function (m) { clusterGroup.addLayer(m); });
+            removed.forEach(function (m) { clusterGroup.removeLayer(m); });
+            added.forEach(function (m) { clusterGroup.addLayer(m); });
         }
 
-        pinCount = markers.length;
-        pendingFit = markers.length > 0;
-        fitPinsIfVisible();
+        if (result.mode === 'clusters' && Array.isArray(result.clusters)) {
+            result.clusters.forEach(function (cell) {
+                var b = cell.bounds || [];
+                var marker = L.marker([cell.latitude, cell.longitude], { icon: areaIcon(cell.count), keyboard: true });
+                marker.on('click', function () {
+                    if (b.length === 4 && (b[0] !== b[2] || b[1] !== b[3])) {
+                        map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: [40, 40], maxZoom: 16 });
+                    } else {
+                        map.setView([cell.latitude, cell.longitude], Math.min(map.getZoom() + 3, 16));
+                    }
+                });
+                areaLayer.addLayer(marker);
+            });
+        }
+
+        if (isNewSearch) {
+            fitPinsIfVisible();
+        }
+    }
+
+    // Whole-search extent, for fitting the map to a new search and "Show all".
+    var searchExtent = null;
+
+    function extentBounds() {
+        if (!searchExtent) {
+            return null;
+        }
+        var e = searchExtent;
+        if (e.south === e.north && e.west === e.east) {
+            return L.latLng(e.south, e.west).toBounds(2000);
+        }
+        return L.latLngBounds([e.south, e.west], [e.north, e.east]);
     }
 
     // A hidden map (list view) has no size, so fitting the pins then would
@@ -865,7 +939,10 @@
         pendingFit = false;
         // A drawn boundary is what the visitor asked to look at - keep it in view.
         // Not animated, so the list can read the new view straight away.
-        map.fitBounds(boundaryLayer ? boundaryLayer.getBounds() : clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40], animate: false });
+        var target = boundaryLayer ? boundaryLayer.getBounds() : extentBounds();
+        if (target) {
+            map.fitBounds(target, { maxZoom: 13, padding: [40, 40], animate: false });
+        }
     }
 
     if (listPane) {
@@ -968,8 +1045,25 @@
     var currentPage = 1;
     var lastPage = 1;
     var pinOrder = [];
-    var pinPos = {};            // id -> [lat, lng] of every pin on the map
-    var pinCount = 0;           // pins actually on the map (have coordinates)
+    var pinPos = {};            // id -> [lat, lng] of the pins loaded for this view
+    var pinCount = 0;           // the search's matches with coordinates (all of them, not just in view)
+    var pinsArea = null;        // L.LatLngBounds the loaded pins / clusters cover (view + margin)
+    var pinsZoom = null;        // zoom they were loaded at
+    var pinsMode = null;        // 'pins' (every match in pinsArea) or 'clusters'
+    var pinsRequestId = 0;
+
+    // Pins are loaded for the view plus a margin, so small pans (a popup
+    // nudging the map, a drag) don't reload them. Reload when the view
+    // leaves that area, or - for area clusters - when the zoom changes.
+    function pinsNeedReload() {
+        if (!pinsArea) {
+            return true;
+        }
+        if (!pinsArea.contains(map.getBounds())) {
+            return true;
+        }
+        return pinsMode === 'clusters' && map.getZoom() !== pinsZoom;
+    }
     var pinsPending = false;    // a search's pins are still loading
     var searchToken = 0;
     var listBoundsKey = null;   // map area the list currently reflects (null = all)
@@ -984,7 +1078,10 @@
         if (isListView() || !canvas.clientWidth || !canvas.clientHeight) {
             return null;
         }
-        var b = map.getBounds();
+        return boundsKeyOf(map.getBounds());
+    }
+
+    function boundsKeyOf(b) {
         var west = b.getWest();
         var east = b.getEast();
         if (east - west >= 360) {
@@ -1036,8 +1133,9 @@
 
     if (scopeEl) {
         scopeEl.addEventListener('click', function (event) {
-            if (event.target.closest('.properties-split__show-all') && pinCount) {
-                map.fitBounds(clusterGroup.getBounds(), { maxZoom: 13, padding: [40, 40] });
+            var target = extentBounds();
+            if (event.target.closest('.properties-split__show-all') && pinCount && target) {
+                map.fitBounds(target, { maxZoom: 13, padding: [40, 40] });
             }
         });
     }
@@ -1052,7 +1150,13 @@
             return;
         }
         var key = currentBounds();
-        if (!key || key === listBoundsKey) {
+        if (!key) {
+            return;
+        }
+        if (pinCount && pinsNeedReload()) {
+            loadPins(false);
+        }
+        if (key === listBoundsKey) {
             return;
         }
         var keep = activeId;
@@ -1284,13 +1388,34 @@
             });
     }
 
-    function loadPins() {
-        return getJson(withParams({ pins: 1 }))
+    // isNewSearch: no bounds - the response brings the search's total and
+    // extent (the map then fits to it, and its moveend loads the pins for
+    // the fitted view). Otherwise just the markers for the visible area.
+    function loadPins(isNewSearch) {
+        var requestId = ++pinsRequestId;
+        var zoom = map.getZoom();
+        var extra = { pins: 1, zoom: zoom };
+        var area = null;
+        if (!isNewSearch && currentBounds()) {
+            area = map.getBounds().pad(0.5);
+            extra.bounds = boundsKeyOf(area);
+        }
+        pinsArea = null; // until this response is drawn
+
+        return getJson(withParams(extra))
             .then(function (json) {
-                renderPins(json && Array.isArray(json.data) ? json.data : []);
+                if (requestId === pinsRequestId) {
+                    var data = json && json.data && !Array.isArray(json.data) ? json.data : {};
+                    renderPins(data, isNewSearch);
+                    pinsArea = area;
+                    pinsZoom = zoom;
+                    pinsMode = data.mode || null;
+                }
             })
             .catch(function () {
-                renderPins([]);
+                if (requestId === pinsRequestId) {
+                    renderPins({}, isNewSearch);
+                }
             });
     }
 
@@ -1303,7 +1428,7 @@
 
         var token = ++searchToken;
         pinsPending = true;
-        var pinsLoaded = loadPins().then(function () {
+        var pinsLoaded = loadPins(true).then(function () {
             if (token === searchToken) {
                 pinsPending = false;
             }
