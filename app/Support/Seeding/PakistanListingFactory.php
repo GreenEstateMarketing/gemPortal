@@ -299,6 +299,121 @@ class PakistanListingFactory
         return $listing;
     }
 
+    /** The wizard's offered types (TypeSchemas::WIZARD_CODES) makeForCode() knows. */
+    public const CATALOG_CODES = [
+        'RESIDENTIAL_PLOT', 'COMMERCIAL_PLOT', 'APARTMENT_PLOT', 'INDUSTRIAL_PLOT', 'AGRICULTURAL_PLOT',
+        'HOUSE',
+        'COMMERCIAL_BUILDING', 'COMMERCIAL_UNIT', 'OFFICE', 'APARTMENT',
+        'APARTMENT_BUILDING', 'APARTMENT_BUILDING_UNIT',
+    ];
+
+    /**
+     * A listing of one of the wizard's current types (properties:seed-catalog):
+     * size, price, title and rooms in the shape makeListing() returns. Plots
+     * are for sale only (their categories aren't offered for rent); the rest
+     * are about 70% sale / 30% rent. `square` is the headline area in sq ft -
+     * the plot for plots / houses / buildings, the covered area for units.
+     */
+    public function makeForCode(string $code, array $city, array $area): array
+    {
+        $tier = $city['tier'];
+        $isPlot = str_ends_with($code, '_PLOT');
+        $isRent = ! $isPlot && mt_rand(1, 100) <= 30;
+        $place = "{$area['name']}, {$city['name']}";
+        $purpose = $isRent ? 'for Rent' : 'for Sale';
+        $prefix = $this->pick(['', '', '', 'Prime Location ', 'Brand New ', 'Ideal ', 'Beautiful ', 'Corner ', 'Park Facing ']);
+        $bedrooms = $bathrooms = $floors = $builtIn = null;
+        $marla = null;
+
+        // [sq ft, price for sale (PKR), title]
+        switch ($code) {
+            case 'RESIDENTIAL_PLOT':
+            case 'COMMERCIAL_PLOT':
+            case 'APARTMENT_PLOT':
+            case 'INDUSTRIAL_PLOT':
+                [$sizes, $perMarla, $label] = match ($code) {
+                    'RESIDENTIAL_PLOT' => [[3, 5, 7, 8, 10, 12, 14, 20, 40], 2800000, 'Residential Plot'],
+                    'COMMERCIAL_PLOT' => [[2, 4, 5, 8, 10, 16, 20], 7500000, 'Commercial Plot'],
+                    'APARTMENT_PLOT' => [[10, 20, 40, 60, 80], 4000000, 'Apartment Plot'],
+                    default => [[20, 40, 80, 160, 200, 400], 1100000, 'Industrial Plot'],
+                };
+                $marla = $this->pick($sizes);
+                $square = $marla * self::SQFT_PER_MARLA;
+                $price = $marla * $perMarla * $tier * $this->between(0.7, 1.35);
+                $name = "{$prefix}{$this->sizeLabel($marla)} {$label} {$purpose} in {$place}";
+                break;
+
+            case 'AGRICULTURAL_PLOT':
+                $acres = $this->pick([2, 4, 5, 8, 10, 12, 25, 50]);
+                $marla = $acres * 160;
+                $square = $marla * self::SQFT_PER_MARLA;
+                $price = $marla * 140000 * max(0.5, $tier) * $this->between(0.7, 1.4);
+                $name = "{$acres} Acre Agricultural Land {$purpose} near {$city['name']}";
+                break;
+
+            case 'HOUSE':
+                $marla = $this->pick([3, 5, 5, 7, 8, 10, 10, 12, 14, 20, 20, 40]);
+                $square = $marla * self::SQFT_PER_MARLA;
+                $bedrooms = min(7, max(2, (int) round($marla / 3) + mt_rand(0, 2)));
+                $bathrooms = max(1, $bedrooms - mt_rand(0, 1));
+                $floors = $marla >= 10 ? 2 : mt_rand(1, 2);
+                $builtIn = mt_rand(1998, 2026);
+                $price = $marla * 5500000 * $tier * $this->between(0.7, 1.35);
+                $kind = $marla >= 40 ? 'Farm House' : 'House';
+                $name = "{$prefix}{$this->sizeLabel($marla)} {$kind} {$purpose} in {$place}";
+                break;
+
+            case 'COMMERCIAL_BUILDING':
+            case 'APARTMENT_BUILDING':
+                $marla = $this->pick([10, 20, 20, 40, 60, 80]);
+                $square = $marla * self::SQFT_PER_MARLA;
+                $floors = mt_rand(3, 15);
+                $builtIn = mt_rand(2000, 2026);
+                $price = $marla * ($code === 'COMMERCIAL_BUILDING' ? 22000000 : 16000000) * $tier * $this->between(0.7, 1.35);
+                $label = $code === 'COMMERCIAL_BUILDING' ? 'Commercial Building' : 'Apartment Building';
+                $name = "{$prefix}{$floors} Storey {$label} {$purpose} in {$place}";
+                break;
+
+            default: // COMMERCIAL_UNIT, OFFICE, APARTMENT, APARTMENT_BUILDING_UNIT - units inside a building
+                [$min, $max, $perSqFt, $label] = match ($code) {
+                    'COMMERCIAL_UNIT' => [250, 2000, 26000, 'Shop / Commercial Unit'],
+                    'OFFICE' => [400, 3000, 21000, 'Office'],
+                    default => [550, 2600, 15000, 'Apartment'],
+                };
+                $square = (int) (round(mt_rand($min, $max) / 25) * 25);
+                $builtIn = mt_rand(2005, 2026);
+                $price = $square * $perSqFt * $tier * $this->between(0.75, 1.3);
+
+                if (in_array($code, ['APARTMENT', 'APARTMENT_BUILDING_UNIT'], true)) {
+                    $bedrooms = max(1, min(4, (int) round($square / 550)));
+                    $bathrooms = max(1, $bedrooms - mt_rand(0, 1));
+                    $name = "{$prefix}{$bedrooms} Bed {$label} {$purpose} in {$place}";
+                } else {
+                    $name = "{$prefix}" . number_format($square) . " Sq Ft {$label} {$purpose} in {$place}";
+                }
+        }
+
+        // Monthly rent: roughly 0.35-0.55% of the sale value.
+        if ($isRent) {
+            $price *= $this->between(0.0035, 0.0055);
+        }
+
+        return [
+            'code' => $code,
+            'type' => $isRent ? 'rent' : 'sale',
+            'name' => Str::limit(trim(preg_replace('/\s+/', ' ', $name)), 120, ''),
+            'square' => (int) $square,
+            'marla' => $marla,
+            'price' => $this->roundPrice($price, $isRent),
+            'address' => $place,
+            'description' => null,
+            'bedrooms' => $bedrooms,
+            'bathrooms' => $bathrooms,
+            'floors' => $floors,
+            'built_in' => $builtIn,
+        ];
+    }
+
     public function sizeLabel(int $marla): string
     {
         if ($marla >= 20 && $marla % 20 === 0) {

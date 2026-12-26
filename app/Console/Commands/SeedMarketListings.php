@@ -2,12 +2,11 @@
 
 namespace App\Console\Commands;
 
+use App\Support\Seeding\ListingDetailsFaker;
 use App\Support\Seeding\PakistanListingFactory;
 use Botble\RealEstate\Models\Account;
 use Botble\RealEstate\Models\Member;
 use Botble\RealEstate\Models\Property;
-use Botble\RealEstate\Supports\PropertyAttributes\AttributeRegistry;
-use Botble\RealEstate\Supports\PropertyAttributes\PropertySchema;
 use Botble\Slug\Models\Slug;
 use Botble\Slug\Repositories\Interfaces\SlugInterface;
 use Botble\Slug\Services\SlugService;
@@ -67,16 +66,6 @@ class SeedMarketListings extends Command
         'Akhtar', 'Aslam', 'Abbasi', 'Hashmi', 'Gillani', 'Baig', 'Awan', 'Rana', 'Shah', 'Niazi', 'Bhatti', 'Cheema',
     ];
 
-    protected const BUILDING_NAMES = [
-        'Grand Square', 'City Centre', 'Trade Tower', 'Business Hub', 'Galaxy Mall', 'Emporium Plaza', 'Royal Arcade',
-        'Mega Mall', 'Centaurus Plaza', 'Crystal Mall', 'Al-Fatah Centre', 'Hafeez Centre', 'Liberty Plaza',
-    ];
-
-    protected const SOCIETY_NAMES = [
-        'Bahria Town', 'DHA', 'Park View City', 'Lake City', 'Citi Housing', 'Wapda Town', 'Gulberg Residencia',
-        'Al-Kabir Town', 'Etihad Town', 'Capital Smart City', 'Faisal Town', 'Model City',
-    ];
-
     public function handle(): int
     {
         if (app()->environment('production') && ! $this->option('force')) {
@@ -129,7 +118,7 @@ class SeedMarketListings extends Command
             $this->warn('No listing photos found on disk - listings will be created without photos.');
         }
 
-        $cities = $this->factory->ensureLocations(array_merge($this->factory->locations(), $this->extraLocations()));
+        $cities = $this->factory->ensureLocations(array_merge($this->factory->locations(), self::extraLocations()));
 
         $record = $this->readLog();
         $members = $this->ensureMembers(max(1, (int) $this->option('members')), $record);
@@ -251,8 +240,8 @@ class SeedMarketListings extends Command
         return self::SUCCESS;
     }
 
-    /** More cities on top of the shared list. */
-    protected function extraLocations(): array
+    /** More cities on top of the shared list (also used by properties:seed-catalog). */
+    public static function extraLocations(): array
     {
         return [
             ['name' => 'Sheikhupura', 'province' => 'Punjab', 'tier' => 0.45, 'weight' => 12, 'areas' => [
@@ -283,193 +272,10 @@ class SeedMarketListings extends Command
     // Per-type details (SCRUM-116 schema)
     // ------------------------------------------------------------------
 
-    /** Realistic `details` for the listing's type, cleaned by the same sanitize() the wizard uses. */
+    /** Realistic `details` for the listing's type (shared with properties:seed-catalog). */
     protected function details(array $listing, array $city, array $area): array
     {
-        $code = $listing['code'];
-        $square = max(100.0, (float) $listing['square']);
-        $raw = [];
-
-        foreach (PropertySchema::inputFields($code) as $key => $definition) {
-            $value = $this->detailValue($key, $definition, $code, $square, $listing, $city, $area, $raw);
-
-            if ($value !== null) {
-                $raw[$key] = $value;
-            }
-        }
-
-        // Keep the details consistent with what the title promises.
-        $name = $listing['name'];
-        if (stripos($name, 'Corner') !== false) {
-            $raw['corner_plot'] = true;
-        }
-        if (stripos($name, 'Park Facing') !== false) {
-            $raw['park_facing'] = true;
-        }
-        if (stripos($name, 'Boulevard') !== false || stripos($name, 'Main Road') !== false) {
-            $raw['main_road_facing'] = true;
-        }
-
-        return PropertySchema::sanitize($code, $raw, 'ft2');
-    }
-
-    protected function chance(int $percent): bool
-    {
-        return mt_rand(1, 100) <= $percent;
-    }
-
-    protected function randomOption(array $definition): ?string
-    {
-        $options = array_keys(PropertySchema::options($definition));
-
-        return $options ? $options[array_rand($options)] : null;
-    }
-
-    protected function detailValue(string $key, array $definition, string $code, float $square, array $listing, array $city, array $area, array $raw)
-    {
-        $isPlot = str_ends_with($code, '_PLOT');
-        $isRent = $listing['type'] === 'rent';
-
-        switch ($key) {
-            // ---- text -----------------------------------------------------
-            case 'society_name':
-                return $this->chance(50) ? $area['name'] : $this->factory->pick(self::SOCIETY_NAMES) . ' ' . $city['name'];
-            case 'building_name':
-            case 'property_name':
-                return $this->factory->pick(self::BUILDING_NAMES);
-            case 'factory_name':
-                return $this->factory->pick(self::LAST_NAMES) . ' ' . $this->factory->pick(['Textiles', 'Industries', 'Foods', 'Steel', 'Plastics', 'Engineering']);
-            case 'block_number':
-                return $this->factory->pick(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K']);
-            case 'plot_number':
-            case 'shop_number':
-            case 'flat_number':
-                return (string) mt_rand(1, 950);
-            case 'industrial_zone':
-                return $this->factory->pick(['Industrial Zone', 'Export Processing Zone', 'Special Economic Zone']) . ' ' . $city['name'];
-            case 'industrial_estate':
-                return $city['name'] . ' ' . $this->factory->pick(['Industrial Estate', 'Small Industrial Estate', 'Industrial Area']);
-            case 'commercial_zoning':
-                return $this->factory->pick(['Commercial', 'Mixed Use', 'Retail', 'Office Use']);
-            case 'production_capacity':
-                return mt_rand(5, 500) * 100 . ' units/day';
-            case 'viewing_schedule':
-                return $this->factory->pick(['Mon-Sat, 10am-6pm', 'Weekends only', 'Anytime with prior notice', 'Weekdays after 4pm']);
-            case 'postal_code':
-                return (string) mt_rand(10000, 99999);
-            case 'current_crop':
-                return $this->factory->pick(['Wheat', 'Cotton', 'Rice', 'Sugarcane', 'Maize', 'Citrus']);
-            case 'available_from':
-                return now()->addDays(mt_rand(0, 90))->toDateString();
-            case 'viewing_options':
-                $options = [];
-                if ($this->chance(35)) {
-                    $options[] = 'open_house';
-                }
-                if ($this->chance(70)) {
-                    $options[] = 'appointment';
-                }
-                if ($this->chance(20)) {
-                    $options[] = 'virtual';
-                }
-
-                return $options ?: null;
-        }
-
-        switch ($definition['type']) {
-            case 'bool':
-                $percent = match ($key) {
-                    'corner_plot' => 25,
-                    'park_facing' => 20,
-                    'main_road_facing', 'mall_facing' => 30,
-                    'basement', 'swimming_pool' => 25,
-                    'lift' => ($listing['floors'] ?? 0) > 3 || in_array($code, ['FLAT', 'OFFICE', 'COMMERCIAL_BUILDING'], true) ? 80 : 20,
-                    'electricity', 'water_supply', 'gas', 'access_road', 'sewerage' => 85,
-                    default => 55,
-                };
-
-                return $this->chance($percent) ? true : null;
-
-            case 'select':
-                return match ($key) {
-                    'development_status' => $this->chance(60) ? 'developed' : $this->randomOption($definition),
-                    'construction_status' => $this->chance(75) ? 'ready' : $this->randomOption($definition),
-                    default => $this->randomOption($definition),
-                };
-
-            case 'int':
-                return match ($key) {
-                    'floor_number' => $code === 'SHOP' ? mt_rand(0, 3) : mt_rand(0, 15),
-                    'total_building_floors' => max((int) ($raw['floor_number'] ?? 0) + 1, mt_rand(3, 20)),
-                    'parking_spaces' => $code === 'HOUSE' ? mt_rand(1, 4) : mt_rand(0, 40),
-                    'available_units' => mt_rand(0, 25),
-                    'total_units' => mt_rand(10, 80),
-                    'cabins' => mt_rand(0, 12),
-                    'workstations' => mt_rand(0, 80),
-                    'meeting_rooms' => mt_rand(0, 5),
-                    'conference_rooms' => mt_rand(0, 2),
-                    'rooms', 'office_rooms' => mt_rand(1, 15),
-                    'allowed_floors' => mt_rand(2, 10),
-                    'number_of_machines' => mt_rand(0, 60),
-                    'number_of_trees' => ! empty($raw['orchard']) ? mt_rand(50, 800) : null,
-                    'kitchens' => mt_rand(1, 2),
-                    default => mt_rand(0, 3),
-                };
-
-            case 'area':
-                return match ($key) {
-                    'covered_area' => round($square * $this->factory->between(0.55, 0.9)),
-                    'land_area', 'total_land_area' => round($square * $this->factory->between(0.4, 1.6)),
-                    'plot_area' => round($square * $this->factory->between(1.0, 1.4)),
-                    'production_area' => round($square * $this->factory->between(0.4, 0.7)),
-                    'office_area' => round($square * $this->factory->between(0.05, 0.15)),
-                    'storage_area' => round($square * $this->factory->between(0.1, 0.3)),
-                    'covered_area_permission' => round($square * $this->factory->between(1.5, 3)),
-                    default => $this->chance(40) ? round($square * $this->factory->between(0.05, 0.2)) : null,
-                };
-
-            case 'length':
-                $width = sqrt($square / 2);
-
-                return match ($key) {
-                    'plot_width' => round($width),
-                    'plot_length' => round($width * 2),
-                    'front_width' => $code === 'SHOP' ? mt_rand(10, 30) : round(min($width, 120)),
-                    'road_width' => mt_rand(2, 12) * 10,
-                    'ceiling_height' => mt_rand(10, 30),
-                    'shop_depth' => mt_rand(15, 60),
-                    default => null,
-                };
-
-            case 'decimal':
-                return match ($key) {
-                    'power_load' => mt_rand(10, 500),
-                    'total_acres' => round($square / 43560, 2),
-                    'floor_load_capacity' => mt_rand(200, 1000),
-                    default => null,
-                };
-
-            case 'money':
-                $price = (float) $listing['price'];
-
-                return match ($key) {
-                    'annual_property_tax' => round(max(5000, ($isRent ? $price * 100 : $price) * $this->factory->between(0.0005, 0.002)), -3),
-                    'maintenance_charges' => $isPlot ? null : mt_rand(3, 150) * 1000,
-                    'rental_income' => $code === 'COMMERCIAL_BUILDING' && ! $isRent ? round($price * $this->factory->between(0.004, 0.008), -3) : null,
-                    'security_deposit' => $isRent ? $price * mt_rand(1, 3) : null,
-                    default => null,
-                };
-
-            case 'year':
-                return $key === 'renovation_year' && $this->chance(30) ? mt_rand(2015, 2026) : null;
-
-            case 'multiselect':
-                $option = $this->randomOption($definition);
-
-                return $option ? [$option] : null;
-        }
-
-        return null; // url / textarea / anything else: left empty
+        return (new ListingDetailsFaker($this->factory))->details($listing, $city, $area);
     }
 
     // ------------------------------------------------------------------
