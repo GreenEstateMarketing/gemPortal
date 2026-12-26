@@ -83,6 +83,17 @@
                     $categoryImagesDir = 'images/home-page-new/categories/' . $categorySlug;
                     $categoryImagesDirFullPath = platform_path('themes/real-scout/public/' . $categoryImagesDir);
 
+                    // No folder for the name (renamed, e.g. "House/Farm House")?
+                    // Fall back to the one named after its code (categories/house/).
+                    if (! is_dir($categoryImagesDirFullPath) && $category->code) {
+                        $codeImagesDir = 'images/home-page-new/categories/' . \Illuminate\Support\Str::slug(strtolower($category->code));
+                        if (is_dir(platform_path('themes/real-scout/public/' . $codeImagesDir))) {
+                            $categorySlug = \Illuminate\Support\Str::slug(strtolower($category->code));
+                            $categoryImagesDir = $codeImagesDir;
+                            $categoryImagesDirFullPath = platform_path('themes/real-scout/public/' . $codeImagesDir);
+                        }
+                    }
+
                     $categoryImageUrl = null;
 
                     if (is_dir($categoryImagesDirFullPath)) {
