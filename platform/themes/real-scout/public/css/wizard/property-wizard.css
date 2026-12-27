@@ -799,11 +799,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
     border-radius: 10px;
 }
 
-.wizard-checkbox input {
-    accent-color: var(--pw-green);
-    width: 16px;
-    height: 16px;
-}
+/* .wizard-checkbox boxes share the pill box style - see "One box style"
+   below (SCRUM-130). */
 
 .wizard-facility-row {
     display: grid;
@@ -2531,38 +2528,105 @@ html {
     transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.wizard-pill input {
+/* SCRUM-130 - one box style for every checkbox and single-choice radio in
+   the forms (pills, the "No" toggle, CAA, .wizard-checkbox rows): a white
+   rounded square, green with a white tick when ticked. Hand-drawn
+   (appearance: none) so it looks the same in every browser and layout - the
+   member/agent/admin wizards load the admin panel's core.css, whose global
+   input[type=radio|checkbox] ::before dot / ::after circle used to sit on
+   top of these boxes (the mangled Currency / Property Status boxes). Those
+   pseudo-elements are cancelled here; !important because some of core.css's
+   selectors are as specific as these. */
+.wizard-pill input[type="checkbox"],
+.wizard-pill input[type="radio"],
+.wizard-checkbox input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    top: 0;
+    flex: 0 0 auto;
+    display: inline-grid;
+    place-content: center;
     width: 16px;
     height: 16px;
     margin: 0;
-    accent-color: var(--pw-green);
-}
-
-/* Single-choice pills still look like the mockup's square checkboxes. */
-.wizard-pill input[type="radio"] {
-    appearance: none;
-    -webkit-appearance: none;
-    flex: 0 0 auto;
-    border: 1.5px solid #9aa3ab;
+    padding: 0;
+    border: 1px solid #c4cdd5;
     border-radius: 3px;
     background: var(--pw-white);
-    display: inline-grid;
-    place-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.wizard-pill input[type="radio"]:checked {
+.wizard-pill input[type="checkbox"]::before,
+.wizard-pill input[type="radio"]::before,
+.wizard-checkbox input[type="checkbox"]::before {
+    content: none !important;
+    display: none !important;
+}
+
+.wizard-pill input[type="checkbox"]::after,
+.wizard-pill input[type="radio"]::after,
+.wizard-checkbox input[type="checkbox"]::after {
+    content: none !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    transform: none !important;
+}
+
+.wizard-pill input[type="checkbox"]:hover,
+.wizard-pill input[type="radio"]:hover,
+.wizard-checkbox input[type="checkbox"]:hover {
+    border-color: var(--pw-green);
+}
+
+.wizard-pill input[type="checkbox"]:checked,
+.wizard-pill input[type="radio"]:checked,
+.wizard-checkbox input[type="checkbox"]:checked,
+.wizard-pill input[type="checkbox"]:indeterminate,
+.wizard-checkbox input[type="checkbox"]:indeterminate {
     border-color: var(--pw-green);
     background: var(--pw-green);
 }
 
-.wizard-pill input[type="radio"]:checked::after {
-    content: "";
-    width: 9px;
-    height: 5px;
-    margin-top: -2px;
-    border-left: 2px solid var(--pw-white);
-    border-bottom: 2px solid var(--pw-white);
-    transform: rotate(-45deg);
+.wizard-pill input[type="checkbox"]:checked::after,
+.wizard-pill input[type="radio"]:checked::after,
+.wizard-checkbox input[type="checkbox"]:checked::after {
+    content: "" !important;
+    width: 9px !important;
+    height: 5px !important;
+    margin: -2px 0 0 !important;
+    border-left: 2px solid var(--pw-white) !important;
+    border-bottom: 2px solid var(--pw-white) !important;
+    transform: rotate(-45deg) !important;
+}
+
+/* A parent tick with only some children ticked (agent specialties). */
+.wizard-pill input[type="checkbox"]:indeterminate::after,
+.wizard-checkbox input[type="checkbox"]:indeterminate::after {
+    content: "" !important;
+    width: 8px !important;
+    height: 0 !important;
+    border-bottom: 2px solid var(--pw-white) !important;
+}
+
+.wizard-pill input[type="checkbox"]:focus-visible,
+.wizard-pill input[type="radio"]:focus-visible,
+.wizard-checkbox input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--pw-green);
+    outline-offset: 2px;
+}
+
+.wizard-pill input[type="checkbox"]:disabled,
+.wizard-pill input[type="radio"]:disabled,
+.wizard-checkbox input[type="checkbox"]:disabled {
+    cursor: default;
+    opacity: 0.6;
 }
 
 .wizard-pill:has(input:checked) {

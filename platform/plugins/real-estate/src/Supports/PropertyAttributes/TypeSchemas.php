@@ -381,6 +381,7 @@ class TypeSchemas
 
         return $sections + [
             'price_details' => ['label' => 'Price Details', 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(false))],
+            'building_bylaws' => self::buildingBylaws(),
         ];
     }
 
@@ -532,6 +533,26 @@ class TypeSchemas
 
         return $sections + [
             'price_details' => ['label' => 'Price Details', 'group' => $group, 'fields' => array_merge(['price' => ['currency_label' => 'Currency']], self::commercialCharges(true))],
+            'building_bylaws' => self::buildingBylaws() + ['group' => $group],
+        ];
+    }
+
+    /**
+     * SCRUM-130 - the Plot forms' Building By-laws for a Commercial Building /
+     * Apartment Building ad (not the unit forms that show the building's
+     * sections): set-backs, ground coverage and floors allowed. Building
+     * Height is already in the building's specifications.
+     */
+    protected static function buildingBylaws(): array
+    {
+        return [
+            'label' => 'Building By-laws',
+            'subheadings' => ['setback_front' => 'Set-backs'],
+            'fields' => [
+                'setback_front', 'setback_back', 'setback_side_1', 'setback_side_2',
+                'ground_coverage' => ['placeholder' => 'Enter Ground Coverage'],
+                'floors_allowed',
+            ],
         ];
     }
 

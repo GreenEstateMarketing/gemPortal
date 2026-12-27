@@ -727,7 +727,7 @@ class AttributeRegistry
             'caa_required' => ['label' => 'CAA', 'type' => 'bool', 'inline' => true, 'fills' => 'CAA (Civil Aviation Authority)', 'fills_key' => 'building_height'],
             'floors_allowed' => ['label' => 'No of Floors Allowed', 'type' => 'text', 'max' => 40, 'placeholder' => 'e.g. B+G+1'],
             'far' => ['label' => 'Floor Area Ratio (FAR)', 'type' => 'text', 'max' => 20, 'placeholder' => 'Enter ratio e.g. 1:4'],
-            'ground_coverage' => ['label' => 'Ground Coverage', 'type' => 'decimal', 'max' => 100, 'addon' => '%', 'placeholder' => 'Enter percentage'],
+            'ground_coverage' => ['label' => 'Ground Coverage', 'type' => 'decimal', 'max' => 100, 'addon' => '%', 'suffix' => '%', 'placeholder' => 'Enter percentage'],
             'plot_approval' => ['label' => 'Approval Options', 'type' => 'multiselect', 'options' => 'plot_approval', 'display' => 'pills'],
             'govt_department' => ['label' => 'Govt. Project Plot', 'type' => 'text', 'max' => 150, 'placeholder' => 'Enter department name'],
         ];
