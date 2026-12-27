@@ -151,6 +151,13 @@ return [
             // admin-configurable via SlugHelper::getPrefix(Property::class,
             // 'properties'); "public.properties" is the stable identifier,
             // already used this same way elsewhere in this file below.
+            // Location box suggestions + recent searches, shared by the
+            // /properties search bar and the home-page hero search.
+            if (in_array($currentRouteName, ['public.index', 'public.properties'], true)) {
+                $theme->asset()->usePath()->add('location-suggest-css', 'css/location-suggest.css', [], [], @filemtime(public_path('themes/real-scout/css/location-suggest.css')) ?: $version);
+                $theme->asset()->container('footer')->usePath()->add('location-suggest-js', 'js/location-suggest.js', [], [], @filemtime(public_path('themes/real-scout/js/location-suggest.js')) ?: $version);
+            }
+
             if (Route::current() && Route::current()->getName() === 'public.properties') {
                 $theme->asset()->add('leaflet-css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', [], []);
                 $theme->asset()->container('footer')->add('leaflet-js', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', [], []);
@@ -164,7 +171,7 @@ return [
                 $theme->asset()->usePath()->add('properties-search-css', 'css/home-page-new/properties-search.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-map-css', 'css/home-page-new/properties-map.css', [], [], $version);
                 $theme->asset()->add('properties-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
-                $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js', 'markercluster-js'], [], @filemtime(public_path('themes/real-scout/js/new-home-page/properties-map.js')) ?: $version);
+                $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js', 'markercluster-js', 'location-suggest-js'], [], @filemtime(public_path('themes/real-scout/js/new-home-page/properties-map.js')) ?: $version);
             }
 
             // "How It Works" (Buyer) standalone page - same stable-route-name

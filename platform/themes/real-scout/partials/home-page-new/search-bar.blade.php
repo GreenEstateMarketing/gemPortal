@@ -39,14 +39,33 @@
 
                 {{-- ============ LOCATION ============
                      Same free-text box as the /properties search bar: matches a
-                     city, neighbourhood, address or listing number there. --}}
+                     city, neighbourhood, address or listing number there, with
+                     the same typing suggestions and recent searches
+                     (js/location-suggest.js; one history for both pages). --}}
                 <div class="hero-search-card__field hero-search-card__field--location">
                     <span class="hero-search-card__field-label">{{ __('Location') }}</span>
                     <div class="hero-search-card__location-row">
-                        <input type="text" name="location" class="hero-search-card__input hero-search-card__location-text"
+                        <input type="text" name="location" id="home-search-location" class="hero-search-card__input hero-search-card__location-text"
                             value="{{ request('location') }}" autocomplete="off"
                             placeholder="{{ __('City, Neighborhood, Address or MLS Number') }}"
-                            aria-label="{{ __('Location') }}">
+                            aria-label="{{ __('Location') }}"
+                            role="combobox" aria-autocomplete="list" aria-expanded="false"
+                            aria-controls="home-location-suggestions">
+                        <ul class="properties-search__suggest hero-search-card__suggest" id="home-location-suggestions" role="listbox" hidden
+                            data-location-suggest data-for="home-search-location"
+                            aria-label="{{ __('Location suggestions') }}"
+                            data-url="{{ route('public.ajax.location-suggestions') }}"
+                            data-label-cities="{{ __('Cities') }}"
+                            data-label-areas="{{ __('Neighbourhoods') }}"
+                            data-label-addresses="{{ __('Addresses') }}"
+                            data-label-listings="{{ __('Listings') }}"
+                            data-label-listing="{{ __('Listing #:number') }}"
+                            data-label-count="{{ __(':count listings') }}"
+                            data-label-count-one="{{ __('1 listing') }}"
+                            data-label-empty="{{ __('No matching places') }}"
+                            data-label-history="{{ __('Recent searches') }}"
+                            data-label-history-clear="{{ __('Clear all') }}"
+                            data-label-history-remove="{{ __('Remove from history') }}"></ul>
                     </div>
                 </div>
 
