@@ -3,20 +3,11 @@
     the ticket's sections. PropertySchema::displaySections() already drops
     empty attributes and empty sections, so nothing unfilled is ever shown.
     Values go first in a summary grid, then yes/no attributes as check chips.
+    SCRUM-127 - sections, fields, group headings and sub-headings follow the
+    add-property form exactly (PropertySchema::formSections()).
 --}}
 @php
     $detailSections = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::displaySections($property);
-    // Optional: item keys to leave out (the property page shows area/length
-    // items in its own Measurements card instead). Sections left empty drop.
-    $excludeKeys = $excludeKeys ?? [];
-    if ($excludeKeys) {
-        foreach ($detailSections as $slug => $section) {
-            $detailSections[$slug]['items'] = array_values(array_filter($section['items'], fn ($item) => ! in_array($item['key'], $excludeKeys, true)));
-            if (! $detailSections[$slug]['items']) {
-                unset($detailSections[$slug]);
-            }
-        }
-    }
 @endphp
 
 @php $currentGroup = null; @endphp
@@ -26,7 +17,9 @@
         <h3 class="property-detail__group-title">{{ $detailSection['group'] }}</h3>
     @endif
     @php
-        $currentGroup = $detailSection['group'];
+        // The ungrouped Location block between Basic Details and the
+        // specifications doesn't end the group - the form doesn't repeat it.
+        $currentGroup = $detailSection['group'] ?: $currentGroup;
         $checks = array_filter($detailSection['items'], fn ($item) => $item['type'] === 'bool');
         $values = array_filter($detailSection['items'], fn ($item) => $item['type'] !== 'bool');
     @endphp
@@ -36,6 +29,10 @@
         @if ($values)
             <div class="property-detail__summary-grid">
                 @foreach ($values as $item)
+                    {{-- SCRUM-127 - the form's sub-headers (Setbacks, Garage Parkings...) --}}
+                    @if (! empty($item['subheading']))
+                        <div class="property-detail__subheading">{{ $item['subheading'] }}</div>
+                    @endif
                     <div class="property-detail__summary-item {{ $item['type'] === 'textarea' ? 'property-detail__summary-item--wide' : '' }}">
                         <b>{{ $item['label'] }}</b>
                         <p>{{ $item['value'] }}</p>

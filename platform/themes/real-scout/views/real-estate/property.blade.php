@@ -10,8 +10,7 @@
     $mosaicSide = array_slice($imageList, 1, 4, true);
     $isHome = PropertySchema::isHomeCategory($property->category);
 
-    // Every displayed detail, keyed by attribute key, for the summary grid
-    // and the Measurements card.
+    // Every displayed detail, keyed by attribute key, for the summary grid.
     $detailItems = collect(PropertySchema::displaySections($property))
         ->flatMap(fn ($section) => $section['items'])
         ->keyBy('key');
@@ -35,11 +34,6 @@
             ? ($daysListed === 0 ? __('Listed today') : trans_choice(':count day|:count days', $daysListed, ['count' => $daysListed]))
             : null,
     ]);
-
-    $measurementItems = $detailItems->filter(fn ($item) => $item['key'] === 'square' || in_array($item['type'], ['area', 'length'], true));
-    if (! $measurementItems->has('square') && $property->square) {
-        $measurementItems->prepend(['key' => 'square', 'label' => __('Area'), 'value' => $property->square_text, 'type' => 'column'], 'square');
-    }
 
     $author = $property->author;
     $hasAgent = $author && $author->id;
@@ -264,31 +258,15 @@
                     </div>
                 </section>
 
-                {{-- Building card: the per-type detail sections --}}
+                {{-- SCRUM-127 - Property Details card: the form's sections, in the
+                     form's order, measurements included (no separate card). --}}
                 @php
-                    $buildingHtml = trim(Theme::partial('property-details-sections', [
-                        'property' => $property,
-                        'excludeKeys' => $measurementItems->keys()->all(),
-                    ]));
+                    $detailsHtml = trim(Theme::partial('property-details-sections', ['property' => $property]));
                 @endphp
-                @if ($buildingHtml !== '')
+                @if ($detailsHtml !== '')
                     <section class="property-detail__card property-detail__building">
-                        <h3 class="property-detail__card-title">{{ __('Building') }}</h3>
-                        {!! $buildingHtml !!}
-                    </section>
-                @endif
-
-                @if ($measurementItems->isNotEmpty())
-                    <section class="property-detail__card property-detail__measurements">
-                        <h3 class="property-detail__card-title">{{ __('Measurements') }}</h3>
-                        <div class="property-detail__summary-grid">
-                            @foreach ($measurementItems as $item)
-                                <div class="property-detail__summary-item">
-                                    <b>{{ $item['key'] === 'square' && ! $isHome ? __('Area') : $item['label'] }}</b>
-                                    <p>{{ $item['value'] }}</p>
-                                </div>
-                            @endforeach
-                        </div>
+                        <h3 class="property-detail__card-title">{{ __('Property Details') }}</h3>
+                        {!! $detailsHtml !!}
                     </section>
                 @endif
 

@@ -1528,3 +1528,20 @@ body.modal-open .whatsapp-float {
     padding-top: 0;
     border-top: 0;
 }
+
+/* SCRUM-127 - a form sub-header inside a detail section ("Setbacks", "Garage Parkings"). */
+.property-detail__subheading {
+    grid-column: 1 / -1;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pd-green-dark);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-top: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--pd-border);
+}
+
+.property-detail__summary-grid > .property-detail__subheading:first-child {
+    margin-top: 0;
+}

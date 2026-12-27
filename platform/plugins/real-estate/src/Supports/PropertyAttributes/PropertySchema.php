@@ -181,6 +181,26 @@ class PropertySchema
         return $sections;
     }
 
+    /**
+     * SCRUM-127 - every section of a type's form, in the order the wizard
+     * shows them: Step 1 (basic, Location, specifications, `lead` sections,
+     * the rest - see wizard/partials/information-dynamic) then the Documents
+     * step. The property page / print / review list details in this order.
+     */
+    public static function formSections(?string $code): array
+    {
+        $information = self::stepSections($code);
+        $bySlot = fn (callable $test) => array_filter($information, $test);
+
+        $ordered = $bySlot(fn ($section) => $section['slot'] === 'basic')
+            + $bySlot(fn ($section) => $section['slot'] === 'location')
+            + $bySlot(fn ($section) => $section['slot'] === 'specs')
+            + $bySlot(fn ($section) => ! $section['slot'] && $section['lead']);
+
+        // Then the rest of Step 1 in schema order, then the Documents step.
+        return $ordered + array_diff_key($information, $ordered) + self::stepSections($code, self::STEP_DOCUMENTS);
+    }
+
     /** SCRUM-119 - the free-text location fields every type collects (TypeSchemas::LOCATION). */
     public static function locationFields(): array
     {
@@ -429,10 +449,19 @@ class PropertySchema
         $details = $property->details ?: [];
         $sections = [];
 
-        foreach (self::sections(self::codeForProperty($property)) as $slug => $section) {
+        // SCRUM-127 - the form's sections, in the form's order.
+        foreach (self::formSections(self::codeForProperty($property)) as $slug => $section) {
             $items = [];
+            // A form sub-header ("Setbacks", "Garage Parkings"...) goes on the
+            // first shown value at or after the field it heads, so it isn't
+            // lost when that field was left empty.
+            $pendingSubheading = null;
 
             foreach ($section['fields'] as $key => $definition) {
+                if (isset($section['subheadings'][$key])) {
+                    $pendingSubheading = $section['subheadings'][$key];
+                }
+
                 if (! $includeColumns && $definition['type'] === 'column') {
                     continue;
                 }
@@ -450,7 +479,13 @@ class PropertySchema
                         'label' => __($definition['label']),
                         'value' => $value,
                         'type' => $definition['type'],
+                        'subheading' => null,
                     ];
+
+                    if ($pendingSubheading && $definition['type'] !== 'bool') {
+                        $items[array_key_last($items)]['subheading'] = __($pendingSubheading);
+                        $pendingSubheading = null;
+                    }
                 }
             }
 
