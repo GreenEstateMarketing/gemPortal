@@ -2460,6 +2460,20 @@ html {
     color: var(--pw-green-dark);
 }
 
+/* The `.property-wizard h1-h4 { margin: 0 }` reset above is more specific
+   than these single-class title rules, so their spacing never applied and
+   section titles sat right on their first field / sub-header. Re-assert
+   just the margins at the reset's specificity (colours and fonts are left
+   as they render today). */
+.property-wizard .wizard-block__title,
+.property-wizard .wizard-doc-group__title {
+    margin: 0 0 20px;
+}
+
+.property-wizard .wizard-group-title {
+    margin: 34px 0 6px;
+}
+
 /* "Set-backs" style sub-header inside a field grid. */
 .wizard-subheading {
     padding: 10px 14px;
