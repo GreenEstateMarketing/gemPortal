@@ -757,6 +757,32 @@ class PublicController extends Controller
     }
 
     /**
+     * SCRUM-129 - the top bar's area unit picker: saves the visitor's unit in
+     * their own cookie (never the admin default) and goes back, the same way
+     * changeCurrency() does. {unit} is the URL-safe code (ft2, yards, m2,
+     * marla); the cookie holds the display code (ft², yards, m², marla).
+     */
+    public function changeAreaUnit(Request $request, BaseHttpResponse $response, $unit)
+    {
+        $codes = array_combine(array_keys(area_unit_labels()), array_keys(area_unit_choices()));
+        $areaUnit = is_string($unit) ? ($codes[$unit] ?? null) : null;
+
+        if (! $areaUnit) {
+            return $request->expectsJson()
+                ? $response->setError()->setCode(404)->setMessage(__('Unknown area unit.'))
+                : redirect($this->safePreviousUrl());
+        }
+
+        $cookie = cookie(AREA_UNIT_COOKIE, $areaUnit, 60 * 24 * 365);
+
+        if ($request->expectsJson()) {
+            return response()->json(['error' => false, 'data' => ['area_unit' => $unit]])->withCookie($cookie);
+        }
+
+        return redirect($this->safePreviousUrl())->withCookie($cookie);
+    }
+
+    /**
      * The page the visitor came from, if it is on this site; home otherwise.
      */
     protected function safePreviousUrl(): string

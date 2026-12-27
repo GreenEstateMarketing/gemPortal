@@ -127,8 +127,6 @@
     }
 
     var categoryInput = document.getElementById('properties-filter-category');
-    var unitBox = document.getElementById('properties-filter-unit');
-    var unitSelect = unitBox ? unitBox.querySelector('select') : null;
     var applyBtn = document.getElementById('properties-filters-apply');
     var resetBtn = document.getElementById('properties-filters-reset');
     var badge = document.getElementById('properties-filters-badge');
@@ -180,19 +178,12 @@
 
         var codes = codesFor(chip);
         var typeCode = codes.length === 1 ? codes[0] : null;
-        var hasTypeSection = false;
 
         typeSections.forEach(function (section) {
             var active = section.getAttribute('data-type-code') === typeCode;
             section.hidden = !active;
             setDisabled(section, !active);
-            hasTypeSection = hasTypeSection || active;
         });
-
-        if (unitBox) {
-            unitBox.hidden = !hasTypeSection;
-            setDisabled(unitBox, !hasTypeSection);
-        }
 
         // Property Status only where the picked types record it.
         commonFields.forEach(function (field) {
@@ -220,23 +211,12 @@
         });
     });
 
-    // "(marla)" etc. next to every area range label.
-    function refreshUnitLabels() {
-        var label = unitSelect && unitSelect.selectedOptions[0] ? unitSelect.selectedOptions[0].textContent : '';
-        modal.querySelectorAll('.pf-unit-label').forEach(function (el) {
-            el.textContent = label ? '(' + label + ')' : '';
-        });
-    }
-
-    if (unitSelect) {
-        unitSelect.addEventListener('change', refreshUnitLabels);
-    }
-
-    // Active filters = filled, enabled modal fields (area unit aside) + a picked type.
+    // Active filters = filled, enabled modal fields + a picked type. (SCRUM-129 -
+    // area ranges are in the top bar's unit, labelled server-side.)
     function activeCount() {
         var count = categoryInput.value ? 1 : 0;
         modal.querySelectorAll('input[name^="f["], select[name^="f["]').forEach(function (el) {
-            if (el.disabled || el.name === 'f[area_unit]') {
+            if (el.disabled) {
                 return;
             }
             if (el.type === 'checkbox' ? el.checked : el.value !== '') {
@@ -324,9 +304,6 @@
 
     resetBtn.addEventListener('click', function () {
         modal.querySelectorAll('input[name^="f["], select[name^="f["]').forEach(function (el) {
-            if (el.name === 'f[area_unit]') {
-                return;
-            }
             if (el.type === 'checkbox') {
                 el.checked = false;
             } else {
@@ -348,7 +325,6 @@
     var initialChip = modal.querySelector('.pf-chip.is-active');
     var initialBox = initialChip ? initialChip.closest('[data-group-chips]') : null;
     select(initialBox ? initialBox.getAttribute('data-group-chips') : '', initialChip);
-    refreshUnitLabels();
     refreshBadge();
 })();
 
@@ -480,6 +456,20 @@
         return ' data-price-alt="' + json + '" tabindex="0"';
     }
 
+    // SCRUM-129 - an area tagged with its sq ft, so the top-bar unit switch
+    // (site-header.js) rewrites it in place; the text is in the visitor's
+    // current unit even for data fetched before a switch.
+    function areaHtml(property) {
+        var sqFt = parseFloat(property.square);
+
+        if (isNaN(sqFt) || sqFt <= 0) {
+            return escapeHtml(property.square_text);
+        }
+        var text = (window.gpAreaText && window.gpAreaText(sqFt)) || property.square_text;
+
+        return '<span class="gp-area" data-area-sqft="' + sqFt + '">' + escapeHtml(text) + '</span>';
+    }
+
     function buildPopupHtml(property) {
         var image = property.image
             ? '<img class="properties-map-popup__image" src="' + escapeHtml(property.image) + '" alt="' + escapeHtml(property.name) + '">'
@@ -498,7 +488,7 @@
             meta += '<span><i class="fas fa-bath"></i> ' + escapeHtml(canvasLabel('baths', ':count Baths').replace(':count', property.number_bathroom)) + '</span>';
         }
         if (property.square_text) {
-            meta += '<span><i class="fas fa-ruler-combined"></i> ' + escapeHtml(property.square_text) + '</span>';
+            meta += '<span><i class="fas fa-ruler-combined"></i> ' + areaHtml(property) + '</span>';
         }
         var metaHtml = meta ? '<div class="properties-map-popup__meta">' + meta + '</div>' : '';
 
@@ -559,7 +549,7 @@
             meta += '<span title="' + escapeHtml(canvasLabel('bathrooms', 'Bathrooms')) + '">' + ICONS.bath + escapeHtml(property.number_bathroom) + '</span>';
         }
         if (property.square_text) {
-            meta += '<span title="' + escapeHtml(canvasLabel('area', 'Area')) + '">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('area', 'Area')) + '">' + ICONS.area + areaHtml(property) + '</span>';
         }
 
         var isFav = !!favouriteIds[property.id];
@@ -605,7 +595,7 @@
             meta += '<span title="' + escapeHtml(canvasLabel('bathrooms', 'Bathrooms')) + '">' + ICONS.bath + escapeHtml(canvasLabel('baths', ':count Baths').replace(':count', property.number_bathroom)) + '</span>';
         }
         if (property.square_text) {
-            meta += '<span title="' + escapeHtml(canvasLabel('area', 'Area')) + '">' + ICONS.area + escapeHtml(property.square_text) + '</span>';
+            meta += '<span title="' + escapeHtml(canvasLabel('area', 'Area')) + '">' + ICONS.area + areaHtml(property) + '</span>';
         }
 
         var isFav = !!favouriteIds[property.id];
@@ -1216,8 +1206,13 @@
             return a[0] === b[0] ? (a[1] < b[1] ? -1 : 1) : (a[0] < b[0] ? -1 : 1);
         });
         // Cards carry translated text (badges, area units), so a language
-        // switch mid-session mustn't reuse the other language's results.
-        return (document.documentElement.lang || '') + '|' + pairs.map(function (pair) {
+        // switch mid-session mustn't reuse the other language's results -
+        // nor (SCRUM-129) a top-bar area unit or currency switch: areas,
+        // prices and the area / price filters all follow those.
+        var unitEl = document.querySelector('[data-area-unit]');
+        var currencyEl = document.querySelector('[data-currency]');
+        var display = (unitEl ? unitEl.getAttribute('data-area-unit') : '') + ',' + (currencyEl ? currencyEl.getAttribute('data-currency') : '');
+        return (document.documentElement.lang || '') + '|' + display + '|' + pairs.map(function (pair) {
             return encodeURIComponent(pair[0]) + '=' + encodeURIComponent(pair[1]);
         }).join('&');
     }
@@ -1863,6 +1858,32 @@
         syncUrlFromForm();
         runSearch(buildSearchParams(searchForm), 1);
     }
+
+    // SCRUM-129 - a top-bar area unit switch (no reload; site-header.js
+    // already rewrote the shown areas and the Filters modal labels). Typed
+    // Plot / Covered Area ranges were in the old unit: convert them so they
+    // still mean the same size, and search again - the server reads the new
+    // unit from the visitor's cookie.
+    document.addEventListener('gp:area-unit-change', function (event) {
+        var units = event.detail && event.detail.units;
+        var from = units && units[event.detail.from];
+        var to = units && units[event.detail.to];
+        var changed = false;
+
+        if (!from || !to) {
+            return;
+        }
+        document.querySelectorAll('[data-area-input]').forEach(function (input) {
+            var value = parseFloat(input.value);
+            if (!isNaN(value)) {
+                input.value = String(Math.round(value * from.factor / to.factor * 100) / 100);
+                changed = changed || !input.disabled;
+            }
+        });
+        if (changed) {
+            searchAgain();
+        }
+    });
 
     function applyBoundary(latlngs) {
         showBoundary(latlngs);

@@ -41,6 +41,7 @@ class PropertyPinResource extends PropertyResource
             'address',
             'number_bedroom',
             'number_bathroom',
+            'square',
             'square_text',
             'latitude',
             'longitude',

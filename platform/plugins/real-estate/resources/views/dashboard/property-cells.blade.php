@@ -47,4 +47,4 @@
         —
     @endif
 </td>
-<td data-label="{{ __('Area') }}">{{ $property && $property->square ? $property->square_text : '—' }}</td>
+<td data-label="{{ __('Area') }}">{{ $property && $property->square ? area_html($property->square) : '—' }}</td>

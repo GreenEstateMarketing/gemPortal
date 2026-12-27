@@ -52,8 +52,9 @@
         ));
     }
 
-    $areaUnit = array_key_exists($value('area_unit'), PropertySchema::AREA_INPUT_UNITS) ? $value('area_unit') : 'marla';
-    $areaUnits = array_map(fn ($label) => __($label), area_unit_labels());
+    // SCRUM-129 - area ranges are in the unit picked in the top bar (the
+    // query reads the same unit - PropertyRepository::applyAdvancedFilters()).
+    $areaUnitLabel = __(area_unit_labels()[area_unit_ascii()] ?? 'Sq.ft');
 @endphp
 
 <div class="properties-filters-modal" id="properties-filters-modal" hidden>
@@ -126,18 +127,6 @@
                 </div>
             </section>
 
-            {{-- Area unit, shared by every area range below --}}
-            <div class="pf-unit" id="properties-filter-unit" @if (! $selectedCode || ! SearchFilters::forCode($selectedCode)) hidden @endif>
-                <label>
-                    <span class="pf-field__label">{{ __('Area unit') }}</span>
-                    <select name="f[area_unit]" form="{{ $formId }}">
-                        @foreach ($areaUnits as $unit => $label)
-                            <option value="{{ $unit }}" @selected($areaUnit === $unit)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </label>
-            </div>
-
             {{-- Per-subcategory filters --}}
             @foreach (array_intersect_key(SearchFilters::byCode(), array_flip($offeredCodes)) as $code => $filters)
                 @continue(! isset($categories[$code]))
@@ -167,12 +156,12 @@
                             @switch($spec[0])
                                 @case('range')
                                     <div class="pf-field">
-                                        <span class="pf-field__label">{{ $label }}@if ($suffix) <small>({{ $suffix }})</small>@endif @if ($isArea) <small class="pf-unit-label"></small>@endif</span>
+                                        <span class="pf-field__label">{{ $label }}@if ($suffix) <small>({{ $suffix }})</small>@endif @if ($isArea) <small>(<span data-area-unit-label>{{ $areaUnitLabel }}</span>)</small>@endif</span>
                                         <div class="pf-range">
-                                            <input type="number" min="0" step="any" inputmode="decimal" name="f[{{ $key }}_min]" form="{{ $formId }}" @disabled(! $active)
+                                            <input type="number" min="0" step="any" inputmode="decimal" name="f[{{ $key }}_min]" form="{{ $formId }}" @disabled(! $active) @if ($isArea) data-area-input @endif
                                                 value="{{ $typeValue($key . '_min') }}" placeholder="{{ __('Min') }}" aria-label="{{ $label }} {{ __('Min') }}">
                                             <span class="pf-range__sep" aria-hidden="true">–</span>
-                                            <input type="number" min="0" step="any" inputmode="decimal" name="f[{{ $key }}_max]" form="{{ $formId }}" @disabled(! $active)
+                                            <input type="number" min="0" step="any" inputmode="decimal" name="f[{{ $key }}_max]" form="{{ $formId }}" @disabled(! $active) @if ($isArea) data-area-input @endif
                                                 value="{{ $typeValue($key . '_max') }}" placeholder="{{ __('Max') }}" aria-label="{{ $label }} {{ __('Max') }}">
                                         </div>
                                     </div>

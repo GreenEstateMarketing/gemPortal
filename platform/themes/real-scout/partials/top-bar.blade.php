@@ -2,7 +2,7 @@
     Green utility bar above the shared navbar (partials/site-header.blade.php
     renders it, so it shows on every public page and both dashboards).
     Holds the tagline, contact details, language links and the display-
-    currency picker. The currency picker keeps its gemHeaderCurrency* ids so
+    currency and area unit pickers (SCRUM-129). The currency picker keeps its gemHeaderCurrency* ids so
     js/site-header.js drives it unchanged. Styles live in css/site-header.css.
 --}}
 <div class="top-bar">
@@ -46,7 +46,7 @@
                         // Search box only once the list is long enough to need it.
                         $gemCurrencySearchable = count($gemHeaderCurrencies) > 5;
                     @endphp
-                    <div class="gem-header__currency">
+                    <div class="gem-header__currency" data-currency="{{ $gemHeaderCurrency->title }}">
                         <button type="button" class="gem-header__currency-toggle" id="gemHeaderCurrencyToggle"
                             aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Change currency') }}">
                             @if ($gemFlagUrl = currency_flag_url($gemHeaderCurrency))
@@ -92,6 +92,48 @@
                     </div>
                 @endif
             @endif
+
+            {{-- SCRUM-129 - display area unit: per visitor (app_area_unit cookie,
+                 see helpers/area-units.php), never saved to the database. Same
+                 look and dropdown behaviour as the currency picker. --}}
+            @php
+                $gemAreaUnit = area_unit_ascii();
+                $gemAreaUnits = area_unit_labels();
+            @endphp
+            {{-- data-area-units is read by js/site-header.js to switch areas in
+                 place: sq ft per unit (the settings getDefaultAreaByUnit()
+                 uses), each unit's word as areas print it ("5 marla" /
+                 "5 مرلہ") and its name. An attribute, not an inline script:
+                 the page content may sit inside a Vue template. --}}
+            @php
+                $gemAreaData = [];
+                $gemAreaFactors = area_unit_factors();
+                foreach (area_unit_choices() as $gemAreaStored => $gemAreaLabel) {
+                    $gemAreaData[area_unit_ascii($gemAreaStored)] = [
+                        'factor' => $gemAreaFactors[$gemAreaStored],
+                        'word' => __($gemAreaStored),
+                        'name' => __($gemAreaLabel),
+                        'raw' => $gemAreaStored === 'ft²',
+                    ];
+                }
+            @endphp
+            <div class="gem-header__currency gem-header__area" data-area-unit="{{ $gemAreaUnit }}"
+                data-area-units="{{ json_encode($gemAreaData, JSON_UNESCAPED_UNICODE) }}">
+                <button type="button" class="gem-header__currency-toggle" id="gemHeaderAreaToggle"
+                    aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Change area unit') }}">
+                    <svg class="gem-header__area-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="m7 12 2 2M10 9l2 2M13 6l2 2"/></svg>
+                    <span>{{ __($gemAreaUnits[$gemAreaUnit] ?? 'Sq.ft') }}</span>
+                    <svg class="gem-header__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                <div class="gem-header__currency-menu" id="gemHeaderAreaMenu">
+                    <div class="gem-header__currency-list" role="menu">
+                        @foreach ($gemAreaUnits as $gemAreaCode => $gemAreaLabel)
+                            <a href="{{ route('public.change-area-unit', $gemAreaCode) }}" role="menuitem" rel="nofollow"
+                                class="{{ $gemAreaCode === $gemAreaUnit ? 'is-active' : '' }}">{{ __($gemAreaLabel) }}</a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

@@ -156,10 +156,7 @@
                     </label>
                 @endforeach
 
-                {{-- Site-wide display unit for areas (not a search filter) - the only
-                     place visitors can change it, so it stays. --}}
-                <a href="#" class="hero-search-card__advanced-bar-trigger area-unit hero-search-card__area-unit" id="changeAreaUnitlabel"
-                    data-toggle="modal" data-target="#area_modal">{{ __('Area Unit') }}</a>
+                {{-- SCRUM-129 - the display area unit is picked in the top bar. --}}
             </div>
 
             <div class="listsuggest"></div>
@@ -167,32 +164,7 @@
     </div>
 
     {{-- ============ MODALS ============ --}}
-    {{-- Currency is picked from the site header's dropdown (site-header.blade.php). --}}
-    <div class="modal" id="area_modal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">{{ __('Change Area Unit') }}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('Close') }}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <select class="form-control" id="area_units-val">
-                        @foreach (area_unit_choices() as $areaUnitCode => $areaUnitLabel)
-                            <option value="{{ $areaUnitCode }}" @selected(area_unit() === $areaUnitCode)>{{ __($areaUnitLabel) }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary btn-sm" style="height:29px;"
-                        data-dismiss="modal">{{ __('Close') }}</button>
-                    <button type="button" id="update_area" class="btn btn-primary btn-sm">{{ __('Save changes') }}</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    {{-- Currency and area unit are picked from the top bar (partials/top-bar.blade.php). --}}
     <div class="modal" id="search_map_modal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">

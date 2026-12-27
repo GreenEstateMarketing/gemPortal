@@ -220,7 +220,7 @@
                                     <span><i class="fas fa-bath"></i> {{ $property->number_bathroom }} {{ __('Baths') }}</span>
                                 @endif
                                 @if ($property->square)
-                                    <span><i class="fas fa-ruler-combined"></i> {{ $property->square_text }}</span>
+                                    <span><i class="fas fa-ruler-combined"></i> {{ area_html($property->square) }}</span>
                                 @endif
                             </div>
                         </a>

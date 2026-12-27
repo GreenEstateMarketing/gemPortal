@@ -27,7 +27,7 @@
         __('Property Type') => $property->category ? __($property->category->name) : null,
         __('Building Type') => $buildingType,
         __('Storeys') => $property->number_floor ? number_format($property->number_floor) : null,
-        __('Area') => $property->square ? $property->square_text : null,
+        __('Area') => $property->square ? area_html($property->square) : null,
         __('Title') => $detailItems['ownership_status']['value'] ?? null,
         __('Built In') => $property->built_in ?: null,
         __('Time on GREEN PROPERTIES') => $daysListed !== null
@@ -173,7 +173,7 @@
                             @endif
                             @if ($property->square)
                                 <div class="property-detail__stat">
-                                    <div><i class="fas fa-ruler-combined"></i> {{ $property->square_text }}</div>
+                                    <div><i class="fas fa-ruler-combined"></i> {{ area_html($property->square) }}</div>
                                     <span>{{ __('Area') }}</span>
                                 </div>
                             @endif
@@ -374,7 +374,7 @@
                                             <span><i class="fas fa-bath"></i> {{ number_format($similar->number_bathroom) }}<small>{{ __('Bathrooms') }}</small></span>
                                         @endif
                                         @if ($similar->square)
-                                            <span><i class="fas fa-ruler-combined"></i> {{ $similar->square_text }}<small>{{ __('Area') }}</small></span>
+                                            <span><i class="fas fa-ruler-combined"></i> {{ area_html($similar->square) }}<small>{{ __('Area') }}</small></span>
                                         @endif
                                     </div>
                                 </div>

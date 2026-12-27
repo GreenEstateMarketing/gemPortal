@@ -727,3 +727,55 @@ select,
 textarea {
     font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
+
+/* SCRUM-129 - area unit picker: reuses the currency picker's toggle/menu
+   styles (top-bar.blade.php), only the icon and menu width are its own. */
+.gem-header__area-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+}
+
+.gem-header__area .gem-header__currency-menu {
+    min-width: 140px;
+}
+
+@media (max-width: 576px) {
+    /* Room for language + currency + unit on a phone: no unit icon, and
+       tighter gaps than the rules above. */
+    .gem-header__area-icon {
+        display: none;
+    }
+
+    .top-bar__right {
+        gap: 10px;
+    }
+
+    .top-bar__contact + .top-bar__contact,
+    .gem-header__locale {
+        padding-left: 10px;
+    }
+
+    [dir="rtl"] .top-bar__contact + .top-bar__contact,
+    [dir="rtl"] .gem-header__locale {
+        padding-left: 0;
+        padding-right: 10px;
+    }
+
+    .gem-header__currency-toggle {
+        gap: 4px;
+        padding: 3px 6px;
+    }
+}
+
+@media (max-width: 360px) {
+    /* Very narrow phones: the email icon goes (the phone stays). */
+    .top-bar__contact[href^="mailto:"] {
+        display: none;
+    }
+
+    .top-bar__contact[href^="mailto:"] + .gem-header__locale,
+    .top-bar__contact + .top-bar__contact {
+        padding-left: 10px;
+    }
+}

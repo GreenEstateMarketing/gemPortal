@@ -446,6 +446,12 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                 'uses' => 'PublicController@changeCurrency',
             ]);
 
+            // SCRUM-129 - the top bar's area unit picker (per visitor, like currency).
+            Route::get('area-unit/switch/{unit}', [
+                'as' => 'public.change-area-unit',
+                'uses' => 'PublicController@changeAreaUnit',
+            ]);
+
             Route::group(['as' => 'public.account.'], function () {
 
                 Route::group(['middleware' => ['account.guest']], function () {

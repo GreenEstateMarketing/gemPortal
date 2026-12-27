@@ -61,7 +61,7 @@
                                             <span title="{{ __('Bathrooms') }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4a2 2 0 0 0-2 2v5H3v2c0 2.2 1.3 4.1 3.2 4.8L5.5 20h2l.6-2h7.8l.6 2h2l-.7-2.2A5.1 5.1 0 0 0 21 13v-2H7V6h2V5a1 1 0 0 0-1-1H7z"/></svg>{{ $card['number_bathroom'] }}</span>
                                         @endif
                                         @if ($card['square_text'])
-                                            <span title="{{ __('Area') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>{{ $card['square_text'] }}</span>
+                                            <span title="{{ __('Area') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>{{ area_html($card['square'], $card['square_text']) }}</span>
                                         @endif
                                     </span>
                                 @endif

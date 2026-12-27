@@ -7,7 +7,10 @@
      data-property-id="{{ $property->id }}"
      data-upload-url="{{ $uploadUrl }}"
      data-finalize-url="{{ $stepUrls['finalize'] }}"
-     data-csrf-token="{{ csrf_token() }}">
+     data-csrf-token="{{ csrf_token() }}"
+     {{-- Areas are typed in the visitor's unit here, so the top-bar unit
+          picker reloads the page instead of switching in place (SCRUM-129). --}}
+     data-area-unit-reload>
 
     <div class="property-wizard__intro">
         <span class="property-wizard__eyebrow">{{ __('List Your Property With Confidence') }}</span>

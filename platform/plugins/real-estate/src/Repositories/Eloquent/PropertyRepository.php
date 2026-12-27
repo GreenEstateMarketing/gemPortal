@@ -896,9 +896,9 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
     protected function applyAdvancedFilters($query, array $input, $categoryId)
     {
         $codes = $this->searchCategoryCodes($categoryId);
-        $areaUnit = array_key_exists((string) ($input['area_unit'] ?? ''), PropertySchema::AREA_INPUT_UNITS)
-            ? $input['area_unit']
-            : 'ft2';
+        // SCRUM-129 - area ranges are typed in the unit picked in the top bar
+        // (the Filters modal labels them with it); any f[area_unit] is ignored.
+        $areaUnit = area_unit_ascii();
 
         // --- Common filters -------------------------------------------------
         $common = SearchFilters::commonFor($codes);

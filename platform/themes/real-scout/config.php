@@ -109,7 +109,7 @@ return [
             $theme->asset()->add('choices-css', 'https://cdn.jsdelivr.net/gh/bbbootstrap/libraries@main/choices.min.css', [], []);
             $theme->asset()->usePath()->add('theme-css', 'css/theme-css.css', [], [], $version);
             $theme->asset()->usePath()->add('site-footer-css', 'css/home-page-new/site-footer.css', [], [], $version);
-            $theme->asset()->usePath()->add('site-header-css', 'css/site-header.css', [], [], $version);
+            $theme->asset()->usePath()->add('site-header-css', 'css/site-header.css', [], [], @filemtime(public_path('themes/real-scout/css/site-header.css')) ?: $version);
             // Property price "other currencies" tooltip. Versioned by its own
             // file time so an edit reaches visitors without an app.js change.
             $theme->asset()->usePath()->add('price-tooltip-css', 'css/price-tooltip.css', [], [], @filemtime(public_path('themes/real-scout/css/price-tooltip.css')) ?: $version);
@@ -164,7 +164,7 @@ return [
                 $theme->asset()->usePath()->add('properties-search-css', 'css/home-page-new/properties-search.css', [], [], $version);
                 $theme->asset()->usePath()->add('properties-map-css', 'css/home-page-new/properties-map.css', [], [], $version);
                 $theme->asset()->add('properties-fonts-css', 'https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;500;600;700&display=swap', [], []);
-                $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js', 'markercluster-js'], [], $version);
+                $theme->asset()->container('footer')->usePath()->add('properties-map-js', 'js/new-home-page/properties-map.js', ['leaflet-js', 'markercluster-js'], [], @filemtime(public_path('themes/real-scout/js/new-home-page/properties-map.js')) ?: $version);
             }
 
             // "How It Works" (Buyer) standalone page - same stable-route-name
@@ -211,7 +211,7 @@ return [
             $theme->asset()->container('footer')->usePath()->add('waypoints-js', 'libraries/jquery.waypoints.min.js');
             //if(Route::current() && Route::current()->getName()!="public.property.show")
         
-            $theme->asset()->container('footer')->usePath()->add('site-header-js', 'js/site-header.js', [], [], $version);
+            $theme->asset()->container('footer')->usePath()->add('site-header-js', 'js/site-header.js', [], [], @filemtime(public_path('themes/real-scout/js/site-header.js')) ?: $version);
             $theme->asset()->container('footer')->usePath()->add('price-tooltip-js', 'js/price-tooltip.js', [], [], @filemtime(public_path('themes/real-scout/js/price-tooltip.js')) ?: $version);
             $theme->asset()->container('footer')->usePath()->add('app-js', 'js/app.js', [], [], $version);
             // 'components-js' (the theme's own Vue bundle, js/components.js, 1.1MB)

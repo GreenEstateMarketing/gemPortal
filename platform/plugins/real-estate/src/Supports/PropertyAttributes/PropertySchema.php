@@ -480,6 +480,7 @@ class PropertySchema
                         'value' => $value,
                         'type' => $definition['type'],
                         'subheading' => null,
+                        'sqft' => self::areaSqFt($property, $details, $key, $definition, $value),
                     ];
 
                     if ($pendingSubheading && $definition['type'] !== 'bool') {
@@ -577,6 +578,27 @@ class PropertySchema
             default:
                 return (string) $value;
         }
+    }
+
+    /**
+     * SCRUM-129 - the stored sq ft behind an area value shown in the
+     * visitor's unit, so the page can tag it (area_html()) for the top-bar
+     * unit switch. Null for anything else, or when a fill override ("Not
+     * applicable"...) replaced the number.
+     */
+    protected static function areaSqFt(Property $property, array $details, string $key, array $definition, string $value): ?float
+    {
+        if ($definition['type'] === 'column') {
+            $sqFt = ($definition['format'] ?? null) === 'area' ? $property->getAttribute($definition['column']) : null;
+        } else {
+            $sqFt = $definition['type'] === 'area' ? ($details[$key] ?? null) : null;
+        }
+
+        if (! is_numeric($sqFt) || self::formatArea((float) $sqFt) !== $value) {
+            return null;
+        }
+
+        return (float) $sqFt;
     }
 
     public static function formatArea(float $sqFt): string

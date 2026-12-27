@@ -81,3 +81,59 @@ if (!function_exists('area_unit')) {
         return default_area_unit();
     }
 }
+
+if (!function_exists('area_unit_ascii')) {
+    /**
+     * SCRUM-129 - the visitor's unit as its URL-safe code (ft2, yards, m2,
+     * marla - the keys of area_unit_labels()), for the top-bar switch links
+     * and the /properties area filters. area_unit_choices() is in the same
+     * order, so the two lists map one-to-one.
+     */
+    function area_unit_ascii(?string $unit = null): string
+    {
+        $map = array_combine(array_keys(area_unit_choices()), array_keys(area_unit_labels()));
+
+        return $map[$unit ?? area_unit()] ?? 'ft2';
+    }
+}
+
+if (!function_exists('area_unit_factors')) {
+    /**
+     * Sq ft per display unit - the same settings getDefaultAreaByUnit()
+     * divides by, so the top-bar switch (js/site-header.js) converts areas
+     * in the browser to exactly what a page load would print.
+     *
+     * @return array<string, float>
+     */
+    function area_unit_factors(): array
+    {
+        return [
+            'ft²' => 1.0,
+            'yards' => (float) setting('real_estate_yards_to_sq_ft', 9) ?: 9.0,
+            'm²' => (float) setting('real_estate_sqaure_feet_unit_to_square_meter', 10.764) ?: 10.764,
+            'marla' => (float) setting('real_estate_sqaure_feet_unit_to_marla', 225) ?: 225.0,
+        ];
+    }
+}
+
+if (!function_exists('area_html')) {
+    /**
+     * An area (stored sq ft) in the visitor's unit, tagged with its sq ft
+     * value so the top-bar unit switch can rewrite it in place without a
+     * reload. Returns an HtmlString, so `{{ area_html(...) }}` prints the
+     * tag; the text is escaped here.
+     */
+    function area_html($sqFt, ?string $text = null): \Illuminate\Support\HtmlString
+    {
+        $sqFt = (float) $sqFt;
+
+        if ($text === null) {
+            $unit = area_unit();
+            $text = (function_exists('getDefaultAreaByUnit') ? getDefaultAreaByUnit($sqFt, $unit) : $sqFt) . ' ' . __($unit);
+        }
+
+        return new \Illuminate\Support\HtmlString(
+            '<span class="gp-area" data-area-sqft="' . e((string) $sqFt) . '">' . e($text) . '</span>'
+        );
+    }
+}

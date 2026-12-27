@@ -35,7 +35,8 @@
                     @endif
                     <div class="property-detail__summary-item {{ $item['type'] === 'textarea' ? 'property-detail__summary-item--wide' : '' }}">
                         <b>{{ $item['label'] }}</b>
-                        <p>{{ $item['value'] }}</p>
+                        {{-- SCRUM-129 - areas tagged for the top-bar unit switch --}}
+                        <p>{{ isset($item['sqft']) ? area_html($item['sqft'], $item['value']) : $item['value'] }}</p>
                     </div>
                 @endforeach
             </div>
