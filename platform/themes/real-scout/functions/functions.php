@@ -1000,8 +1000,9 @@ if (! function_exists('gem_search_room_options')) {
         $options = [];
         foreach (['1' => '1', '2' => '2', '3' => '3', '4' => '4', '5' => '5+'] as $value => $count) {
             $options[$value] = $count . ' ' . ($kind === 'bath'
-                ? ($value === '1' ? __('Bath') : __('Baths'))
-                : ($value === '1' ? __('Bed') : __('Beds')));
+                // PHP turns the '1' key into int 1, so compare the count.
+                ? ($count === '1' ? __('Bath') : __('Baths'))
+                : ($count === '1' ? __('Bed') : __('Beds')));
         }
 
         return $options;

@@ -19,6 +19,7 @@ namespace Botble\RealEstate\Supports\PropertyAttributes;
  *             select -> f[key]  (options from AttributeRegistry)
  *             bool   -> f[key]=1 (only listings with the feature)
  *             text   -> f[key]  ("contains")
+ *             rooms  -> f[key]  1-4 exactly, 5 = "5+" (Bedrooms / Bathrooms)
  *  - label    optional per-type label (defaults to the registry label).
  *
  * A `|` key ("glass_front|display_window") is one checkbox matching
@@ -31,15 +32,16 @@ class SearchFilters
         'square' => ['column' => 're_properties.square', 'type' => 'area', 'label' => 'Area'],
         'number_floor' => ['column' => 're_properties.number_floor', 'type' => 'int', 'label' => 'Floors'],
         'built_in' => ['column' => 're_properties.built_in', 'type' => 'year', 'label' => 'Construction Year'],
+        // SCRUM-128 - moved here from the search bar, for the types that record them.
+        'number_bedroom' => ['column' => 're_properties.number_bedroom', 'type' => 'int', 'label' => 'Bedrooms'],
+        'number_bathroom' => ['column' => 're_properties.number_bathroom', 'type' => 'int', 'label' => 'Bathrooms'],
     ];
 
     /** Shown for every search, whatever the category. */
     public const COMMON = [
         'listed_since' => ['listed_since', 'Listed Since'],
         'construction_status' => ['select', 'Property Status'],
-        'ownership_status' => ['select', 'Ownership / Title'],
         'keywords' => ['keywords', 'Keywords'],
-        'open_house' => ['open_house', 'Open Houses Only'],
     ];
 
     /** "Listed Since" choices: value => days. */
@@ -53,7 +55,7 @@ class SearchFilters
     /**
      * Common filters that make sense for the given category codes: a
      * details-backed one (Property Status, Ownership) only shows when at
-     * least one of those types records it - e.g. ownership is a plot field.
+     * least one of those types records it - e.g. Plots have no Property Status.
      * No codes (no category picked) = all of them.
      */
     public static function commonFor(array $codes = []): array
@@ -64,7 +66,7 @@ class SearchFilters
 
         return array_filter(self::COMMON, function ($spec, $key) use ($codes) {
             if (! AttributeRegistry::get($key)) {
-                return true; // listed_since, keywords, open_house - not details fields
+                return true; // listed_since, keywords - not details fields
             }
 
             foreach ($codes as $code) {
@@ -97,6 +99,12 @@ class SearchFilters
 
         // SCRUM-123 - the Commercial Property forms: every Unit / Office /
         // Apartment is in a building, so they share its location filters.
+        // SCRUM-128 - Bedrooms / Bathrooms, for the forms that collect them.
+        $rooms = [
+            'number_bedroom' => ['rooms'],
+            'number_bathroom' => ['rooms'],
+        ];
+
         $inBuilding = [
             'square' => ['range', 'Covered Area'],
             'loc_project' => ['text', 'Project Name / Location'],
@@ -125,7 +133,7 @@ class SearchFilters
                 'furnishing_status' => ['select'],
                 'separate_entrance' => ['bool'],
             ],
-            'APARTMENT' => $inBuilding + [
+            'APARTMENT' => $rooms + $inBuilding + [
                 'furnishing_status' => ['select'],
                 'corner_apartment' => ['bool'],
                 'balconies' => ['min'],
@@ -139,56 +147,11 @@ class SearchFilters
                 'number_of_apartments' => ['min'],
                 'passenger_lifts' => ['min'],
             ],
-            'APARTMENT_BUILDING_UNIT' => $inBuilding + [
+            'APARTMENT_BUILDING_UNIT' => $rooms + $inBuilding + [
                 'furnishing_status' => ['select'],
             ],
-            'FACTORY' => [
-                'factory_type' => ['select'],
-                'square' => ['range', 'Total Factory Area'],
-                'covered_area' => ['range'],
-                'land_area' => ['range'],
-                'power_load' => ['range'],
-                'machinery_available' => ['bool', 'Machinery Available'],
-                'loading_docks' => ['bool'],
-                'truck_access' => ['bool'],
-                'built_in' => ['range'],
-            ],
-            'INDUSTRIAL' => [
-                'industrial_property_type' => ['select'],
-                'square' => ['range', 'Total Area'],
-                'covered_area' => ['range'],
-                'industrial_zone|industrial_estate' => ['text', 'Industrial Zone / Estate'],
-                'power_load' => ['range'],
-                'three_phase_electricity' => ['bool'],
-                'gas' => ['bool', 'Gas Availability'],
-                'machinery_available' => ['bool', 'Machinery Availability'],
-                'truck_access' => ['bool'],
-                'noc_status' => ['select', 'NOC / Approval Status'],
-            ],
-            'SHOP' => [
-                'shop_type' => ['select'],
-                'square' => ['range', 'Shop Area'],
-                'front_width' => ['range'],
-                'floor_number' => ['range'],
-                'building_name' => ['text', 'Building / Mall Name'],
-                'glass_front|display_window' => ['bool', 'Glass Front / Display Window'],
-                'main_road_facing' => ['bool'],
-                'mall_facing' => ['bool'],
-                'parking_spaces' => ['min'],
-            ],
-            'FLAT' => [
-                'flat_type' => ['select'],
-                'square' => ['range', 'Total Covered Area'],
-                'floor_number' => ['range'],
-                'total_building_floors' => ['range'],
-                'furnishing' => ['select', 'Furnishing Status'],
-                'balcony|terrace' => ['bool', 'Balcony / Terrace'],
-                'parking_spaces' => ['min'],
-                'lift' => ['bool', 'Lift / Elevator'],
-                'built_in' => ['range'],
-            ],
             // SCRUM-122 - the Residential House form's fields.
-            'HOUSE' => [
+            'HOUSE' => $rooms + [
                 'square' => ['range', 'Plot Area'],
                 'covered_area' => ['range', 'House Covered Area'],
                 'loc_project' => ['text', 'Project Name / Location'],

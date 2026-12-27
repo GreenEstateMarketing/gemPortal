@@ -194,7 +194,7 @@
             setDisabled(unitBox, !hasTypeSection);
         }
 
-        // Property Status / Ownership only where the picked types record them.
+        // Property Status only where the picked types record it.
         commonFields.forEach(function (field) {
             var recordedBy = (field.getAttribute('data-common-codes') || '').split(',');
             var show = !codes.length || codes.some(function (c) { return recordedBy.indexOf(c) !== -1; });

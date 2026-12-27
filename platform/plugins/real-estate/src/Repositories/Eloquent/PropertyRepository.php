@@ -908,11 +908,9 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
             $query = $query->where('re_properties.date_published', '>=', now()->subDays((int) $days));
         }
 
-        foreach (['construction_status', 'ownership_status'] as $key) {
-            $value = (string) ($input[$key] ?? '');
-            if (isset($common[$key]) && array_key_exists($value, SearchFilters::optionsOf($key))) {
-                $query = $query->whereRaw($this->detailText($key) . ' = ?', [$value]);
-            }
+        $status = (string) ($input['construction_status'] ?? '');
+        if (isset($common['construction_status']) && array_key_exists($status, SearchFilters::optionsOf('construction_status'))) {
+            $query = $query->whereRaw($this->detailText('construction_status') . ' = ?', [$status]);
         }
 
         $keywords = trim(mb_substr((string) ($input['keywords'] ?? ''), 0, 100));
@@ -923,10 +921,6 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                     ->orWhere('re_properties.description', 'LIKE', $like)
                     ->orWhere('re_properties.location', 'LIKE', $like);
             });
-        }
-
-        if (isset($common['open_house']) && filter_var($input['open_house'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-            $query = $query->whereRaw("JSON_CONTAINS(COALESCE(JSON_EXTRACT(re_properties.details, '$.viewing_options'), JSON_ARRAY()), '\"open_house\"')");
         }
 
         // --- Subcategory filters (one subcategory picked) -------------------
@@ -971,6 +965,15 @@ class PropertyRepository extends RepositoriesAbstract implements PropertyInterfa
                                 $q->orWhereRaw($this->detailText($part) . " = 'true'");
                             }
                         });
+                    }
+
+                    break;
+
+                case 'rooms':
+                    // SCRUM-128 - like the old search-bar Beds / Baths: 1-4 exactly, 5 = "5+".
+                    $count = (int) ($input[$key] ?? 0);
+                    if ($count >= 1 && $count <= 5) {
+                        $query = $query->where(SearchFilters::COLUMNS[$keys[0]]['column'], $count === 5 ? '>=' : '=', $count);
                     }
 
                     break;

@@ -4,7 +4,7 @@
     What it shows comes from SearchFilters (plugins/real-estate/.../PropertyAttributes):
       - a property-type picker (All + the offered groups and their subcategory chips, from OfferedCategories)
         writing the search's category_id,
-      - the common filters (always; Property Status / Ownership only for the
+      - the common filters (always; Property Status only for the
         types that record them),
       - the picked subcategory's own filters (every type's section is rendered
         here and hidden; js/new-home-page/properties-map.js shows the right one).
@@ -106,7 +106,7 @@
                         </select>
                     </label>
 
-                    @foreach (['construction_status', 'ownership_status'] as $key)
+                    @foreach (['construction_status'] as $key)
                         <label class="pf-field" data-common-codes="{{ implode(',', $commonCodes[$key]) }}">
                             <span class="pf-field__label">{{ __(SearchFilters::COMMON[$key][1]) }}</span>
                             <select name="f[{{ $key }}]" form="{{ $formId }}">
@@ -122,11 +122,6 @@
                         <span class="pf-field__label">{{ __('Keywords') }}</span>
                         <input type="text" name="f[keywords]" form="{{ $formId }}" value="{{ $value('keywords') }}" maxlength="100"
                             placeholder="{{ __('e.g. corner, furnished, near park') }}">
-                    </label>
-
-                    <label class="pf-check pf-field--wide">
-                        <input type="checkbox" name="f[open_house]" value="1" form="{{ $formId }}" @checked($value('open_house') === '1')>
-                        <span>{{ __('Open Houses Only') }}</span>
                     </label>
                 </div>
             </section>
@@ -198,6 +193,19 @@
                                             <option value="">{{ __('Any') }}</option>
                                             @foreach (SearchFilters::optionsOf($key) as $option => $optionLabel)
                                                 <option value="{{ $option }}" @selected($typeValue($key) === (string) $option)>{{ __($optionLabel) }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    @break
+
+                                @case('rooms')
+                                    {{-- SCRUM-128 - Bedrooms / Bathrooms, same choices as the old search-bar dropdowns. --}}
+                                    <label class="pf-field">
+                                        <span class="pf-field__label">{{ $label }}</span>
+                                        <select name="f[{{ $key }}]" form="{{ $formId }}" @disabled(! $active)>
+                                            <option value="">{{ __('Any') }}</option>
+                                            @foreach (gem_search_room_options($key === 'number_bathroom' ? 'bath' : 'bed') as $option => $optionLabel)
+                                                <option value="{{ $option }}" @selected($typeValue($key) === (string) $option)>{{ $optionLabel }}</option>
                                             @endforeach
                                         </select>
                                     </label>

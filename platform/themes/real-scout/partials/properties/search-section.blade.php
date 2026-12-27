@@ -2,8 +2,8 @@
     /properties search bar (Green Properties redesign, phase 2).
 
     One-row bar: free-text location, Transaction Type, Min/Max Price,
-    Beds, Baths, Search and a "Filters" button that opens an (for now
-    empty) modal - the modal's contents come in a later phase.
+    Search and a "Filters" button that opens the Filters modal. SCRUM-128 -
+    Beds / Baths live in the modal, only for the types that record them.
 
     Submitted via AJAX by js/new-home-page/properties-map.js (same
     public.ajax.properties "mapsearch" endpoint as before) and also works
@@ -56,8 +56,6 @@
     // Shared with the home page search card (theme functions.php), so a
     // search started there arrives here with the same options selected.
     $priceOptions = gem_search_price_options();
-    $bedOptions = gem_search_room_options('bed');
-    $bathOptions = gem_search_room_options('bath');
 
     // Home-page search fields this bar doesn't show (yet) - passed through.
     // category_id lives in the Filters modal (properties/filters-modal).
@@ -126,26 +124,6 @@
                         <option value="">{{ __('Max Price') }}</option>
                         @foreach ($priceOptions as $step => $label)
                             <option value="{{ $step }}" @selected((string) request('max_price') === (string) $step)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </label>
-
-                <label class="properties-search__select">
-                    <span class="sr-only">{{ __('Beds') }}</span>
-                    <select name="bedroom">
-                        <option value="">{{ __('Beds') }}</option>
-                        @foreach ($bedOptions as $value => $label)
-                            <option value="{{ $value }}" @selected((string) request('bedroom') === (string) $value)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </label>
-
-                <label class="properties-search__select">
-                    <span class="sr-only">{{ __('Baths') }}</span>
-                    <select name="bathroom">
-                        <option value="">{{ __('Baths') }}</option>
-                        @foreach ($bathOptions as $value => $label)
-                            <option value="{{ $value }}" @selected((string) request('bathroom') === (string) $value)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </label>

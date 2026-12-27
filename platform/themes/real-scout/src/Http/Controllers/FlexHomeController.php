@@ -250,9 +250,9 @@ class FlexHomeController extends PublicController
      * Progressively drops filters and retries, so "You might also be
      * interested in" can offer the closest non-empty result set instead of
      * ever being left empty itself - area -> city -> country for location,
-     * then (since price/bedroom/bathroom/etc can just as easily be what's
+     * then (since price/floor/etc can just as easily be what's
      * filtering everything out, even once location is as broad as it gets)
-     * price range -> bedroom -> bathroom -> floor -> area/unit -> category
+     * price range -> floor -> area/unit -> category
      * -> buy/rent, each step reusing whatever the previous step already
      * dropped. The last step drops everything, which can only still be
      * empty if there are literally zero published properties on the site.
@@ -338,8 +338,6 @@ class FlexHomeController extends PublicController
         // close to the original search as the data allows.
         $relaxGroups = [
             ['min_price', 'max_price'],
-            ['bedroom'],
-            ['bathroom'],
             ['floor'],
             ['min_square', 'max_square', 'unit'],
             ['category_id'],
@@ -443,6 +441,11 @@ class FlexHomeController extends PublicController
                 unset($request['property_type']);
                 $pinsOnly = $request->boolean('pins');
                 unset($request['pins']);
+                // SCRUM-128 - Beds / Baths left the search bar for the Filters
+                // modal (f[number_bedroom] / f[number_bathroom], only for the
+                // types that record them); an old ?bedroom= link mustn't filter
+                // by a value the visitor can't see.
+                unset($request['bedroom'], $request['bathroom']);
 
                 // pins=1: the map's markers for the visible area - real pins,
                 // or server-side clusters with true counts when there are too

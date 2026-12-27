@@ -4,7 +4,7 @@
     Included from:  home-page-new/header.blade.php, inside the hero section
 
     Fields match the /properties search bar's basic filters (free-text
-    location, Min/Max Price, Beds, Baths - shared option lists in theme
+    location, Min/Max Price - shared option lists in theme
     functions.php) plus this card's own Buy/Rent/Projects tabs and Property
     Type picker. The tabs and the Property Type popover keep their original
     ids/classes because app.js / scripts.js drive them (tab switching,
@@ -130,6 +130,8 @@
             </div>
 
             {{-- ============ BASIC FILTERS ============
+                 SCRUM-128 - no Beds / Baths: those are in the /properties
+                 Filters modal, for the types that record them.
                  The same basic filters as the /properties search bar, with the
                  same option values (theme functions.php), so a search started
                  here arrives on /properties with them preselected. --}}
@@ -138,8 +140,6 @@
                 $basicFilters = [
                     'min_price' => [__('Min Price'), $priceOptions],
                     'max_price' => [__('Max Price'), $priceOptions],
-                    'bedroom' => [__('Beds'), gem_search_room_options('bed')],
-                    'bathroom' => [__('Baths'), gem_search_room_options('bath')],
                 ];
             @endphp
             <div class="hero-search-card__basic">
