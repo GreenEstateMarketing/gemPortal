@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Models;
 
+use Botble\RealEstate\Supports\SpatialSql;
 use Botble\RealEstate\Models\Concerns\DefersSignatureColumn;
 use App\Models\Rating;
 use Botble\Base\Supports\Avatar;
@@ -251,7 +252,7 @@ class Account extends Authenticatable
     public function scopeCoveringPoint($query, $longitude, $latitude)
     {
         return $query->whereNotNull('agent_area')->whereRaw(
-            "ST_CONTAINS(agent_area, ST_GeomFromText(?, 4326, 'axis-order=long-lat'))",
+            'ST_CONTAINS(agent_area, ' . SpatialSql::geomFromText('?') . ')',
             ['POINT(' . $longitude . ' ' . $latitude . ')']
         );
     }

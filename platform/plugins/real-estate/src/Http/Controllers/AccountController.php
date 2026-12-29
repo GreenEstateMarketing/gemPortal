@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Http\Controllers;
 
+use Botble\RealEstate\Supports\SpatialSql;
 use Botble\Base\Events\CreatedContentEvent;
 use Botble\Base\Events\DeletedContentEvent;
 use Botble\Base\Events\UpdatedContentEvent;
@@ -144,7 +145,7 @@ class AccountController extends BaseController
                 // store()/update() for the counterpart write, and the
                 // corresponding property-side ST_Contains query in
                 // PropertyWizardController).
-                $ap = "ST_GeomFromText('" . rtrim($po, ',') . "))',4326,'axis-order=long-lat')";
+                $ap = SpatialSql::geomFromText("'" . rtrim($po, ',') . "))'");
 
             } else {
 
@@ -156,7 +157,7 @@ class AccountController extends BaseController
                 // store()/update() for the counterpart write, and the
                 // corresponding property-side ST_Contains query in
                 // PropertyWizardController).
-                $ap = "ST_GeomFromText('" . rtrim($kp, ',') . "))',4326,'axis-order=long-lat')";
+                $ap = SpatialSql::geomFromText("'" . rtrim($kp, ',') . "))'");
             }
         } catch (\Throwable $exception) {
             Log::error($exception);
@@ -288,7 +289,7 @@ class AccountController extends BaseController
 
             // Explicit axis-order avoids MySQL 8's default lat-first axis
             // interpretation for SRID 4326 (see the store() method above).
-            $geom = DB::raw("ST_GeomFromText('{$wkt}',4326,'axis-order=long-lat')");
+            $geom = DB::raw(SpatialSql::geomFromText("'{$wkt}'"));
         } catch (\Throwable $exception) {
             Log::error($exception);
 
@@ -420,7 +421,7 @@ class AccountController extends BaseController
                 $kp = 'MultiPolygon((';
             //'MultiPolygon(((0 0,0 3,3 3,3 0,0 0),(1 1,1 2,2 2,2 1,1 1)))';
             //MultiPolygon(('(33.636439241201 70.973612444285,33.723290719941 71.62180580366,33.636439241201 70.973612444285),(33.7735330363 72.28098549116,35.225962172694 73.277578568501,34.951777200511 74.716787552876,34.721834185944 74.041128373189,33.7735330363 72.28098549116)))',4326)
-            $ap = 'ST_GeomFromText(';
+            $ap = '';
             $mo = '';
             $first = '';
             foreach ($data as $k => $item) {
@@ -472,7 +473,7 @@ class AccountController extends BaseController
             // store()/update() for the counterpart write, and the
             // corresponding property-side ST_Contains query in
             // PropertyWizardController).
-            $ap .= "',4326,'axis-order=long-lat')";
+            $ap = SpatialSql::geomFromText($ap . "'");
             } else {
                 /*$kp .= "'";
 
@@ -489,7 +490,7 @@ class AccountController extends BaseController
             // store()/update() for the counterpart write, and the
             // corresponding property-side ST_Contains query in
             // PropertyWizardController).
-            $ap .= "',4326,'axis-order=long-lat')";
+            $ap = SpatialSql::geomFromText($ap . "'");
 
             }
             //DB::raw('ST_GeomFromText(agent_area) as agent_area')

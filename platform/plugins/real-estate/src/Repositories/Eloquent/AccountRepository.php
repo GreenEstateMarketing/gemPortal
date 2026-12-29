@@ -2,6 +2,7 @@
 
 namespace Botble\RealEstate\Repositories\Eloquent;
 
+use Botble\RealEstate\Supports\SpatialSql;
 use Botble\RealEstate\Enums\ModerationStatusEnum;
 use Botble\RealEstate\Models\Property;
 use Botble\RealEstate\Repositories\Interfaces\AccountInterface;
@@ -127,7 +128,7 @@ class AccountRepository extends RepositoriesAbstract implements AccountInterface
             // an approximation at agent-coverage-area scale. Agents with no
             // coverage area yet sort after everyone with a computed
             // distance, instead of dropping out of the results.
-            $centroid = 'ST_Centroid(ST_SRID(agent_area, 0))';
+            $centroid = SpatialSql::centroid('agent_area');
             $this->model = $this->model->selectRaw(
                 're_accounts.*, ' .
                 'CASE WHEN agent_area IS NOT NULL THEN (' .
