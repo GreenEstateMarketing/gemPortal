@@ -116,6 +116,27 @@ if (!function_exists('area_unit_factors')) {
     }
 }
 
+if (!function_exists('area_unit_word')) {
+    /**
+     * The word printed after an area number ("1800 ft²", "200 sq. yards",
+     * "5 marla") for a display unit code (a key of area_unit_choices()).
+     * The codes double as words for every unit except square yards, whose
+     * code is a bare "yards". Translated for the page language unless
+     * $translate is false (the contract stays English).
+     */
+    function area_unit_word(string $unit, bool $translate = true): string
+    {
+        $word = [
+            'ft²' => 'ft²',
+            'yards' => 'sq. yards',
+            'm²' => 'm²',
+            'marla' => 'marla',
+        ][$unit] ?? $unit;
+
+        return $translate ? __($word) : $word;
+    }
+}
+
 if (!function_exists('area_html')) {
     /**
      * An area (stored sq ft) in the visitor's unit, tagged with its sq ft
@@ -129,7 +150,7 @@ if (!function_exists('area_html')) {
 
         if ($text === null) {
             $unit = area_unit();
-            $text = (function_exists('getDefaultAreaByUnit') ? getDefaultAreaByUnit($sqFt, $unit) : $sqFt) . ' ' . __($unit);
+            $text = (function_exists('getDefaultAreaByUnit') ? getDefaultAreaByUnit($sqFt, $unit) : $sqFt) . ' ' . area_unit_word($unit);
         }
 
         return new \Illuminate\Support\HtmlString(

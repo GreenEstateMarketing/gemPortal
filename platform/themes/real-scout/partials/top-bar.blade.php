@@ -111,7 +111,7 @@
                 foreach (area_unit_choices() as $gemAreaStored => $gemAreaLabel) {
                     $gemAreaData[area_unit_ascii($gemAreaStored)] = [
                         'factor' => $gemAreaFactors[$gemAreaStored],
-                        'word' => __($gemAreaStored),
+                        'word' => area_unit_word($gemAreaStored),
                         'name' => __($gemAreaLabel),
                         'raw' => $gemAreaStored === 'ft²',
                     ];

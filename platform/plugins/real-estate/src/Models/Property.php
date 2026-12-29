@@ -216,7 +216,7 @@ class Property extends BaseModel
         // ("5 marla" / "5 مرلہ"). squareTextIn() stays English for the contract.
         $unit = area_unit();
 
-        return getDefaultAreaByUnit($this->square, $unit) . ' ' . __($unit);
+        return getDefaultAreaByUnit($this->square, $unit) . ' ' . area_unit_word($unit);
     }
 
     /**
@@ -224,7 +224,7 @@ class Property extends BaseModel
      */
     public function squareTextIn(string $unit): string
     {
-        return getDefaultAreaByUnit($this->square, $unit) . ' ' . $unit;
+        return getDefaultAreaByUnit($this->square, $unit) . ' ' . area_unit_word($unit, false);
     }
 
     /**

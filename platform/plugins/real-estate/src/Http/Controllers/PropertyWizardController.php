@@ -362,7 +362,13 @@ class PropertyWizardController extends Controller
         }
 
         $code = \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::codeFor(Category::find($request->input('category_id')));
-        $detailsAreaUnit = ['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards'][area_unit()] ?? 'ft2';
+        // The unit selected on the page wins over the cookie: the request
+        // that saves a just-changed unit to the cookie may not have landed.
+        $requestedAreaUnit = $request->input('area_units');
+        $detailsAreaUnit = is_string($requestedAreaUnit)
+            && array_key_exists($requestedAreaUnit, \Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS)
+            ? $requestedAreaUnit
+            : (['ft²' => 'ft2', 'm²' => 'm2', 'marla' => 'marla', 'yards' => 'yards'][area_unit()] ?? 'ft2');
 
         $render = fn (string $part) => view('plugins/real-estate::wizard.partials.information-dynamic', [
             'part' => $part,

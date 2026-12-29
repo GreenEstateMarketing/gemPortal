@@ -606,6 +606,6 @@ class PropertySchema
         $unit = area_unit();
 
         // Unit word in the page language ("5 مرلہ"); description templates run in English.
-        return (function_exists('getDefaultAreaByUnit') ? getDefaultAreaByUnit($sqFt, $unit) : $sqFt) . ' ' . __($unit);
+        return (function_exists('getDefaultAreaByUnit') ? getDefaultAreaByUnit($sqFt, $unit) : $sqFt) . ' ' . area_unit_word($unit);
     }
 }

@@ -255,39 +255,9 @@
             refreshCount();
         });
 
-        // Changing the details area unit converts every area value already
-        // typed, so switching units never silently changes the actual size.
-        // Delegated: the select is re-rendered on a sub-category switch (SCRUM-119).
-        root.addEventListener('change', function (event) {
-            var unitSelect = event.target;
-            if (!unitSelect.matches || !unitSelect.matches('[data-field="details_area_unit"]')) {
-                return;
-            }
-            var factors = {};
-            var labels = {};
-            try {
-                factors = JSON.parse(unitSelect.getAttribute('data-area-factors') || '{}');
-                labels = JSON.parse(unitSelect.getAttribute('data-unit-labels') || '{}');
-            } catch (e) {
-                factors = {};
-            }
-            (function () {
-                var from = unitSelect.getAttribute('data-previous-unit') || 'ft2';
-                var to = unitSelect.value;
-                var fromFactor = parseFloat(factors[from]) || 1;
-                var toFactor = parseFloat(factors[to]) || 1;
-
-                root.querySelectorAll('[data-details-area]').forEach(function (input) {
-                    if (input.value !== '' && !isNaN(parseFloat(input.value))) {
-                        input.value = Math.round(parseFloat(input.value) * fromFactor / toFactor * 100) / 100;
-                    }
-                });
-                root.querySelectorAll('[data-details-area-unit-label]').forEach(function (label) {
-                    label.textContent = '(' + (labels[to] || to) + ')';
-                });
-                unitSelect.setAttribute('data-previous-unit', to);
-            })();
-        });
+        // The details area fields follow the unit select next to Plot Area /
+        // Area - see initAreaUnitSync. There's no separate unit select for
+        // them any more, only a hidden details_area_unit that mirrors it.
     }
 
     function setLoading(button, loading) {
@@ -395,19 +365,55 @@
         return facilities;
     }
 
-    // The site-wide area unit (used to display every property's square
-    // footage, e.g. Property::square_text) lives in the 'real_estate_square_unit'
-    // setting and is normally changed via the homepage's "Change Area Unit"
-    // modal (GET ajax/area_unit_update). This just fires that same endpoint
-    // when the wizard's own unit dropdown changes, so the two stay in sync -
-    // no page reload needed here since nothing on this page displays
-    // square_text live.
+    // The unit select next to Plot Area / Area is the one area unit for the
+    // whole form: changing it only relabels - a typed 20 stays 20, now in
+    // the new unit (values are converted to sq ft on save, from whichever
+    // unit is selected then). It also switches every details area field's
+    // unit (hidden details_area_unit + their labels) and the site-wide
+    // display unit (the same GET ajax/area_unit_update the top-bar picker
+    // uses), and updates the top-bar picker's label to match.
     var AREA_UNIT_ASCII_TO_DISPLAY = {
         ft2: 'ft²',
         m2: 'm²',
         marla: 'marla',
         yards: 'yards'
     };
+
+    function applyWizardAreaUnit(root, select) {
+        var to = select.value;
+        var labels = {};
+        try {
+            labels = JSON.parse(select.getAttribute('data-unit-labels') || '{}');
+        } catch (e) {
+            labels = {};
+        }
+
+        root.querySelectorAll('[data-field="details_area_unit"]').forEach(function (input) {
+            input.value = to;
+        });
+        root.querySelectorAll('[data-details-area-unit-label]').forEach(function (label) {
+            label.textContent = '(' + (labels[to] || to) + ')';
+        });
+
+        // The top-bar picker (partials/top-bar.blade.php) - same data
+        // site-header.js switches with, so its label reads the same.
+        var picker = document.querySelector('[data-area-unit][data-area-units]');
+        if (picker) {
+            var units = {};
+            try {
+                units = JSON.parse(picker.getAttribute('data-area-units') || '{}');
+            } catch (e) {
+                units = {};
+            }
+            if (units[to]) {
+                picker.setAttribute('data-area-unit', to);
+                var pickerLabel = picker.querySelector('#gemHeaderAreaToggle span');
+                if (pickerLabel) {
+                    pickerLabel.textContent = units[to].name;
+                }
+            }
+        }
+    }
 
     // Delegated from the root (not bound to the select itself) because
     // SCRUM-119's Step 1 re-renders the Area input when the sub-category
@@ -418,29 +424,8 @@
             if (!select.matches || !select.matches('[data-field="area_units"]')) {
                 return;
             }
-            var squareInput = root.querySelector('[data-field="square"]');
-            var factors = {};
-            try {
-                factors = JSON.parse(select.getAttribute('data-area-factors') || '{}');
-            } catch (e) {
-                factors = {};
-            }
 
-            // Convert the entered area value right away so it keeps
-            // representing the same real-world size instead of being
-            // silently relabeled - e.g. 20 marla shouldn't turn into
-            // "20 yards" just because the unit dropdown changed.
-            var previousUnit = select.getAttribute('data-previous-unit');
-            var oldFactor = factors[previousUnit];
-            var newFactor = factors[select.value];
-            var currentValue = squareInput ? parseFloat(squareInput.value) : NaN;
-
-            if (squareInput && oldFactor && newFactor && !isNaN(currentValue)) {
-                var sqFt = currentValue * oldFactor;
-                squareInput.value = Math.round((sqFt / newFactor) * 100) / 100;
-            }
-
-            select.setAttribute('data-previous-unit', select.value);
+            applyWizardAreaUnit(root, select);
 
             var unit = AREA_UNIT_ASCII_TO_DISPLAY[select.value];
             if (!unit) {
@@ -453,9 +438,9 @@
             fetch('/ajax/area_unit_update?area_unit=' + encodeURIComponent(unit), {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             }).catch(function () {
-                // Non-critical - the property's own square value still
-                // saves correctly either way, this only syncs the
-                // site-wide display preference.
+                // Non-critical - the property's own values still save
+                // correctly either way, this only syncs the site-wide
+                // display preference.
             });
         });
     }
@@ -2124,7 +2109,14 @@
 
             form.classList.add('wizard-form--loading');
 
-            postJson(url, { category_id: categoryId }).then(function (result) {
+            // The unit chosen on this page, so the re-rendered area fields
+            // keep it even if the site-wide unit request hasn't landed yet.
+            var areaUnitSelect = form.querySelector('[data-field="area_units"]');
+
+            postJson(url, {
+                category_id: categoryId,
+                area_units: areaUnitSelect ? areaUnitSelect.value : null
+            }).then(function (result) {
                 if (current !== seq || !result.ok || !result.json) {
                     return;
                 }

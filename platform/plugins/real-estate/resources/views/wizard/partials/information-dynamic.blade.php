@@ -28,19 +28,15 @@
         'specs' => collect($basicSections)->last()['group'] ?? null,
     ];
     $groupBefore['sections'] = collect($leadSections)->last()['group'] ?? ($specsSection['group'] ?? $groupBefore['specs']);
-    $areaUnitOptions = json_encode(collect(\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS)->map(fn ($unitLabel) => __($unitLabel)));
-    $areaFactors = json_encode(['ft2' => 1, 'm2' => (float) setting('real_estate_square_meter_to_sq_ft'), 'marla' => (float) setting('real_estate_marla_to_square_ft'), 'yards' => (float) setting('real_estate_yards_to_sq_ft')]);
 @endphp
 
 @php
-    $renderAreaUnit = function () use ($detailsAreaUnit, $areaUnitOptions, $areaFactors) {
-        $html = '<div class="wizard-details-unit"><label for="wizard-details-area-unit">' . e(__('Enter areas below in')) . '</label>'
-            . '<select class="wizard-select" id="wizard-details-area-unit" data-field="details_area_unit" data-previous-unit="' . e($detailsAreaUnit) . '" data-area-factors="' . e($areaFactors) . '" data-unit-labels="' . e($areaUnitOptions) . '">';
-        foreach (\Botble\RealEstate\Supports\PropertyAttributes\PropertySchema::AREA_INPUT_UNITS as $unitCode => $unitLabel) {
-            $html .= '<option value="' . e($unitCode) . '"' . ($detailsAreaUnit === $unitCode ? ' selected' : '') . '>' . e(__($unitLabel)) . '</option>';
-        }
-
-        return $html . '</select></div>';
+    // The details area fields are typed in the unit chosen next to Plot Area
+    // / Area (square-input.blade.php) - there's no second unit select; this
+    // hidden field mirrors that select (initAreaUnitSync) so the details are
+    // still converted to sq ft from the right unit on save.
+    $renderAreaUnit = function () use ($detailsAreaUnit) {
+        return '<input type="hidden" data-field="details_area_unit" value="' . e($detailsAreaUnit) . '">';
     };
 @endphp
 
@@ -135,7 +131,7 @@
             $selectedIndustryType = old('industry_type', $p->industry_type);
         @endphp
         <div class="wizard-field-grid">
-            @include('plugins/real-estate::wizard.partials.square-input', ['p' => $p, 'label' => 'Area'])
+            @include('plugins/real-estate::wizard.partials.square-input', ['p' => $p, 'label' => 'Area', 'areaUnit' => $detailsAreaUnit])
 
             <div class="wizard-field">
                 <label>{{ __('Built In') }} <span class="wizard-hint">({{ __('optional') }})</span></label>
