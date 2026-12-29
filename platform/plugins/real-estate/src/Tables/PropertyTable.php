@@ -248,12 +248,10 @@ class PropertyTable extends TableAbstract
                 'choices' => PropertyStatusEnum::labels(),
                 'validate' => 'required|' . Rule::in(PropertyStatusEnum::values()),
             ],
-            're_properties.moderation_status' => [
-                'title' => trans('plugins/real-estate::property.moderation_status'),
-                'type' => 'select',
-                'choices' => ModerationStatusEnum::labels(),
-                'validate' => 'required|in:' . implode(',', ModerationStatusEnum::values()),
-            ],
+            // Moderation status is deliberately not bulk-changeable: it's set
+            // only from the wizard's admin "Manage Moderation Status" modal
+            // (which requires a reason when rejecting), and Approved comes
+            // only from the wizard's Listing Payment step.
             're_properties.created_at' => [
                 'title' => trans('core/base::tables.created_at'),
                 'type' => 'date',

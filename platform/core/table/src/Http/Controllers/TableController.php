@@ -100,6 +100,15 @@ class TableController extends Controller
         $object = $this->tableBuilder->create($request->input('class'));
         $columns = $object->getBulkChanges();
 
+        // Only the columns a table offers in its Bulk Changes menu may be
+        // written - otherwise any column (e.g. a property's moderation
+        // status) could be set by posting its name, skipping validation.
+        if (!is_string($inputKey) || !array_key_exists($inputKey, $columns)) {
+            return $response
+                ->setError()
+                ->setMessage(__('This field can\'t be changed in bulk.'));
+        }
+
         if (!empty($columns[$inputKey]['validate'])) {
             $validator = Validator::make($request->input(), [
                 'value' => $columns[$inputKey]['validate'],
