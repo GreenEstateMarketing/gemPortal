@@ -1914,6 +1914,8 @@ a.wizard-sub-step:hover:not(.wizard-sub-step--locked) {
 .wizard-status-trigger-row {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 16px;
 }
 

@@ -117,9 +117,11 @@
             @endforelse
         </div>
 
+        {{-- Auto-renew is hidden from the wizard for now (see steps/media.blade.php) - restore this row with it.
         <dl class="wizard-review-grid" style="margin-top:14px;">
             <div class="wizard-review-item"><dt>{{ __('Auto-renew') }}</dt><dd>{{ $p->auto_renew ? __('Yes') : __('No') }}</dd></div>
         </dl>
+        --}}
     </div>
 
     @if ($role === 'guest')

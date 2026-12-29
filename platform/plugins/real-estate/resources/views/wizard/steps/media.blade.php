@@ -137,6 +137,15 @@
         @endif
         </div>
 
+        {{-- Auto-renew and "Feature this listing" are hidden from the wizard
+             for all roles for now - we may need them again in the future.
+             To restore: uncomment this block, the matching rules in
+             PropertyWizardMediaStepRequest, the writes in
+             PropertySubmissionService::saveMedia(), the admin-only
+             is_featured filter in PropertyWizardController::saveMedia(),
+             and the Auto-renew row on the Review step. Stored values are
+             left untouched while hidden.
+
         <div class="wizard-field-grid" style="margin-top:28px;">
             <label class="wizard-checkbox">
                 <input type="checkbox" data-field="auto_renew" {{ ($p->auto_renew) ? 'checked' : '' }}>
@@ -148,27 +157,12 @@
                     {{ __('Feature this listing') }}
                 </label>
             @endif
-
-            @if ($wizardContext['can']['setModerationStatus'])
-                <div class="wizard-field">
-                    <label>{{ __('Moderation Status') }}</label>
-                    {{-- Approved is intentionally left out for now - it'll be
-                         set automatically at a later stage of the overall
-                         listing journey, not chosen manually here. --}}
-                    <select class="wizard-select" data-field="moderation_status" id="wizard-moderation-status">
-                        <option value="pending" {{ ($p->moderation_status == 'pending') ? 'selected' : '' }}>{{ __('Pending') }}</option>
-                        <option value="rejected" {{ ($p->moderation_status == 'rejected') ? 'selected' : '' }}>{{ __('Rejected') }}</option>
-                        <option value="closed" {{ ($p->moderation_status == 'closed') ? 'selected' : '' }}>{{ __('Closed') }}</option>
-                    </select>
-                </div>
-
-                <div class="wizard-field wizard-field--span2" data-reject-reason-field style="{{ $p->moderation_status == 'rejected' ? '' : 'display:none;' }}">
-                    <label>{{ __('Rejection Reason') }}</label>
-                    <textarea class="wizard-textarea" data-field="reject_reason" placeholder="{{ __('Explain why this listing is being rejected...') }}">{{ $p->reject_reason }}</textarea>
-                    <div class="wizard-error" data-error-for="reject_reason"></div>
-                </div>
-            @endif
         </div>
+        --}}
+
+        {{-- Moderation status (and its rejection reason) moved out of this
+             step into the admin-only "Manage Moderation Status" modal - see
+             partials/moderation-status-modal.blade.php. --}}
         </fieldset>
 
         @include('plugins/real-estate::wizard.partials.step-actions', ['previousUrl' => $showBaseUrl . '?step=1', 'nextUrl' => $showBaseUrl . '?step=3'])

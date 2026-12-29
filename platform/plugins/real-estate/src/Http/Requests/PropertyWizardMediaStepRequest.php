@@ -20,13 +20,14 @@ class PropertyWizardMediaStepRequest extends Request
             'documents.*.url' => 'nullable|string',
             'videos' => 'nullable|array|max:5',
             'videos.*' => 'string|max:500',
-            'auto_renew' => 'nullable|boolean',
+            // Auto-renew and "Feature this listing" are hidden from the
+            // wizard for now (see steps/media.blade.php) - restore these
+            // rules together with the checkboxes if they come back.
+            // 'auto_renew' => 'nullable|boolean',
+            // 'is_featured' => 'nullable|boolean',
             'never_expired' => 'nullable|boolean',
-            'is_featured' => 'nullable|boolean',
-            // Approved isn't selectable from this step - it's set
-            // automatically at a later stage of the listing journey.
-            'moderation_status' => ['nullable', 'string', Rule::in(['pending', 'rejected', 'closed'])],
-            'reject_reason' => 'nullable|string|required_if:moderation_status,rejected',
+            // Moderation status isn't part of this step - admins set it from
+            // the "Manage Moderation Status" modal instead.
         ] + PropertySchema::rules($this->detailsCode(), PropertySchema::STEP_DOCUMENTS);
     }
 

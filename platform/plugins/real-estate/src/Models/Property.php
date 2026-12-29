@@ -350,6 +350,20 @@ class Property extends BaseModel
     }
 
     /**
+     * Whether this listing's 1-credit payment still covers it right now -
+     * it was paid for (date_published is only ever set by the listing
+     * payment) and that 3-month window hasn't run out yet - regardless of
+     * its current moderation status. Lets a listing an admin moved off
+     * Approved (e.g. to Pending or Closed) be approved again for free
+     * within the window it was already paid for.
+     */
+    public function hasPaidPublishWindow(): bool
+    {
+        return $this->date_published
+            && $this->date_published->gte(self::publishWindowCutoff());
+    }
+
+    /**
      * Approved, but the 3-month publishing window has lapsed - the listing
      * is currently hidden from the public and needs another 1-credit
      * payment to come back. Distinct from "never approved"/"rejected",

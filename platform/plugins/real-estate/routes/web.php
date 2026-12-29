@@ -100,6 +100,8 @@ Route::group(['namespace' => 'Botble\RealEstate\Http\Controllers', 'middleware' 
                     ->name('ad-listing');
                 Route::post('{property}/status', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'updateStatus'])
                     ->name('update-status');
+                Route::post('{property}/moderation-status', [\Botble\RealEstate\Http\Controllers\PropertyWizardController::class, 'updateModerationStatus'])
+                    ->name('update-moderation-status');
             });
         });
 

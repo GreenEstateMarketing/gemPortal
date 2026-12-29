@@ -285,7 +285,11 @@ class PropertySubmissionService
             $property->videos = $videos ? json_encode($videos) : null;
         }
 
-        $property->auto_renew = (bool) Arr::get($data, 'auto_renew', false);
+        // Auto-renew is hidden from the wizard for now (see
+        // steps/media.blade.php). Not written here while it's hidden -
+        // otherwise every save would switch it off for listings that already
+        // have it. Restore together with the checkbox and its validation rule.
+        // $property->auto_renew = (bool) Arr::get($data, 'auto_renew', false);
 
         // SCRUM-119 - details collected on this step (plot approval status);
         // Step 1's details are kept as they are.
@@ -301,18 +305,16 @@ class PropertySubmissionService
         }
         $property->never_expired = (bool) Arr::get($data, 'never_expired', false);
 
-        if (array_key_exists('is_featured', $data)) {
-            $property->is_featured = (bool) $data['is_featured'];
-        }
+        // "Feature this listing" is hidden from the wizard for now (see
+        // steps/media.blade.php) - restore together with the checkbox, its
+        // validation rule and the admin-only filter in
+        // PropertyWizardController::saveMedia().
+        // if (array_key_exists('is_featured', $data)) {
+        //     $property->is_featured = (bool) $data['is_featured'];
+        // }
 
-        if (array_key_exists('moderation_status', $data)) {
-            $property->moderation_status = $data['moderation_status'];
-            // Only keep a reason around while the status is actually
-            // "rejected" - stale text shouldn't linger once it's cleared.
-            $property->reject_reason = $data['moderation_status'] === 'rejected'
-                ? Arr::get($data, 'reject_reason')
-                : null;
-        }
+        // Moderation status is deliberately not set from this step - see
+        // PropertyWizardController::updateModerationStatus().
 
         return $this->markStepComplete($property, 2);
     }

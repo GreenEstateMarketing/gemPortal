@@ -107,14 +107,23 @@
     </div>
 @endif
 
-@if (($role ?? null) === 'admin' && $isPaymentComplete)
+@if (($role ?? null) === 'admin' && $property->exists)
     <div class="wizard-status-trigger-row">
-        <button type="button" class="wizard-btn wizard-btn--ghost wizard-btn--small" data-toggle="modal" data-target="#property-status-modal">
-            <i class="fas fa-tags"></i> {{ __('Manage Listing Status') }}
+        <button type="button" class="wizard-btn wizard-btn--ghost wizard-btn--small" data-toggle="modal" data-target="#property-moderation-modal">
+            <i class="fas fa-shield-halved"></i> {{ __('Manage Moderation Status') }}
         </button>
+        @if ($isPaymentComplete)
+            <button type="button" class="wizard-btn wizard-btn--ghost wizard-btn--small" data-toggle="modal" data-target="#property-status-modal">
+                <i class="fas fa-tags"></i> {{ __('Manage Listing Status') }}
+            </button>
+        @endif
     </div>
 
-    @include('plugins/real-estate::wizard.partials.property-status-modal')
+    @include('plugins/real-estate::wizard.partials.moderation-status-modal')
+
+    @if ($isPaymentComplete)
+        @include('plugins/real-estate::wizard.partials.property-status-modal')
+    @endif
 @endif
 
 <div class="wizard-progress">

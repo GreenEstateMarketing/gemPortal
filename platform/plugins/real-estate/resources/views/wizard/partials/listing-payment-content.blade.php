@@ -21,6 +21,20 @@
                     @endif
                 </span>
             </div>
+        @elseif ($isPrepaid ?? false)
+            {{-- Paid for already and still inside that 3-month window - it was
+                 only taken off Approved by an admin's moderation change, so
+                 approving it again costs nothing. --}}
+            <div class="wizard-verify-status wizard-verify-status--pending">
+                <i class="fas fa-circle-info"></i>
+                <span>
+                    @if ($role === $payerRole)
+                        {{ __('This listing is already paid for until :date. Confirming will publish it again - no credit will be deducted.', ['date' => $prepaidUntil->format('d M Y')]) }}
+                    @else
+                        {{ __('This listing is already paid for until :date. Waiting for :name to publish it again (no credit needed).', ['date' => $prepaidUntil->format('d M Y'), 'name' => $payerName]) }}
+                    @endif
+                </span>
+            </div>
         @elseif ($role === $payerRole)
             @if ($hasCredits)
                 <div class="wizard-verify-status wizard-verify-status--pending">
@@ -58,6 +72,13 @@
                 <a href="{{ $adListingUrl }}" class="wizard-btn wizard-btn--primary">
                     {{ __('Continue') }} <i class="fas fa-arrow-right"></i>
                 </a>
+            @elseif ($role === $payerRole && ($isPrepaid ?? false))
+                <form method="post" action="{{ $confirmPaymentUrl }}">
+                    @csrf
+                    <button type="submit" class="wizard-btn wizard-btn--primary">
+                        {{ __('Publish Listing') }} <i class="fas fa-check"></i>
+                    </button>
+                </form>
             @elseif ($role === $payerRole && $hasCredits)
                 <form method="post" action="{{ $confirmPaymentUrl }}">
                     @csrf

@@ -62,11 +62,15 @@
 
             @if ($role === 'admin')
                 <div class="wizard-status-trigger-row wizard-status-trigger-row--celebration">
+                    <button type="button" class="wizard-btn wizard-btn--ghost wizard-btn--small" data-toggle="modal" data-target="#property-moderation-modal">
+                        <i class="fas fa-shield-halved"></i> {{ __('Manage Moderation Status') }}
+                    </button>
                     <button type="button" class="wizard-btn wizard-btn--ghost wizard-btn--small" data-toggle="modal" data-target="#property-status-modal">
                         <i class="fas fa-tags"></i> {{ __('Manage Listing Status') }}
                     </button>
                 </div>
 
+                @include('plugins/real-estate::wizard.partials.moderation-status-modal')
                 @include('plugins/real-estate::wizard.partials.property-status-modal')
             @endif
         </div>

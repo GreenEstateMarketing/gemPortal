@@ -491,16 +491,19 @@ class PropertyWizardController extends Controller
         abort_if($this->isEditingLocked($property, $role), 403);
 
         $data = $request->validated();
-        $context = $this->wizardContext($role);
 
-        if (! $context['can']['setFeatured']) {
-            unset($data['is_featured']);
-        }
+        // "Feature this listing" is hidden from the wizard for now (see
+        // steps/media.blade.php) - restore this admin-only filter together
+        // with the checkbox and its validation rule if it comes back.
+        // $context = $this->wizardContext($role);
+        // if (! $context['can']['setFeatured']) {
+        //     unset($data['is_featured']);
+        // }
 
-        if (! $context['can']['setModerationStatus']) {
-            unset($data['moderation_status']);
-            unset($data['reject_reason']);
-        }
+        // Moderation status is no longer part of this step - admins set it
+        // from the separate "Manage Moderation Status" modal
+        // (updateModerationStatus()), so saving the wizard can never reset
+        // an approved listing.
 
         $property = $this->service->saveMedia($property, $data);
 
@@ -952,6 +955,8 @@ class PropertyWizardController extends Controller
                 ? ($payerRole === 'member' ? $payer->full_name : $payer->getFullName())
                 : __('the member'),
             'hasCredits' => (bool) $payer && $payer->credits >= 1,
+            'isPrepaid' => ! $property->isPublished() && $property->hasPaidPublishWindow(),
+            'prepaidUntil' => $property->date_published ? $property->publishWindowEndsAt() : null,
             'credits' => $payer ? $payer->credits : null,
             'chooseAgentUrl' => route($this->routeName($role, 'choose-agent'), ['property' => $property->id]),
             'adVerificationUrl' => route($this->routeName($role, 'ad-verification'), ['property' => $property->id]),
@@ -988,16 +993,25 @@ class PropertyWizardController extends Controller
         abort_unless($payer && $role === $payerRole, 403);
 
         if (! $property->isPublished()) {
-            abort_unless($payer->credits >= 1, 422);
+            if ($property->hasPaidPublishWindow()) {
+                // Already paid for and still inside that 3-month window -
+                // it was only taken off Approved by an admin's moderation
+                // change - so it's approved again for free, keeping the
+                // original date_published (and so the original window).
+                $property->moderation_status = ModerationStatusEnum::APPROVED;
+                $property->save();
+            } else {
+                abort_unless($payer->credits >= 1, 422);
 
-            $payer->credits--;
-            $payer->save();
+                $payer->credits--;
+                $payer->save();
 
-            $property->moderation_status = ModerationStatusEnum::APPROVED;
-            $property->date_published = now();
-            $property->save();
+                $property->moderation_status = ModerationStatusEnum::APPROVED;
+                $property->date_published = now();
+                $property->save();
 
-            $this->notifyListingPaymentConfirmed($property, $payer);
+                $this->notifyListingPaymentConfirmed($property, $payer);
+            }
         }
 
         return redirect()->route($this->routeName($role, 'listing-payment'), ['property' => $property->id]);
@@ -1084,6 +1098,61 @@ class PropertyWizardController extends Controller
      * DB schema nor the rest of the app distinguishes a buyer from a
      * renter beyond that row's transaction_type.
      */
+    /**
+     * Admin-only "Manage Moderation Status" modal. Kept apart from the
+     * wizard's save steps on purpose: saving the wizard never touches
+     * moderation_status for any role, so editing an approved listing can
+     * no longer knock it back to pending (and make it cost another credit).
+     *
+     * Approved isn't offered here - approval comes from the Listing Payment
+     * step. Not gated by the approved lock either: moderating a listing
+     * isn't editing it.
+     */
+    public function updateModerationStatus(Request $request, Property $property)
+    {
+        $role = $this->currentRole($request);
+        abort_unless($role === 'admin', 403);
+        $this->authorizeAccess($role, $property);
+
+        $statuses = [
+            ModerationStatusEnum::PENDING,
+            ModerationStatusEnum::REJECTED,
+            ModerationStatusEnum::CLOSED,
+        ];
+
+        // Re-saving an approved listing unchanged is a no-op, not an error.
+        if ($this->isLocked($property)) {
+            $statuses[] = ModerationStatusEnum::APPROVED;
+        }
+
+        $validator = Validator::make($request->all(), [
+            'moderation_status' => ['required', 'string', 'in:' . implode(',', $statuses)],
+            'reject_reason' => ['nullable', 'string', 'max:2000', 'required_if:moderation_status,' . ModerationStatusEnum::REJECTED],
+        ], [
+            'reject_reason.required_if' => __('Please give a reason for rejecting this listing.'),
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422);
+        }
+
+        $data = $validator->validated();
+
+        $property->moderation_status = $data['moderation_status'];
+        // Only keep a reason while the listing is actually rejected - stale
+        // text shouldn't linger once it's cleared.
+        $property->reject_reason = $data['moderation_status'] === ModerationStatusEnum::REJECTED
+            ? $data['reject_reason']
+            : null;
+        $property->save();
+
+        session()->flash('success_msg', __('Moderation status updated to :status.', [
+            'status' => ModerationStatusEnum::labels()[$data['moderation_status']] ?? $data['moderation_status'],
+        ]));
+
+        return response()->json(['success' => true]);
+    }
+
     public function updateStatus(Request $request, Property $property)
     {
         $role = $this->currentRole($request);
