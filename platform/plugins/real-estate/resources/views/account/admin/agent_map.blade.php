@@ -338,7 +338,7 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
     }
 
     // ------------------------------------------------------------------
-    // The map follows the Country / State / City / City Area inputs: it
+    // The map follows the Country / State / City inputs: it
     // zooms to the narrowest one picked and draws its outline (from
     // OpenStreetMap via account.location-boundary, else Google's box for
     // the place) as the agent's coverage area. Those "auto" shapes are
@@ -372,17 +372,12 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         return option.length ? $.trim(option.first().text()) : '';
     }
 
-    // The narrowest filled level, as one or more lookups ("narrowest first" name lists).
+    // The narrowest filled level, as a lookup ("narrowest first" name list).
     function locationTargets() {
         const country = selectedText('country_id');
         const state = selectedText('state_id');
         const city = selectedText('city_id');
-        const areas = $('select[name="city_area_id[]"] option:selected')
-            .map(function () { return $.trim($(this).text()); }).get().filter(Boolean);
 
-        if (areas.length && city) {
-            return areas.map(area => ({ label: area, params: { area, city, state, country } }));
-        }
         if (city) {
             return [{ label: city, params: { city, state, country } }];
         }
@@ -564,7 +559,7 @@ src="https://maps.googleapis.com/maps/api/js?key={{ setting('google_map_api_key'
         });
     }
 
-    $(document).on('change', 'select[name="country_id"], select[name="state_id"], select[name="city_id"], select[name="city_area_id[]"]', function () {
+    $(document).on('change', 'select[name="country_id"], select[name="state_id"], select[name="city_id"]', function () {
         locationTouched = true;
         clearTimeout(boundaryTimer);
         boundaryTimer = setTimeout(() => followLocation(true), 400);

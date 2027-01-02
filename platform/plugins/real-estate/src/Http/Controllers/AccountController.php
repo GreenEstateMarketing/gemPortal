@@ -168,9 +168,7 @@ class AccountController extends BaseController
         }
     }
 
-    $request['city_area_id'] = implode(',', $request['city_area_id']);
-
-    $account = Account::create($request->except('agent_area'));
+    $account = Account::create($request->except('agent_area', 'city_area_id'));
 
     if ($ap) {
         try {
@@ -301,9 +299,7 @@ class AccountController extends BaseController
 
     $account = Account::findOrFail($id);
 
-    $request['city_area_id'] = implode(',', $request['city_area_id']);
-
-    $account->update($request->except('agent_area', 'password'));
+    $account->update($request->except('agent_area', 'password', 'city_area_id'));
 
     if ($geom) {
         try {

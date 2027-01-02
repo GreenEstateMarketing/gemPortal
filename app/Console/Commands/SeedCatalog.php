@@ -474,7 +474,6 @@ class SeedCatalog extends Command
                 'years_of_experience' => mt_rand(1, 25),
                 'description' => "Property consultant based in {$city['name']}, helping buyers, sellers and tenants across {$area['name']} and nearby areas.",
                 'city_id' => $city['id'],
-                'city_area_id' => $area['id'],
                 'confirmed_at' => now(),
                 'locale' => mt_rand(1, 100) <= 20 ? 'ur' : 'en',
                 'created_at' => now(),

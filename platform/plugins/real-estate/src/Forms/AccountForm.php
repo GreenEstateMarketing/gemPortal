@@ -12,7 +12,6 @@ use Botble\RealEstate\Models\Category;
 use Botble\RealEstate\Models\SpokenLanguage;
 use Throwable;
 use Botble\Location\Repositories\Interfaces\CityInterface;
-use Botble\Location\Repositories\Interfaces\CityAreaInterface;
 use Botble\Location\Repositories\Interfaces\CountryInterface;
 use Botble\Location\Repositories\Interfaces\StateInterface;
 class AccountForm extends FormAbstract
@@ -27,26 +26,18 @@ class AccountForm extends FormAbstract
      * @var CityInterface
      */
     protected $cityRepository;
-
-    /**
-     * @var CityAreaInterface
-     */
-    protected $cityAreaRepository;
     protected $countryRepository;
     protected $stateRepository;
     public function __construct(
         CountryInterface $countryRepository,
         StateInterface $stateRepository,
-        CityInterface $cityRepository,
-        CityAreaInterface $cityAreaRepository
+        CityInterface $cityRepository
     ) {
         parent::__construct();
 
         $this->countryRepository = $countryRepository;
         $this->stateRepository = $stateRepository;
         $this->cityRepository = $cityRepository;
-        $this->cityAreaRepository = $cityAreaRepository;
-
     }
 
     /**
@@ -150,7 +141,7 @@ class AccountForm extends FormAbstract
         $countries = $this->countryRepository
             ->pluck('countries.name', 'countries.id');
 
-        // On edit, derive the existing country/state/city/city-area chain from
+        // On edit, derive the existing country/state/city chain from
         // the account's stored city_id so these cascading dropdowns show what's
         // already saved instead of appearing empty and forcing the admin to
         // re-pick location on every edit even when it hasn't changed.
@@ -179,15 +170,14 @@ class AccountForm extends FormAbstract
         $cityChoices = $selectedStateId
             ? $this->cityRepository->getModel()->where('state_id', $selectedStateId)->pluck('name', 'id')->toArray()
             : [];
-        $cityAreaChoices = $selectedCityId
-            ? $this->cityAreaRepository->getModel()->where('city_id', $selectedCityId)->pluck('city_area_name', 'id')->toArray()
-            : [];
 
+        // Country / State / City share one row. There is no City Area: the
+        // coverage map outlines the picked city (agent_map.blade.php).
         $this->add('country_id', 'customSelect', [
             'label' => 'Country',
             'label_attr' => ['class' => 'control-label required'],
             'wrapper' => [
-                'class' => 'form-group col-md-6',
+                'class' => 'form-group col-md-4',
             ],
             'attr' => [
                 'id' => 'country_id',
@@ -202,7 +192,7 @@ class AccountForm extends FormAbstract
                 'label' => 'State',
                 'label_attr' => ['class' => 'control-label required'],
                 'wrapper' => [
-                    'class' => 'form-group col-md-6',
+                    'class' => 'form-group col-md-4',
                 ],
                 'attr' => [
                     'id' => 'state_id',
@@ -216,7 +206,7 @@ class AccountForm extends FormAbstract
             'label' => trans('plugins/real-estate::property.form.city'),
             'label_attr' => ['class' => 'control-label required'],
             'wrapper' => [
-                'class' => 'form-group col-md-6',
+                'class' => 'form-group col-md-4',
             ],
             'attr' => [
                 'id' => 'city_id',
@@ -226,25 +216,7 @@ class AccountForm extends FormAbstract
                 '' => trans('plugins/real-estate::property.select_city'),
             ] + $cityChoices,
             'selected' => $selectedCityId,
-        ])
-            ->add('city_area_id', 'customSelect', [
-                'label' => trans('plugins/real-estate::property.form.city_area'),
-                'label_attr' => ['class' => 'control-label required'],
-                'wrapper' => [
-                    'class' => 'form-group col-md-6',
-                ],
-                'attr' => [
-                    'id' => 'city_area_id',
-                    'class' => 'form-control select-search-full',
-                    'multiple' => 'multiple',
-                    'name' => 'city_area_id[]'
-                ],
-                'choices' => $cityAreaChoices,
-                'selected' => old(
-                    'city_area_id',
-                    $this->getModel()->city_area_id ? explode(',', $this->getModel()->city_area_id) : []
-                ),
-            ]);
+        ]);
 
         $languageChoices = SpokenLanguage::where('status', BaseStatusEnum::PUBLISHED)->orderBy('order')->pluck('name', 'id')->toArray();
         $selectedLanguageIds = $this->getModel()->id ? $this->getModel()->spokenLanguages()->pluck('re_spoken_languages.id')->all() : [];
